@@ -18,19 +18,13 @@ insert into public.categories (name, sort_order) values
   ('Thonj', 3),
   ('Vetulla & qerpikë', 4);
 
--- 3) Disa sallone prove. Pronari është llogaria e provës e javës 6
---    (ndërroje email-in nëse përdor llogari tjetër).
+-- 3) Një sallon i vetëm prove: lokali i parë. Emri ndërrohet kur ta zgjedhim sallonin e vërtetë.
+--    Kategoria këtu është vetëm specializimi kryesor; shërbimet e tjera vijnë më vonë me tabelën services.
+--    Pronari është llogaria e provës e javës 6 (ndërroje email-in nëse përdor llogari tjetër).
 insert into public.providers (business_name, category_id, city, starting_price, rating, pronari_id)
-select v.emri, c.id, v.qyteti, v.cmimi, v.vleresimi,
+select 'Beauty Studio Elira', c.id, 'Prishtinë', 10.00, 0,
        (select id from auth.users where email = 'albatrit@fixit.test')
-from (values
-  ('Beauty Studio Elira', 'Flokë',             'Prishtinë', 10.00, 4.8),
-  ('Nail Bar Rina',       'Thonj',             'Prishtinë', 12.00, 4.7),
-  ('Glam by Arta',        'Grim',              'Prizren',   25.00, 4.9),
-  ('Sallon Bukuria',      'Flokë',             'Pejë',       8.00, 4.5),
-  ('Lash & Brow Studio',  'Vetulla & qerpikë', 'Gjilan',     7.00, 4.6),
-  ('Nails by Dona',       'Thonj',             'Ferizaj',   10.00, 4.4)
-) as v(emri, kategoria, qyteti, cmimi, vleresimi)
-join public.categories c on c.name = v.kategoria;
+from public.categories c
+where c.name = 'Flokë';
 
 commit;

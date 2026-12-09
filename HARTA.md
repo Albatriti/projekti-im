@@ -15,6 +15,8 @@ Asistenti na këshilloi: *"Ngushtoje: një zanat, një lokal i parë."* Prandaj 
 
 **Lokali i parë:** ende nuk është zgjedhur. Synimi është një sallon i vërtetë që e provon aplikacionin me klientet e veta.
 
+**Në fillim vetëm një sallon.** Në databazë ka vetëm një sallon prove ("Beauty Studio Elira"), derisa ta gjejmë sallonin e vërtetë. Lista e salloneve dhe filtri sipas qytetit mbeten në plan, por kanë kuptim vetëm kur të ketë më shumë se një sallon.
+
 Çdo gjë që ndërtojmë duhet ta ndihmojë këtë punë. Nëse një funksion nuk e ndihmon, shkon te lista "Jashtë".
 
 ## Rrjedha kryesore (5 ekrane)
