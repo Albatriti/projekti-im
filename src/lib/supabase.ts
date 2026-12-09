@@ -1,6 +1,6 @@
 // Klienti i Supabase, sipas udhëzimit të Expo:
 // https://docs.expo.dev/guides/using-supabase/
-import 'expo-sqlite/localStorage/install';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
@@ -16,8 +16,9 @@ if (!supabaseUrl || !supabasePublishableKey) {
 
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
-    // Sesioni i login-it ruhet në telefon (do na duhet kur të shtojmë autentikimin).
-    storage: localStorage,
+    // Sesioni i login-it ruhet në telefon me AsyncStorage, që e ka edhe Expo Go.
+    // (Me expo-sqlite Expo Go jepte: "Cannot find native module 'ExpoSQLite'".)
+    storage: AsyncStorage,
     autoRefreshToken: true,
     persistSession: true,
     // Në telefon nuk ka URL nga e cila lexohet sesioni.
