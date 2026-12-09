@@ -7,7 +7,7 @@
 **Fokusi:** sipas këshillës së asistentit ("një zanat, një lokal i parë") aplikacioni është **ekskluzivisht për NJË beauty sallon**. Nuk ka listë salloneve dhe nuk ka mundësi për të shtuar sallone. Të dhënat e sallonit janë te `src/constants/salloni.ts` (emër prove derisa ta zgjedhim sallonin e vërtetë); shërbimet janë në tabelën `services`. Shërbimet shihen **pa llogari**; llogaria kërkohet vetëm për rezervim. Tabela `providers` nga java 5–6 nuk përdoret më nga aplikacioni.
 
 - **Ekipi:** Albatrit Alushaj (ana e klientit) dhe Leart Hyseni (ana e ofruesit + admin). Asistenti: Agon Bajgora. Projekt studentor, testohet me **Expo Go**.
-- **Përdoruesit:** klientet e sallonit, dhe pronari/stafi i sallonit (roli "salloni"). Kategoritë: **Flokë, Grim, Thonj, Vetulla & qerpikë**. Klientja zgjedh shërbimin, jo punonjësen.
+- **Përdoruesit:** klientet e sallonit, dhe pronari/stafi i sallonit (roli "salloni"). Kategoritë: **Flokë, Grim, Thonj, Vetulla & qerpikë**. Klientja zgjedh shërbimin, jo punonjësen. Çdo kategori ka orarin e vet (pa mbivendosje brenda kategorisë).
 - **Problemi (nga bisedat me Flutura, Arianitin, Gentin):** rezervimi sot bëhet me Instagram, telefon ose duke shkuar direkt. Është i ngadaltë, çmimet dhe oraret e lira nuk janë publike dhe pritja është e gjatë. Njerëzit zgjedhin ofruesin sipas rekomandimeve, fotove të punës dhe vlerësimeve.
 - **Rrjedha kryesore (4 ekrane):** Kreu (salloni + shërbimet, pa llogari) → Hyrja (vetëm nëse s'ka hyrë) → Rezervo → Terminet e mia.
 - **Brenda:** login/regjistrim, rolet klient/salloni, kategoritë, kërkimi dhe filtri i shërbimeve sipas kategorisë, shërbime/çmime/orar, rezervimi pa mbivendosje (sipas kohëzgjatjes së shërbimit), pranimi/refuzimi nga salloni, anulimi. Ndërfaqja në shqip.

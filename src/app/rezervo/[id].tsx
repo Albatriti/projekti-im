@@ -36,16 +36,11 @@ export default function Rezervo() {
   const [dukeRuajtur, setDukeRuajtur] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
 
-  useEffect(() => {
-    merrSherbimin(Number(id))
-      .then(setSherbimi)
-      .catch((e: Error) => setGabimi(e.message));
-  }, [id]);
-
-  // Lexon oraret e zëna të një dite (state ndryshon vetëm kur vjen përgjigjja).
-  const lexoOraret = useCallback((d: Date) => {
+  // Lexon oraret e zëna të një dite, vetëm në kategorinë e shërbimit
+  // (state ndryshon vetëm kur vjen përgjigjja).
+  const lexoOraret = useCallback((d: Date, kategoriaId: number) => {
     const { hapet, mbyllet } = orariIDites(d);
-    merrOraretEZena(hapet, mbyllet)
+    merrOraretEZena(kategoriaId, hapet, mbyllet)
       .then((z) => {
         setTeZena(z);
         setGabimi(null);
@@ -54,16 +49,25 @@ export default function Rezervo() {
       .finally(() => setDukeNgarkuar(false));
   }, []);
 
-  // Dita e parë lexohet kur hapet ekrani.
+  // Kur hapet ekrani: lexohet shërbimi, pastaj oraret e ditës së parë për kategorinë e tij.
   useEffect(() => {
-    if (ditet[0]) lexoOraret(ditet[0]);
-  }, [ditet, lexoOraret]);
+    merrSherbimin(Number(id))
+      .then((s) => {
+        setSherbimi(s);
+        if (ditet[0]) lexoOraret(ditet[0], s.category_id);
+      })
+      .catch((e: Error) => {
+        setGabimi(e.message);
+        setDukeNgarkuar(false);
+      });
+  }, [id, ditet, lexoOraret]);
 
   function zgjidhDiten(d: Date) {
+    if (!sherbimi) return;
     setDita(d);
     setOraZgjedhur(null);
     setDukeNgarkuar(true);
-    lexoOraret(d);
+    lexoOraret(d, sherbimi.category_id);
   }
 
   const lira = sherbimi && dita ? oraretELira(dita, sherbimi.duration_min, teZena) : [];

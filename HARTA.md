@@ -46,8 +46,9 @@ Asistenti na këshilloi: *"Ngushtoje: një zanat, një lokal i parë."* Prandaj 
 - Katër kategori shërbimesh: **Flokë, Grim, Thonj, Vetulla & qerpikë**
 - Kërkimi i shërbimeve me emër dhe filtrimi sipas kategorisë
 - Shërbimet me çmim dhe kohëzgjatje, dhe orari i punës së sallonit
-- Klientja zgjedh **shërbimin**, jo punonjësen (salloni ka një orar të përbashkët)
-- Rezervimi i një orari të lirë që e merr parasysh kohëzgjatjen e shërbimit (pa mbivendosje)
+- Klientja zgjedh **shërbimin**, jo punonjësen
+- **Një orar për çdo kategori:** thonj në 11:00 dhe flokë në 11:00 lejohen njëkohësisht, por dy shërbime të së njëjtës kategori në të njëjtën kohë jo
+- Rezervimi i një orari të lirë që e merr parasysh kohëzgjatjen e shërbimit (pa mbivendosje brenda kategorisë)
 - Salloni e pranon ose e refuzon rezervimin
 - Klienti e sheh dhe e anulon terminin
 - Ndërfaqe në shqip

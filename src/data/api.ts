@@ -57,12 +57,17 @@ export type Termini = {
   services: { name: string; price: number } | null;
 };
 
-/** Oraret e zëna nga të gjithë (vetëm koha, pa emra), përmes funksionit oraret_e_zena. */
+/**
+ * Oraret e zëna në një kategori (vetëm koha, pa emra), përmes funksionit oraret_e_zena.
+ * Çdo kategori ka orarin e vet: thonjtë nuk i zënë orët e flokëve.
+ */
 export async function merrOraretEZena(
+  kategoriaId: number,
   nga: Date,
   deri: Date,
 ): Promise<{ starts_at: string; ends_at: string }[]> {
   const { data, error } = await supabase.rpc('oraret_e_zena', {
+    kategoria: kategoriaId,
     nga: nga.toISOString(),
     deri: deri.toISOString(),
   });
