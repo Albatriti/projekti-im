@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text } from "react-native";
 
+import { ngjyrat } from "@/constants/ngjyrat";
 import { dil } from "@/lib/sesioni";
 
 // Butoni “Dil” në krye të listës. Pas daljes roja në _layout.tsx e kthen aplikacionin te hyrja.
@@ -25,5 +26,5 @@ export function ButoniDil() {
 }
 
 const styles = StyleSheet.create({
-  teksti: { color: "#2e6878", fontWeight: "700", fontSize: 16, paddingHorizontal: 8 },
+  teksti: { color: ngjyrat.vjollceEHapur, fontWeight: "700", fontSize: 16, paddingHorizontal: 8 },
 });

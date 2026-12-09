@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { merrKategorite, shtoOfrues, type Kategoria } from '../data/api';
+import { ngjyrat } from '@/constants/ngjyrat';
 
 export default function ShtoOfrues() {
   const [kategorite, setKategorite] = useState<Kategoria[]>([]);
@@ -63,7 +64,7 @@ export default function ShtoOfrues() {
       <TextInput
         style={styles.fusha}
         placeholder="p.sh. Beauty Studio Elira"
-        placeholderTextColor="#8a8f98"
+        placeholderTextColor={ngjyrat.tekstiZbehte}
         value={emri}
         onChangeText={setEmri}
         maxLength={80}
@@ -91,7 +92,7 @@ export default function ShtoOfrues() {
       <TextInput
         style={styles.fusha}
         placeholder="p.sh. Prishtinë"
-        placeholderTextColor="#8a8f98"
+        placeholderTextColor={ngjyrat.tekstiZbehte}
         value={qyteti}
         onChangeText={setQyteti}
         maxLength={40}
@@ -101,7 +102,7 @@ export default function ShtoOfrues() {
       <TextInput
         style={styles.fusha}
         placeholder="p.sh. 5"
-        placeholderTextColor="#8a8f98"
+        placeholderTextColor={ngjyrat.tekstiZbehte}
         value={cmimi}
         onChangeText={setCmimi}
         keyboardType="decimal-pad"
@@ -113,7 +114,7 @@ export default function ShtoOfrues() {
         disabled={dukeRuajtur}
       >
         {dukeRuajtur ? (
-          <ActivityIndicator color="#ffffff" />
+          <ActivityIndicator color={ngjyrat.mbiVjollce} />
         ) : (
           <Text style={styles.butoniTeksti}>Ruaj sallonin</Text>
         )}
@@ -125,7 +126,7 @@ export default function ShtoOfrues() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: ngjyrat.sfondi,
   },
   permbajtja: {
     padding: 16,
@@ -133,17 +134,19 @@ const styles = StyleSheet.create({
   etiketa: {
     fontSize: 15,
     fontWeight: '600',
+    color: ngjyrat.tekstiDyte,
     marginTop: 16,
     marginBottom: 6,
   },
   fusha: {
-    backgroundColor: '#ffffff',
+    backgroundColor: ngjyrat.siperfaqja,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#dddddd',
+    borderColor: ngjyrat.kufiri,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
+    color: ngjyrat.teksti,
   },
   kategorite: {
     flexDirection: 'row',
@@ -154,24 +157,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#ffffff',
+    backgroundColor: ngjyrat.siperfaqja,
     borderWidth: 1,
-    borderColor: '#dddddd',
+    borderColor: ngjyrat.kufiri,
   },
   kategoriaAktive: {
-    backgroundColor: '#208AEF',
-    borderColor: '#208AEF',
+    backgroundColor: ngjyrat.vjollce,
+    borderColor: ngjyrat.vjollce,
   },
   kategoriaTeksti: {
     fontSize: 14,
-    color: '#333333',
+    color: ngjyrat.teksti,
   },
   kategoriaTekstiAktiv: {
-    color: '#ffffff',
+    color: ngjyrat.mbiVjollce,
     fontWeight: '600',
   },
   butoni: {
-    backgroundColor: '#208AEF',
+    backgroundColor: ngjyrat.vjollce,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
@@ -181,7 +184,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   butoniTeksti: {
-    color: '#ffffff',
+    color: ngjyrat.mbiVjollce,
     fontSize: 16,
     fontWeight: '600',
   },

@@ -1,6 +1,8 @@
 import { Link, SplashScreen, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
 import { ButoniDil } from '@/components/ButoniDil';
+import { ngjyrat } from '@/constants/ngjyrat';
 import { SesioniProvider, useSesioni } from '@/lib/sesioni';
 
 SplashScreen.preventAutoHideAsync();
@@ -8,6 +10,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   return (
     <SesioniProvider>
+      <StatusBar style="light" />
       <Harta />
     </SesioniProvider>
   );
@@ -21,7 +24,14 @@ function Harta() {
   if (!dukeLexuar) SplashScreen.hide();
 
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: ngjyrat.sfondi },
+        headerTintColor: ngjyrat.teksti,
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: ngjyrat.sfondi },
+      }}
+    >
       <Stack.Protected guard={perdoruesi !== null}>
         <Stack.Screen
           name="index"
@@ -29,7 +39,10 @@ function Harta() {
             title: 'FixIt',
             headerLeft: () => <ButoniDil />,
             headerRight: () => (
-              <Link href="/shto-ofrues" style={{ color: '#208AEF', fontSize: 16, fontWeight: '600' }}>
+              <Link
+                href="/shto-ofrues"
+                style={{ color: ngjyrat.vjollceEHapur, fontSize: 16, fontWeight: '600' }}
+              >
                 + Shto
               </Link>
             ),

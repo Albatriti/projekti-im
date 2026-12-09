@@ -10,6 +10,7 @@ import {
   TextInput,
 } from 'react-native';
 import Karta from '../components/Karta';
+import { ngjyrat } from '@/constants/ngjyrat';
 import { merrKategorite, merrOfruesit, type Kategoria, type Ofruesi } from '../data/api';
 import { useSesioni } from '@/lib/sesioni';
 
@@ -62,6 +63,9 @@ export default function Kreu() {
       refreshControl={
         <RefreshControl
           refreshing={dukeRifreskuar}
+          tintColor={ngjyrat.vjollceEHapur}
+          colors={[ngjyrat.vjollce]}
+          progressBackgroundColor={ngjyrat.siperfaqja}
           onRefresh={() => {
             setDukeRifreskuar(true);
             ngarko();
@@ -75,7 +79,7 @@ export default function Kreu() {
       <TextInput
         style={styles.kerkimi}
         placeholder="Kërko sallon, p.sh. Elira, Nail Bar..."
-        placeholderTextColor="#8a8f98"
+        placeholderTextColor={ngjyrat.tekstiZbehte}
         value={kerkimi}
         onChangeText={setKerkimi}
       />
@@ -103,7 +107,7 @@ export default function Kreu() {
 
       <Text style={styles.seksioni}>Sallonet e rekomanduara</Text>
 
-      {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} />}
+      {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} color={ngjyrat.vjollceEHapur} />}
 
       {gabimi && (
         <Text style={styles.gabimi}>Nuk u lidh dot me databazën: {gabimi}</Text>
@@ -128,32 +132,34 @@ export default function Kreu() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: ngjyrat.sfondi,
   },
   permbajtja: {
     paddingVertical: 16,
   },
   llogaria: {
     fontSize: 13,
-    color: '#56606d',
+    color: ngjyrat.tekstiDyte,
     marginHorizontal: 16,
     marginBottom: 4,
   },
   pershendetja: {
     fontSize: 24,
     fontWeight: 'bold',
+    color: ngjyrat.teksti,
     marginHorizontal: 16,
     marginBottom: 12,
   },
   kerkimi: {
-    backgroundColor: '#ffffff',
+    backgroundColor: ngjyrat.siperfaqja,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#dddddd',
+    borderColor: ngjyrat.kufiri,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginHorizontal: 16,
     fontSize: 16,
+    color: ngjyrat.teksti,
   },
   kategorite: {
     paddingHorizontal: 16,
@@ -164,25 +170,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#ffffff',
+    backgroundColor: ngjyrat.siperfaqja,
     borderWidth: 1,
-    borderColor: '#dddddd',
+    borderColor: ngjyrat.kufiri,
   },
   kategoriaAktive: {
-    backgroundColor: '#208AEF',
-    borderColor: '#208AEF',
+    backgroundColor: ngjyrat.vjollce,
+    borderColor: ngjyrat.vjollce,
   },
   kategoriaTeksti: {
     fontSize: 14,
-    color: '#333333',
+    color: ngjyrat.teksti,
   },
   kategoriaTekstiAktiv: {
-    color: '#ffffff',
+    color: ngjyrat.mbiVjollce,
     fontWeight: '600',
   },
   seksioni: {
     fontSize: 18,
     fontWeight: '600',
+    color: ngjyrat.teksti,
     marginHorizontal: 16,
     marginTop: 4,
     marginBottom: 4,
@@ -191,13 +198,13 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   gabimi: {
-    color: '#c62828',
+    color: ngjyrat.gabimi,
     marginHorizontal: 16,
     marginTop: 16,
   },
   bosh: {
     textAlign: 'center',
-    color: '#8a8f98',
+    color: ngjyrat.tekstiDyte,
     marginTop: 24,
   },
 });

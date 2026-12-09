@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
+import { ngjyrat } from "@/constants/ngjyrat";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
 
 // Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e çon vetë te lista.
@@ -32,10 +33,11 @@ export default function Hyrja() {
   return (
     <View style={styles.ekrani}>
       <Text style={styles.titulli}>FixIt</Text>
-      <Text style={styles.nentitulli}>Hyni për të gjetur dhe rezervuar shërbime.</Text>
+      <Text style={styles.nentitulli}>Rezervo në beauty sallon pa pritur përgjigje në Instagram.</Text>
       <TextInput
         style={styles.fusha}
         placeholder="Email-i"
+        placeholderTextColor={ngjyrat.tekstiZbehte}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -45,6 +47,7 @@ export default function Hyrja() {
       <TextInput
         style={styles.fusha}
         placeholder="Fjalëkalimi"
+        placeholderTextColor={ngjyrat.tekstiZbehte}
         value={fjalekalimi}
         onChangeText={setFjalekalimi}
         secureTextEntry
@@ -62,15 +65,23 @@ export default function Hyrja() {
 }
 
 const styles = StyleSheet.create({
-  ekrani: { flex: 1, padding: 24, gap: 12, justifyContent: "center", backgroundColor: "#f8f7f3" },
-  titulli: { fontSize: 28, fontWeight: "800", color: "#1f2a37" },
-  nentitulli: { fontSize: 15, color: "#56606d", marginBottom: 8 },
-  fusha: { padding: 14, fontSize: 16, borderRadius: 10, borderWidth: 1, borderColor: "#c5ccd4", backgroundColor: "#ffffff" },
-  gabimi: { color: "#9b2c2c", fontSize: 14 },
-  info: { color: "#2e6878", fontSize: 14 },
-  butoni: { marginTop: 4, padding: 14, borderRadius: 12, backgroundColor: "#2e6878", alignItems: "center" },
-  butoniTekst: { color: "#ffffff", fontWeight: "700", fontSize: 16 },
-  dytesor: { padding: 14, borderRadius: 12, borderWidth: 2, borderColor: "#2e6878", alignItems: "center" },
-  dytesorTekst: { color: "#2e6878", fontWeight: "700", fontSize: 16 },
+  ekrani: { flex: 1, padding: 24, gap: 12, justifyContent: "center", backgroundColor: ngjyrat.sfondi },
+  titulli: { fontSize: 32, fontWeight: "800", color: ngjyrat.teksti },
+  nentitulli: { fontSize: 15, color: ngjyrat.tekstiDyte, marginBottom: 8 },
+  fusha: {
+    padding: 14,
+    fontSize: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: ngjyrat.kufiri,
+    backgroundColor: ngjyrat.siperfaqja,
+    color: ngjyrat.teksti,
+  },
+  gabimi: { color: ngjyrat.gabimi, fontSize: 14 },
+  info: { color: ngjyrat.suksesi, fontSize: 14 },
+  butoni: { marginTop: 4, padding: 14, borderRadius: 12, backgroundColor: ngjyrat.vjollce, alignItems: "center" },
+  butoniTekst: { color: ngjyrat.mbiVjollce, fontWeight: "700", fontSize: 16 },
+  dytesor: { padding: 14, borderRadius: 12, borderWidth: 1, borderColor: ngjyrat.kufiri, backgroundColor: ngjyrat.siperfaqja, alignItems: "center" },
+  dytesorTekst: { color: ngjyrat.vjollceEHapur, fontWeight: "700", fontSize: 16 },
   duke: { opacity: 0.6 },
 });

@@ -1,5 +1,6 @@
-
 import { View, Text, StyleSheet } from 'react-native';
+
+import { ngjyrat } from '@/constants/ngjyrat';
 
 type KartaProps = {
   titulli: string;
@@ -7,38 +8,40 @@ type KartaProps = {
   cmimi: number;
 };
 
-export default function Karta({
-  titulli,
-  pershkrimi,
-  cmimi,
-}: KartaProps) {
+export default function Karta({ titulli, pershkrimi, cmimi }: KartaProps) {
   return (
     <View style={styles.karta}>
       <Text style={styles.titulli}>{titulli}</Text>
-      <Text>{pershkrimi}</Text>
-      <Text style={styles.cmimi}>{cmimi} €</Text>
+      <Text style={styles.pershkrimi}>{pershkrimi}</Text>
+      <Text style={styles.cmimi}>nga {cmimi} €</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   karta: {
-    backgroundColor: '#ffffff',
+    backgroundColor: ngjyrat.siperfaqja,
     padding: 16,
     marginVertical: 8,
     marginHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#dddddd',
+    borderColor: ngjyrat.kufiri,
   },
   titulli: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 8,
+    color: ngjyrat.teksti,
+    marginBottom: 6,
+  },
+  pershkrimi: {
+    fontSize: 14,
+    color: ngjyrat.tekstiDyte,
   },
   cmimi: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
-    marginTop: 8,
+    color: ngjyrat.vjollceEHapur,
+    marginTop: 10,
   },
 });
