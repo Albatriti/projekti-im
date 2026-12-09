@@ -17,8 +17,8 @@ export default function RootLayout() {
   );
 }
 
-// Roja: Kreu (sallonet dhe shërbimet) shihet edhe pa llogari.
-// "Shto sallon" (dhe më vonë "Rezervo") kërkon llogari; "Hyrja" shihet vetëm pa llogari.
+// Roja: Kreu (salloni dhe shërbimet) shihet edhe pa llogari.
+// "Rezervo" do të kërkojë llogari; "Hyrja" shihet vetëm pa llogari.
 // Kur sesioni ndryshon (hyrje / dalje), ekrani ndryshon vetë, pa router.push.
 // Roja është vetëm për përdoruesin: të dhënat i mbron RLS-i në server.
 function Harta() {
@@ -40,20 +40,15 @@ function Harta() {
           title: 'FixIt',
           headerLeft: () => (perdoruesi ? <ButoniDil /> : null),
           headerRight: () =>
-            perdoruesi ? (
-              <Link href="/shto-ofrues" style={styles.linku}>
-                + Shto
-              </Link>
-            ) : (
+            perdoruesi ? null : (
               <Link href="/hyrja" style={styles.linku}>
                 Hyr
               </Link>
             ),
         }}
       />
-      <Stack.Protected guard={perdoruesi !== null}>
-        <Stack.Screen name="shto-ofrues" options={{ title: 'Shto sallon', presentation: 'modal' }} />
-      </Stack.Protected>
+      {/* Këtu do të shtohen "Rezervo" dhe "Terminet e mia", vetëm për të kyçurit:
+          <Stack.Protected guard={perdoruesi !== null}> ... </Stack.Protected> */}
       <Stack.Protected guard={perdoruesi === null}>
         <Stack.Screen
           name="hyrja"

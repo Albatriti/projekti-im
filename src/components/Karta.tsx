@@ -13,7 +13,7 @@ export default function Karta({ titulli, pershkrimi, cmimi }: KartaProps) {
     <View style={styles.karta}>
       <Text style={styles.titulli}>{titulli}</Text>
       <Text style={styles.pershkrimi}>{pershkrimi}</Text>
-      <Text style={styles.cmimi}>nga {cmimi} €</Text>
+      <Text style={styles.cmimi}>{cmimi} €</Text>
     </View>
   );
 }

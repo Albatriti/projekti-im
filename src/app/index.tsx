@@ -8,16 +8,19 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  View,
 } from 'react-native';
 import Karta from '../components/Karta';
+import { merrKategorite, merrSherbimet, type Kategoria, type Sherbimi } from '../data/api';
 import { ngjyrat } from '@/constants/ngjyrat';
-import { merrKategorite, merrOfruesit, type Kategoria, type Ofruesi } from '../data/api';
+import { salloni } from '@/constants/salloni';
 import { useSesioni } from '@/lib/sesioni';
 
+// Kreu: salloni dhe shërbimet e tij. Shihet edhe pa llogari.
 export default function Kreu() {
   const { perdoruesi } = useSesioni();
   const [kategorite, setKategorite] = useState<Kategoria[]>([]);
-  const [ofruesit, setOfruesit] = useState<Ofruesi[]>([]);
+  const [sherbimet, setSherbimet] = useState<Sherbimi[]>([]);
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [dukeRifreskuar, setDukeRifreskuar] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
@@ -29,9 +32,9 @@ export default function Kreu() {
   const ngarko = useCallback(async () => {
     try {
       setGabimi(null);
-      const [k, o] = await Promise.all([merrKategorite(), merrOfruesit()]);
+      const [k, s] = await Promise.all([merrKategorite(), merrSherbimet()]);
       setKategorite(k);
-      setOfruesit(o);
+      setSherbimet(s);
     } catch (e) {
       setGabimi(e instanceof Error ? e.message : 'Diçka shkoi keq.');
     } finally {
@@ -40,19 +43,20 @@ export default function Kreu() {
     }
   }, []);
 
-  // Ngarkon sa herë që ekrani shfaqet, p.sh. kur kthehesh nga "Shto sallon".
+  // Ngarkon sa herë që ekrani shfaqet, p.sh. kur mbyllet hyrja.
   useFocusEffect(
     useCallback(() => {
       ngarko();
     }, [ngarko]),
   );
 
-  const teFiltruar = ofruesit.filter((o) => {
-    const perputhetKategoria = kategoriaId === null || o.category_id === kategoriaId;
-    const perputhetEmri = o.business_name.toLowerCase().includes(kerkimi.trim().toLowerCase());
+  const teFiltruara = sherbimet.filter((s) => {
+    const perputhetKategoria = kategoriaId === null || s.category_id === kategoriaId;
+    const perputhetEmri = s.name.toLowerCase().includes(kerkimi.trim().toLowerCase());
     return perputhetKategoria && perputhetEmri;
   });
 
+  const emriKategorise = (id: number) => kategorite.find((k) => k.id === id)?.name ?? '';
   const butonat = [{ id: null, name: 'Të gjitha' }, ...kategorite];
 
   return (
@@ -73,6 +77,12 @@ export default function Kreu() {
         />
       }
     >
+      <View style={styles.salloni}>
+        <Text style={styles.sallonEmri}>{salloni.emri}</Text>
+        <Text style={styles.sallonInfo}>{salloni.qyteti}</Text>
+        <Text style={styles.sallonInfo}>{salloni.orari}</Text>
+      </View>
+
       <Text style={styles.llogaria}>
         {perdoruesi
           ? `Hyrë si ${perdoruesi.email}`
@@ -82,7 +92,7 @@ export default function Kreu() {
 
       <TextInput
         style={styles.kerkimi}
-        placeholder="Kërko sallon, p.sh. Elira, Nail Bar..."
+        placeholder="Kërko shërbim, p.sh. manikyr, grim..."
         placeholderTextColor={ngjyrat.tekstiZbehte}
         value={kerkimi}
         onChangeText={setKerkimi}
@@ -109,25 +119,23 @@ export default function Kreu() {
         })}
       </ScrollView>
 
-      <Text style={styles.seksioni}>Sallonet e rekomanduara</Text>
+      <Text style={styles.seksioni}>Shërbimet</Text>
 
       {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} color={ngjyrat.vjollceEHapur} />}
 
-      {gabimi && (
-        <Text style={styles.gabimi}>Nuk u lidh dot me databazën: {gabimi}</Text>
-      )}
+      {gabimi && <Text style={styles.gabimi}>Nuk u lidh dot me databazën: {gabimi}</Text>}
 
-      {teFiltruar.map((o) => (
+      {teFiltruara.map((s) => (
         <Karta
-          key={o.id}
-          titulli={o.business_name}
-          pershkrimi={`${o.categories?.name ?? ''} · ${o.city} · ★ ${o.rating > 0 ? o.rating : 'e re'}`}
-          cmimi={o.starting_price}
+          key={s.id}
+          titulli={s.name}
+          pershkrimi={`${emriKategorise(s.category_id)} · ${s.duration_min} min`}
+          cmimi={s.price}
         />
       ))}
 
-      {!dukeNgarkuar && !gabimi && teFiltruar.length === 0 && (
-        <Text style={styles.bosh}>Nuk u gjet asnjë sallon.</Text>
+      {!dukeNgarkuar && !gabimi && teFiltruara.length === 0 && (
+        <Text style={styles.bosh}>Nuk u gjet asnjë shërbim.</Text>
       )}
     </ScrollView>
   );
@@ -140,6 +148,25 @@ const styles = StyleSheet.create({
   },
   permbajtja: {
     paddingVertical: 16,
+  },
+  salloni: {
+    backgroundColor: ngjyrat.siperfaqja,
+    borderColor: ngjyrat.kufiri,
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 16,
+    marginHorizontal: 16,
+    marginBottom: 16,
+    gap: 4,
+  },
+  sallonEmri: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: ngjyrat.teksti,
+  },
+  sallonInfo: {
+    fontSize: 14,
+    color: ngjyrat.tekstiDyte,
   },
   llogaria: {
     fontSize: 13,

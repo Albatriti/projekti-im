@@ -1,4 +1,4 @@
-// Të gjitha thirrjet drejt Supabase për kategoritë dhe ofruesit.
+// Të gjitha thirrjet drejt Supabase për kategoritë dhe shërbimet e sallonit.
 import { supabase } from '../lib/supabase';
 
 export type Kategoria = {
@@ -6,21 +6,12 @@ export type Kategoria = {
   name: string;
 };
 
-export type Ofruesi = {
+export type Sherbimi = {
   id: number;
-  business_name: string;
   category_id: number;
-  city: string;
-  starting_price: number;
-  rating: number;
-  categories: { name: string } | null;
-};
-
-export type OfruesiIRi = {
-  business_name: string;
-  category_id: number;
-  city: string;
-  starting_price: number;
+  name: string;
+  duration_min: number;
+  price: number;
 };
 
 export async function merrKategorite(): Promise<Kategoria[]> {
@@ -33,19 +24,13 @@ export async function merrKategorite(): Promise<Kategoria[]> {
   return data;
 }
 
-export async function merrOfruesit(): Promise<Ofruesi[]> {
-  // `categories(name)` bashkon tabelën categories përmes category_id.
+export async function merrSherbimet(): Promise<Sherbimi[]> {
   const { data, error } = await supabase
-    .from('providers')
-    .select('id, business_name, category_id, city, starting_price, rating, categories(name)')
-    .order('rating', { ascending: false })
-    .order('created_at', { ascending: false });
+    .from('services')
+    .select('id, category_id, name, duration_min, price')
+    .order('category_id')
+    .order('sort_order');
 
   if (error) throw error;
-  return data as unknown as Ofruesi[];
-}
-
-export async function shtoOfrues(ofruesi: OfruesiIRi): Promise<void> {
-  const { error } = await supabase.from('providers').insert(ofruesi);
-  if (error) throw error;
+  return data;
 }
