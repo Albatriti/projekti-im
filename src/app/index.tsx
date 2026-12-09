@@ -39,7 +39,7 @@ export default function Kreu() {
     }
   }, []);
 
-  // Ngarkon sa herë që ekrani shfaqet, p.sh. kur kthehesh nga "Shto ofrues".
+  // Ngarkon sa herë që ekrani shfaqet, p.sh. kur kthehesh nga "Shto sallon".
   useFocusEffect(
     useCallback(() => {
       ngarko();
@@ -74,7 +74,7 @@ export default function Kreu() {
 
       <TextInput
         style={styles.kerkimi}
-        placeholder="Kërko berber, mekanik, elektricist..."
+        placeholder="Kërko sallon, p.sh. Elira, Nail Bar..."
         placeholderTextColor="#8a8f98"
         value={kerkimi}
         onChangeText={setKerkimi}
@@ -101,7 +101,7 @@ export default function Kreu() {
         })}
       </ScrollView>
 
-      <Text style={styles.seksioni}>Ofruesit e rekomanduar</Text>
+      <Text style={styles.seksioni}>Sallonet e rekomanduara</Text>
 
       {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} />}
 
@@ -119,7 +119,7 @@ export default function Kreu() {
       ))}
 
       {!dukeNgarkuar && !gabimi && teFiltruar.length === 0 && (
-        <Text style={styles.bosh}>Nuk u gjet asnjë ofrues.</Text>
+        <Text style={styles.bosh}>Nuk u gjet asnjë sallon.</Text>
       )}
     </ScrollView>
   );

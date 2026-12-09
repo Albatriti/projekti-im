@@ -35,7 +35,7 @@ function Harta() {
             ),
           }}
         />
-        <Stack.Screen name="shto-ofrues" options={{ title: 'Shto ofrues', presentation: 'modal' }} />
+        <Stack.Screen name="shto-ofrues" options={{ title: 'Shto sallon', presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={perdoruesi === null}>
         <Stack.Screen name="hyrja" options={{ title: 'Hyrja', headerShown: false }} />

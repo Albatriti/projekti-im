@@ -29,7 +29,7 @@ export default function ShtoOfrues() {
   async function ruaj() {
     const cmimiNumer = Number(cmimi.replace(',', '.'));
 
-    if (emri.trim().length < 2) return Alert.alert('Kujdes', 'Shkruaj emrin e biznesit.');
+    if (emri.trim().length < 2) return Alert.alert('Kujdes', 'Shkruaj emrin e sallonit.');
     if (kategoriaId === null) return Alert.alert('Kujdes', 'Zgjidh një kategori.');
     if (qyteti.trim().length < 2) return Alert.alert('Kujdes', 'Shkruaj qytetin.');
     if (!cmimi || Number.isNaN(cmimiNumer) || cmimiNumer < 0)
@@ -59,10 +59,10 @@ export default function ShtoOfrues() {
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.etiketa}>Emri i biznesit</Text>
+      <Text style={styles.etiketa}>Emri i sallonit</Text>
       <TextInput
         style={styles.fusha}
-        placeholder="p.sh. Berberi Arti"
+        placeholder="p.sh. Beauty Studio Elira"
         placeholderTextColor="#8a8f98"
         value={emri}
         onChangeText={setEmri}
@@ -115,7 +115,7 @@ export default function ShtoOfrues() {
         {dukeRuajtur ? (
           <ActivityIndicator color="#ffffff" />
         ) : (
-          <Text style={styles.butoniTeksti}>Ruaj ofruesin</Text>
+          <Text style={styles.butoniTeksti}>Ruaj sallonin</Text>
         )}
       </Pressable>
     </ScrollView>
