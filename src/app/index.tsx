@@ -73,7 +73,11 @@ export default function Kreu() {
         />
       }
     >
-      <Text style={styles.llogaria}>Hyrë si {perdoruesi?.email}</Text>
+      <Text style={styles.llogaria}>
+        {perdoruesi
+          ? `Hyrë si ${perdoruesi.email}`
+          : 'Po shfleton pa llogari. Për të rezervuar një termin duhet të hysh.'}
+      </Text>
       <Text style={styles.pershendetja}>Çfarë shërbimi të duhet sot?</Text>
 
       <TextInput

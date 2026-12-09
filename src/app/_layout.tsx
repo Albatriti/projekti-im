@@ -1,5 +1,6 @@
 import { Link, SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { StyleSheet } from 'react-native';
 
 import { ButoniDil } from '@/components/ButoniDil';
 import { ngjyrat } from '@/constants/ngjyrat';
@@ -16,7 +17,8 @@ export default function RootLayout() {
   );
 }
 
-// Roja: pa hyrë shihet vetëm "hyrja"; i hyrë, ekranet e FixIt.
+// Roja: Kreu (sallonet dhe shërbimet) shihet edhe pa llogari.
+// "Shto sallon" (dhe më vonë "Rezervo") kërkon llogari; "Hyrja" shihet vetëm pa llogari.
 // Kur sesioni ndryshon (hyrje / dalje), ekrani ndryshon vetë, pa router.push.
 // Roja është vetëm për përdoruesin: të dhënat i mbron RLS-i në server.
 function Harta() {
@@ -32,27 +34,36 @@ function Harta() {
         contentStyle: { backgroundColor: ngjyrat.sfondi },
       }}
     >
-      <Stack.Protected guard={perdoruesi !== null}>
-        <Stack.Screen
-          name="index"
-          options={{
-            title: 'FixIt',
-            headerLeft: () => <ButoniDil />,
-            headerRight: () => (
-              <Link
-                href="/shto-ofrues"
-                style={{ color: ngjyrat.vjollceEHapur, fontSize: 16, fontWeight: '600' }}
-              >
+      <Stack.Screen
+        name="index"
+        options={{
+          title: 'FixIt',
+          headerLeft: () => (perdoruesi ? <ButoniDil /> : null),
+          headerRight: () =>
+            perdoruesi ? (
+              <Link href="/shto-ofrues" style={styles.linku}>
                 + Shto
               </Link>
+            ) : (
+              <Link href="/hyrja" style={styles.linku}>
+                Hyr
+              </Link>
             ),
-          }}
-        />
+        }}
+      />
+      <Stack.Protected guard={perdoruesi !== null}>
         <Stack.Screen name="shto-ofrues" options={{ title: 'Shto sallon', presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={perdoruesi === null}>
-        <Stack.Screen name="hyrja" options={{ title: 'Hyrja', headerShown: false }} />
+        <Stack.Screen
+          name="hyrja"
+          options={{ title: 'Hyr ose krijo llogari', presentation: 'modal' }}
+        />
       </Stack.Protected>
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  linku: { color: ngjyrat.vjollceEHapur, fontSize: 16, fontWeight: '600' },
+});

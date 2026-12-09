@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { ngjyrat } from "@/constants/ngjyrat";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
 
-// Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e çon vetë te lista.
+// Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e mbyll vetë këtë ekran dhe kthehesh te Kreu.
 export default function Hyrja() {
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
@@ -33,7 +33,7 @@ export default function Hyrja() {
   return (
     <View style={styles.ekrani}>
       <Text style={styles.titulli}>FixIt</Text>
-      <Text style={styles.nentitulli}>Rezervo në beauty sallon pa pritur përgjigje në Instagram.</Text>
+      <Text style={styles.nentitulli}>Shërbimet i sheh edhe pa llogari. Llogaria të duhet vetëm për të rezervuar një termin.</Text>
       <TextInput
         style={styles.fusha}
         placeholder="Email-i"
