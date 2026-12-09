@@ -40,15 +40,21 @@ function Harta() {
           title: 'FixIt',
           headerLeft: () => (perdoruesi ? <ButoniDil /> : null),
           headerRight: () =>
-            perdoruesi ? null : (
+            perdoruesi ? (
+              <Link href="/terminet" style={styles.linku}>
+                Terminet
+              </Link>
+            ) : (
               <Link href="/hyrja" style={styles.linku}>
                 Hyr
               </Link>
             ),
         }}
       />
-      {/* Këtu do të shtohen "Rezervo" dhe "Terminet e mia", vetëm për të kyçurit:
-          <Stack.Protected guard={perdoruesi !== null}> ... </Stack.Protected> */}
+      <Stack.Protected guard={perdoruesi !== null}>
+        <Stack.Screen name="rezervo/[id]" options={{ title: 'Rezervo' }} />
+        <Stack.Screen name="terminet" options={{ title: 'Terminet e mia' }} />
+      </Stack.Protected>
       <Stack.Protected guard={perdoruesi === null}>
         <Stack.Screen
           name="hyrja"

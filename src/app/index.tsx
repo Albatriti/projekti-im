@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -131,6 +131,8 @@ export default function Kreu() {
           titulli={s.name}
           pershkrimi={`${emriKategorise(s.category_id)} · ${s.duration_min} min`}
           cmimi={s.price}
+          // Pa llogari: së pari hyrja. Me llogari: direkt te rezervimi.
+          onPress={() => router.push(perdoruesi ? `/rezervo/${s.id}` : '/hyrja')}
         />
       ))}
 

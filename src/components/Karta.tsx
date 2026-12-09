@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { Pressable, Text, StyleSheet } from 'react-native';
 
 import { ngjyrat } from '@/constants/ngjyrat';
 
@@ -6,15 +6,22 @@ type KartaProps = {
   titulli: string;
   pershkrimi: string;
   cmimi: number;
+  onPress?: () => void;
 };
 
-export default function Karta({ titulli, pershkrimi, cmimi }: KartaProps) {
+export default function Karta({ titulli, pershkrimi, cmimi, onPress }: KartaProps) {
   return (
-    <View style={styles.karta}>
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
+      accessibilityRole={onPress ? 'button' : undefined}
+    >
       <Text style={styles.titulli}>{titulli}</Text>
       <Text style={styles.pershkrimi}>{pershkrimi}</Text>
       <Text style={styles.cmimi}>{cmimi} €</Text>
-    </View>
+      {onPress && <Text style={styles.veprimi}>Rezervo →</Text>}
+    </Pressable>
   );
 }
 
@@ -27,6 +34,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: ngjyrat.kufiri,
+  },
+  shtypur: {
+    borderColor: ngjyrat.vjollce,
   },
   titulli: {
     fontSize: 20,
@@ -43,5 +53,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: ngjyrat.vjollceEHapur,
     marginTop: 10,
+  },
+  veprimi: {
+    position: 'absolute',
+    right: 16,
+    bottom: 16,
+    fontSize: 14,
+    fontWeight: '700',
+    color: ngjyrat.roze,
   },
 });
