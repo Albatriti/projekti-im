@@ -2,16 +2,16 @@
 
 ## Projekti (përmbledhje nga EKIPI.md, BISEDAT.md, HARTA.md)
 
-**Puna e vetme:** klientja gjen një beauty sallon në qytetin e vet dhe i rezervon një termin të lirë (flokë, grim, thonj, vetulla), direkt nga telefoni, pa Instagram dhe pa thirrje.
+**Puna e vetme:** klientja i sheh shërbimet e sallonit dhe rezervon një termin të lirë (flokë, grim, thonj, vetulla), direkt nga telefoni, pa Instagram dhe pa thirrje.
 
-**Fokusi:** sipas këshillës së asistentit ("një zanat, një lokal i parë") aplikacioni është **vetëm për beauty sallone**. Berberët nuk përfshihen. Lokali i parë ende nuk është zgjedhur. Mos shto zanate të tjera pa e kërkuar ekipi.
+**Fokusi:** sipas këshillës së asistentit ("një zanat, një lokal i parë") aplikacioni është **ekskluzivisht për NJË beauty sallon**. Nuk ka listë salloneve dhe nuk ka mundësi për të shtuar sallone. Të dhënat e sallonit janë te `src/constants/salloni.ts` (emër prove derisa ta zgjedhim sallonin e vërtetë); shërbimet janë në tabelën `services`. Shërbimet shihen **pa llogari**; llogaria kërkohet vetëm për rezervim. Tabela `providers` nga java 5–6 nuk përdoret më nga aplikacioni.
 
 - **Ekipi:** Albatrit Alushaj (ana e klientit) dhe Leart Hyseni (ana e ofruesit + admin). Asistenti: Agon Bajgora. Projekt studentor, testohet me **Expo Go**.
-- **Përdoruesit:** klientet në Kosovë që rezervojnë në beauty sallon, dhe pronarët e salloneve (roli "ofrues"; në databazë tabela mbetet `providers`). Kategoritë: **Flokë, Grim, Thonj, Vetulla & qerpikë**. Klientja zgjedh shërbimin, jo punonjësen.
+- **Përdoruesit:** klientet e sallonit, dhe pronari/stafi i sallonit (roli "salloni"). Kategoritë: **Flokë, Grim, Thonj, Vetulla & qerpikë**. Klientja zgjedh shërbimin, jo punonjësen.
 - **Problemi (nga bisedat me Flutura, Arianitin, Gentin):** rezervimi sot bëhet me Instagram, telefon ose duke shkuar direkt. Është i ngadaltë, çmimet dhe oraret e lira nuk janë publike dhe pritja është e gjatë. Njerëzit zgjedhin ofruesin sipas rekomandimeve, fotove të punës dhe vlerësimeve.
-- **Rrjedha kryesore (5 ekrane):** Kreu → Sallonet (lista) → Profili i sallonit → Rezervo → Terminet e mia.
-- **Brenda:** login/regjistrim, rolet klient/ofrues, kategoritë, kërkimi dhe filtri sipas kategorisë/qytetit, profili me shërbime/çmime/orar, rezervimi pa mbivendosje (sipas kohëzgjatjes së shërbimit), pranimi/refuzimi nga ofruesi, anulimi. Ndërfaqja në shqip.
-- **Jashtë (jo tani):** pagesa online, push notifications nga serveri (s'punojnë në Expo Go), GPS/harta, chat, gjuhë të tjera, zgjedhja e punonjëses, zanate të tjera. Vlerësimet, të preferuarit, fotot dhe paneli i adminit vijnë pas rrjedhës kryesore.
+- **Rrjedha kryesore (4 ekrane):** Kreu (salloni + shërbimet, pa llogari) → Hyrja (vetëm nëse s'ka hyrë) → Rezervo → Terminet e mia.
+- **Brenda:** login/regjistrim, rolet klient/salloni, kategoritë, kërkimi dhe filtri i shërbimeve sipas kategorisë, shërbime/çmime/orar, rezervimi pa mbivendosje (sipas kohëzgjatjes së shërbimit), pranimi/refuzimi nga salloni, anulimi. Ndërfaqja në shqip.
+- **Jashtë (jo tani):** pagesa online, push notifications nga serveri (s'punojnë në Expo Go), GPS/harta, chat, gjuhë të tjera, zgjedhja e punonjëses, sallone të tjera, zanate të tjera. Vlerësimet, të preferuarit, fotot dhe paneli i adminit vijnë pas rrjedhës kryesore.
 
 ## Teknologjia dhe rregullat e projektit
 
