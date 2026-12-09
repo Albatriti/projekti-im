@@ -1,15 +1,17 @@
-# FixIt: gjej dhe rezervo shërbime lokale
+# FixIt: gjej dhe rezervo në beauty sallon
 
 ## Projekti (përmbledhje nga EKIPI.md, BISEDAT.md, HARTA.md)
 
-**Puna e vetme:** klienti gjen një profesionist vendor dhe i rezervon një termin të lirë, direkt nga telefoni, pa e thirrur askënd.
+**Puna e vetme:** klientja gjen një beauty sallon në qytetin e vet dhe i rezervon një termin të lirë (flokë, grim, thonj, vetulla), direkt nga telefoni, pa Instagram dhe pa thirrje.
+
+**Fokusi:** sipas këshillës së asistentit ("një zanat, një lokal i parë") aplikacioni është **vetëm për beauty sallone**. Berberët nuk përfshihen. Lokali i parë ende nuk është zgjedhur. Mos shto zanate të tjera pa e kërkuar ekipi.
 
 - **Ekipi:** Albatrit Alushaj (ana e klientit) dhe Leart Hyseni (ana e ofruesit + admin). Asistenti: Agon Bajgora. Projekt studentor, testohet me **Expo Go**.
-- **Përdoruesit:** klientët në Kosovë që kërkojnë berber & frizer, sallon thonjsh, elektricist, hidraulik, klima & ngrohje, mekanik, lavazh, pastrim, riparim telefonash. Ofruesit e këtyre shërbimeve.
+- **Përdoruesit:** klientet në Kosovë që rezervojnë në beauty sallon, dhe pronarët e salloneve (roli "ofrues"; në databazë tabela mbetet `providers`). Kategoritë: **Flokë, Grim, Thonj, Vetulla & qerpikë**. Klientja zgjedh shërbimin, jo punonjësen.
 - **Problemi (nga bisedat me Flutura, Arianitin, Gentin):** rezervimi sot bëhet me Instagram, telefon ose duke shkuar direkt. Është i ngadaltë, çmimet dhe oraret e lira nuk janë publike dhe pritja është e gjatë. Njerëzit zgjedhin ofruesin sipas rekomandimeve, fotove të punës dhe vlerësimeve.
-- **Rrjedha kryesore (5 ekrane):** Kreu → Ofruesit (lista) → Profili i ofruesit → Rezervo → Terminet e mia.
-- **Brenda:** login/regjistrim, rolet klient/ofrues, kategoritë, kërkimi dhe filtri sipas kategorisë/qytetit, profili me shërbime/çmime/orar, rezervimi pa mbivendosje, pranimi/refuzimi nga ofruesi, anulimi. Ndërfaqja në shqip.
-- **Jashtë (jo tani):** pagesa online, push notifications nga serveri (s'punojnë në Expo Go), GPS/harta, chat, gjuhë të tjera. Vlerësimet, të preferuarit, fotot dhe paneli i adminit vijnë pas rrjedhës kryesore.
+- **Rrjedha kryesore (5 ekrane):** Kreu → Sallonet (lista) → Profili i sallonit → Rezervo → Terminet e mia.
+- **Brenda:** login/regjistrim, rolet klient/ofrues, kategoritë, kërkimi dhe filtri sipas kategorisë/qytetit, profili me shërbime/çmime/orar, rezervimi pa mbivendosje (sipas kohëzgjatjes së shërbimit), pranimi/refuzimi nga ofruesi, anulimi. Ndërfaqja në shqip.
+- **Jashtë (jo tani):** pagesa online, push notifications nga serveri (s'punojnë në Expo Go), GPS/harta, chat, gjuhë të tjera, zgjedhja e punonjëses, zanate të tjera. Vlerësimet, të preferuarit, fotot dhe paneli i adminit vijnë pas rrjedhës kryesore.
 
 ## Teknologjia dhe rregullat e projektit
 
