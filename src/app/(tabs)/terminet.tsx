@@ -10,11 +10,14 @@ import {
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
+import KerkoHyrjen from '@/components/KerkoHyrjen';
 import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
 import { anuloTerminin, merrTerminetEMia, type Statusi, type Termini } from '@/data/api';
 import { dataEPlote, ora } from '@/lib/koha';
+import { useSesioni } from '@/lib/sesioni';
 
 const STATUSI: Record<Statusi, { teksti: string; ngjyra: string; sfondi: string; ikona: EmriIkones }> = {
   ne_pritje: { teksti: 'Në pritje', ngjyra: '#FBBF24', sfondi: 'rgba(251,191,36,0.12)', ikona: 'pritje' },
@@ -60,13 +63,47 @@ function KartaTerminit({ t, onAnulo }: { t: Termini; onAnulo?: () => void }) {
   );
 }
 
-// Terminet e mia: terminet e klientes, të ardhshmet lart. Vetëm për të kyçurit (roja në _layout).
+type Skeda = 'ardhshme' | 'kryera' | 'anuluara';
+
+const SKEDAT: { id: Skeda; teksti: string; bosh: string }[] = [
+  { id: 'ardhshme', teksti: 'Të ardhshme', bosh: 'Nuk ke termine të ardhshme. Zgjidh një shërbim te Kreu.' },
+  { id: 'kryera', teksti: 'Të kryera', bosh: 'Ende nuk ke asnjë termin të kryer.' },
+  { id: 'anuluara', teksti: 'Të anuluara', bosh: 'Nuk ke asnjë termin të anuluar.' },
+];
+
+// Në cilën skedë bie një termin.
+// Të anuluarat: të anuluara nga klientja ose të refuzuara nga salloni.
+function skedaETerminit(t: Termini, tani: number): Skeda {
+  if (t.status === 'anuluar' || t.status === 'refuzuar') return 'anuluara';
+  return Date.parse(t.starts_at) > tani ? 'ardhshme' : 'kryera';
+}
+
+// Terminet e mia: shihet nga shiriti poshtë. Pa llogari: vetëm butoni "Hyr".
 export default function Terminet() {
+  const { perdoruesi } = useSesioni();
+  return (
+    <SafeAreaView style={styles.ekrani} edges={['top']}>
+      <Text style={styles.titulliEkranit}>Terminet e mia</Text>
+      {perdoruesi ? (
+        <ListaETermineve />
+      ) : (
+        <KerkoHyrjen
+          ikona="kalendari"
+          titulli="Terminet e tua do të shfaqen këtu"
+          teksti="Hyr ose krijo llogari që të rezervosh një termin te salloni."
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+function ListaETermineve() {
   const [terminet, setTerminet] = useState<Termini[]>([]);
+  const [skeda, setSkeda] = useState<Skeda>('ardhshme');
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [dukeRifreskuar, setDukeRifreskuar] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
-  // Koha kur u lexuan terminet: ndan "të ardhshmet" nga "të kaluarat".
+  // Koha kur u lexuan terminet: ndan "të ardhshmet" nga "të kryerat".
   const [tani, setTani] = useState(0);
 
   const ngarko = useCallback(async () => {
@@ -106,52 +143,81 @@ export default function Terminet() {
     ]);
   }
 
-  const teArdhshme = terminet
-    .filter((t) => Date.parse(t.starts_at) > tani)
-    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
-  const teKaluara = terminet.filter((t) => Date.parse(t.starts_at) <= tani);
+  // Të ardhshmet: më e afërta lart. Të tjerat: më e fundit lart (siç vijnë nga databaza).
+  const teSkedes = terminet.filter((t) => skedaETerminit(t, tani) === skeda);
+  if (skeda === 'ardhshme') teSkedes.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const aktive = SKEDAT.find((s) => s.id === skeda)!;
 
   return (
-    <ScrollView
-      style={styles.ekrani}
-      contentContainerStyle={styles.permbajtja}
-      refreshControl={
-        <RefreshControl
-          refreshing={dukeRifreskuar}
-          tintColor={ngjyrat.vjollceEHapur}
-          colors={[ngjyrat.vjollce]}
-          progressBackgroundColor={ngjyrat.siperfaqja}
-          onRefresh={() => {
-            setDukeRifreskuar(true);
-            ngarko();
-          }}
-        />
-      }
-    >
-      {dukeNgarkuar && <ActivityIndicator color={ngjyrat.vjollceEHapur} style={styles.ngarkimi} />}
-      {gabimi && <Text style={styles.gabimi}>Nuk u lexuan terminet: {gabimi}</Text>}
+    <>
+      <View style={styles.skedat}>
+        {SKEDAT.map((s) => {
+          const zgjedhur = s.id === skeda;
+          return (
+            <Pressable
+              key={s.id}
+              onPress={() => setSkeda(s.id)}
+              style={[styles.skeda, zgjedhur && styles.skedaZgjedhur]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: zgjedhur }}
+            >
+              <Text style={[styles.skedaTeksti, zgjedhur && styles.skedaTekstiZgjedhur]}>{s.teksti}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
 
-      {!dukeNgarkuar && !gabimi && terminet.length === 0 && (
-        <Text style={styles.bosh}>Nuk ke asnjë termin ende. Zgjidh një shërbim te Kreu.</Text>
-      )}
+      <ScrollView
+        contentContainerStyle={styles.permbajtja}
+        refreshControl={
+          <RefreshControl
+            refreshing={dukeRifreskuar}
+            tintColor={ngjyrat.vjollceEHapur}
+            colors={[ngjyrat.vjollce]}
+            progressBackgroundColor={ngjyrat.siperfaqja}
+            onRefresh={() => {
+              setDukeRifreskuar(true);
+              ngarko();
+            }}
+          />
+        }
+      >
+        {dukeNgarkuar && <ActivityIndicator color={ngjyrat.vjollceEHapur} style={styles.ngarkimi} />}
+        {gabimi && <Text style={styles.gabimi}>Nuk u lexuan terminet: {gabimi}</Text>}
 
-      {teArdhshme.length > 0 && <Text style={styles.titulli}>Të ardhshmet</Text>}
-      {teArdhshme.map((t) => (
-        <KartaTerminit key={t.id} t={t} onAnulo={() => pyetPerAnulim(t)} />
-      ))}
+        {!dukeNgarkuar && !gabimi && teSkedes.length === 0 && <Text style={styles.bosh}>{aktive.bosh}</Text>}
 
-      {teKaluara.length > 0 && <Text style={styles.titulli}>Të kaluarat</Text>}
-      {teKaluara.map((t) => (
-        <KartaTerminit key={t.id} t={t} />
-      ))}
-    </ScrollView>
+        {teSkedes.map((t) => (
+          <KartaTerminit
+            key={t.id}
+            t={t}
+            onAnulo={skeda === 'ardhshme' ? () => pyetPerAnulim(t) : undefined}
+          />
+        ))}
+      </ScrollView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   ekrani: { flex: 1, backgroundColor: ngjyrat.sfondi },
+  titulliEkranit: { fontSize: 28, fontWeight: '800', color: ngjyrat.teksti, paddingHorizontal: 20, paddingTop: 12 },
+  skedat: {
+    flexDirection: 'row',
+    marginHorizontal: 20,
+    marginTop: 14,
+    padding: 4,
+    gap: 4,
+    backgroundColor: ngjyrat.siperfaqja,
+    borderColor: ngjyrat.kufiri,
+    borderWidth: 1,
+    borderRadius: 16,
+  },
+  skeda: { flex: 1, paddingVertical: 9, borderRadius: 12, alignItems: 'center' },
+  skedaZgjedhur: { backgroundColor: ngjyrat.vjollce },
+  skedaTeksti: { fontSize: 13, fontWeight: '600', color: ngjyrat.tekstiDyte },
+  skedaTekstiZgjedhur: { color: ngjyrat.mbiVjollce },
   permbajtja: { padding: 20, paddingBottom: 40 },
-  titulli: { fontSize: 18, fontWeight: '700', color: ngjyrat.teksti, marginTop: 12, marginBottom: 10 },
   karta: {
     backgroundColor: ngjyrat.siperfaqja,
     borderColor: ngjyrat.kufiri,

@@ -9,7 +9,7 @@
 - **Ekipi:** Albatrit Alushaj (ana e klientit) dhe Leart Hyseni (ana e ofruesit + admin). Asistenti: Agon Bajgora. Projekt studentor, testohet me **Expo Go**.
 - **Përdoruesit:** klientet e sallonit, dhe pronari/stafi i sallonit (roli "salloni"). Kategoritë: **Flokë, Grim, Thonj, Vetulla & qerpikë**. Klientja zgjedh shërbimin, jo punonjësen. Çdo kategori ka orarin e vet (pa mbivendosje brenda kategorisë).
 - **Problemi (nga bisedat me Flutura, Arianitin, Gentin):** rezervimi sot bëhet me Instagram, telefon ose duke shkuar direkt. Është i ngadaltë, çmimet dhe oraret e lira nuk janë publike dhe pritja është e gjatë. Njerëzit zgjedhin ofruesin sipas rekomandimeve, fotove të punës dhe vlerësimeve.
-- **Rrjedha kryesore (4 ekrane):** Kreu (salloni + shërbimet, pa llogari) → Hyrja (vetëm nëse s'ka hyrë) → Rezervo → Terminet e mia.
+- **Rrjedha kryesore (4 ekrane):** Kreu (salloni + shërbimet, pa llogari) → Hyrja (vetëm nëse s'ka hyrë) → Rezervo → Terminet e mia. Shiriti poshtë: Kreu · Terminet · Profili.
 - **Brenda:** login/regjistrim, rolet klient/salloni, kategoritë, kërkimi dhe filtri i shërbimeve sipas kategorisë, shërbime/çmime/orar, rezervimi pa mbivendosje (sipas kohëzgjatjes së shërbimit), pranimi/refuzimi nga salloni, anulimi. Ndërfaqja në shqip.
 - **Jashtë (jo tani):** pagesa online, push notifications nga serveri (s'punojnë në Expo Go), GPS/harta, chat, gjuhë të tjera, zgjedhja e punonjëses, sallone të tjera, zanate të tjera. Vlerësimet, të preferuarit, fotot dhe paneli i adminit vijnë pas rrjedhës kryesore.
 

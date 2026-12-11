@@ -36,7 +36,9 @@ Asistenti na këshilloi: *"Ngushtoje: një zanat, një lokal i parë."* Prandaj 
 | 1 | **Kreu** | Emrin dhe orarin e sallonit, kërkimin, kategoritë (Flokë, Grim, Thonj, Vetulla & qerpikë) dhe shërbimet me kohëzgjatje dhe çmim (p.sh. "Manikyr me xhel · 60 min · 15 €"). Shihet **pa llogari**. | Zgjedh kategorinë ose kërkon shërbimin, shtyp "Rezervo" |
 | 2 | **Hyrja** | Email-in dhe fjalëkalimin, "Hyr" ose "Krijo llogari" | Hyn ose krijon llogari; pastaj vazhdon te rezervimi |
 | 3 | **Rezervo** | Ditët në vijim dhe oraret e lira për shërbimin e zgjedhur | Zgjedh datën dhe orën, konfirmon |
-| 4 | **Terminet e mia** | Terminet e ardhshme dhe statusin e tyre (Në pritje / I konfirmuar) | Kontrollon terminin ose e anulon |
+| 4 | **Terminet e mia** | Skedat Të ardhshme / Të kryera / Të anuluara dhe statusin (Në pritje / I konfirmuar) | Kontrollon terminin ose e anulon |
+
+Navigimi: shiriti poshtë **Kreu · Terminet · Profili** shihet edhe pa llogari. Pa llogari, Terminet dhe Profili tregojnë vetëm butonin "Hyr". Profili ka email-in, të dhënat e sallonit dhe "Dil".
 
 ## Brenda (versioni i parë)
 

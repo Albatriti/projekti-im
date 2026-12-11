@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ButoniDil } from '@/components/ButoniDil';
 import { Ikona } from '@/components/Ikona';
 import RreshtiSherbimit from '@/components/RreshtiSherbimit';
 import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
@@ -89,15 +88,12 @@ export default function Kreu() {
             <Text style={styles.logoTeksti}>{salloni.emri.charAt(0)}</Text>
           </View>
           {perdoruesi ? (
-            <View style={styles.djathtas}>
-              <Link href="/terminet" asChild>
-                <Pressable style={styles.pill} accessibilityRole="button">
-                  <Ikona emri="kalendari" ngjyra={ngjyrat.vjollceEHapur} madhesia={16} />
-                  <Text style={styles.pillTeksti}>Terminet</Text>
-                </Pressable>
-              </Link>
-              <ButoniDil />
-            </View>
+            // Me llogari: rrethi me shkronjën e parë të email-it, të çon te Profili.
+            <Link href="/profili" asChild>
+              <Pressable style={styles.avatari} accessibilityRole="button" accessibilityLabel="Profili">
+                <Text style={styles.avatariTeksti}>{perdoruesi.email.charAt(0).toUpperCase()}</Text>
+              </Pressable>
+            </Link>
           ) : (
             <Link href="/hyrja" asChild>
               <Pressable style={styles.pill} accessibilityRole="button">
@@ -208,7 +204,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoTeksti: { color: ngjyrat.mbiVjollce, fontSize: 18, fontWeight: '700' },
-  djathtas: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  avatari: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: ngjyrat.siperfaqja,
+    borderWidth: 1,
+    borderColor: ngjyrat.kufiri,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatariTeksti: { color: ngjyrat.vjollceEHapur, fontSize: 16, fontWeight: '700' },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
