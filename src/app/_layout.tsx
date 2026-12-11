@@ -1,8 +1,6 @@
-import { Link, SplashScreen, Stack } from 'expo-router';
+import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet } from 'react-native';
 
-import { ButoniDil } from '@/components/ButoniDil';
 import { ngjyrat } from '@/constants/ngjyrat';
 import { SesioniProvider, useSesioni } from '@/lib/sesioni';
 
@@ -36,20 +34,8 @@ function Harta() {
     >
       <Stack.Screen
         name="index"
-        options={{
-          title: 'FixIt',
-          headerLeft: () => (perdoruesi ? <ButoniDil /> : null),
-          headerRight: () =>
-            perdoruesi ? (
-              <Link href="/terminet" style={styles.linku}>
-                Terminet
-              </Link>
-            ) : (
-              <Link href="/hyrja" style={styles.linku}>
-                Hyr
-              </Link>
-            ),
-        }}
+        // Kreu e ka shiritin e vet (logo, Hyr / Terminet, Dil), prandaj pa header.
+        options={{ title: 'FixIt', headerShown: false }}
       />
       <Stack.Protected guard={perdoruesi !== null}>
         <Stack.Screen name="rezervo/[id]" options={{ title: 'Rezervo' }} />
@@ -64,7 +50,3 @@ function Harta() {
     </Stack>
   );
 }
-
-const styles = StyleSheet.create({
-  linku: { color: ngjyrat.vjollceEHapur, fontSize: 16, fontWeight: '600' },
-});

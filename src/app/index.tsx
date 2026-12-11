@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -10,10 +10,15 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import Karta from '../components/Karta';
-import { merrKategorite, merrSherbimet, type Kategoria, type Sherbimi } from '../data/api';
-import { ngjyrat } from '@/constants/ngjyrat';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ButoniDil } from '@/components/ButoniDil';
+import { Ikona } from '@/components/Ikona';
+import RreshtiSherbimit from '@/components/RreshtiSherbimit';
+import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
 import { salloni } from '@/constants/salloni';
+import { merrKategorite, merrSherbimet, type Kategoria, type Sherbimi } from '@/data/api';
+import { statusiISallonit } from '@/lib/koha';
 import { useSesioni } from '@/lib/sesioni';
 
 // Kreu: salloni dhe shërbimet e tij. Shihet edhe pa llogari.
@@ -24,6 +29,7 @@ export default function Kreu() {
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [dukeRifreskuar, setDukeRifreskuar] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
+  const [statusi, setStatusi] = useState(() => statusiISallonit());
 
   const [kerkimi, setKerkimi] = useState('');
   // null = "Të gjitha"
@@ -35,6 +41,7 @@ export default function Kreu() {
       const [k, s] = await Promise.all([merrKategorite(), merrSherbimet()]);
       setKategorite(k);
       setSherbimet(s);
+      setStatusi(statusiISallonit());
     } catch (e) {
       setGabimi(e instanceof Error ? e.message : 'Diçka shkoi keq.');
     } finally {
@@ -56,188 +63,208 @@ export default function Kreu() {
     return perputhetKategoria && perputhetEmri;
   });
 
-  const emriKategorise = (id: number) => kategorite.find((k) => k.id === id)?.name ?? '';
-  const butonat = [{ id: null, name: 'Të gjitha' }, ...kategorite];
+  const emriKategorise = (id: number) => kategorite.find((k) => k.id === id)?.name;
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.permbajtja}
-      contentInsetAdjustmentBehavior="automatic"
-      refreshControl={
-        <RefreshControl
-          refreshing={dukeRifreskuar}
-          tintColor={ngjyrat.vjollceEHapur}
-          colors={[ngjyrat.vjollce]}
-          progressBackgroundColor={ngjyrat.siperfaqja}
-          onRefresh={() => {
-            setDukeRifreskuar(true);
-            ngarko();
-          }}
-        />
-      }
-    >
-      <View style={styles.salloni}>
-        <Text style={styles.sallonEmri}>{salloni.emri}</Text>
-        <Text style={styles.sallonInfo}>{salloni.qyteti}</Text>
-        <Text style={styles.sallonInfo}>{salloni.orari}</Text>
-      </View>
-
-      <Text style={styles.llogaria}>
-        {perdoruesi
-          ? `Hyrë si ${perdoruesi.email}`
-          : 'Po shfleton pa llogari. Për të rezervuar një termin duhet të hysh.'}
-      </Text>
-      <Text style={styles.pershendetja}>Çfarë shërbimi të duhet sot?</Text>
-
-      <TextInput
-        style={styles.kerkimi}
-        placeholder="Kërko shërbim, p.sh. manikyr, grim..."
-        placeholderTextColor={ngjyrat.tekstiZbehte}
-        value={kerkimi}
-        onChangeText={setKerkimi}
-      />
-
+    <SafeAreaView style={styles.ekrani} edges={['top']}>
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.kategorite}
+        contentContainerStyle={styles.permbajtja}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={dukeRifreskuar}
+            tintColor={ngjyrat.vjollceEHapur}
+            colors={[ngjyrat.vjollce]}
+            progressBackgroundColor={ngjyrat.siperfaqja}
+            onRefresh={() => {
+              setDukeRifreskuar(true);
+              ngarko();
+            }}
+          />
+        }
       >
-        {butonat.map((k) => {
-          const aktive = k.id === kategoriaId;
-          return (
-            <Pressable
-              key={k.id ?? 'te-gjitha'}
-              onPress={() => setKategoriaId(k.id)}
-              style={[styles.kategoria, aktive && styles.kategoriaAktive]}
-            >
-              <Text style={[styles.kategoriaTeksti, aktive && styles.kategoriaTekstiAktiv]}>
-                {k.name}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {/* Shiriti i sipërm: logo e sallonit majtas, llogaria djathtas */}
+        <View style={styles.shiriti}>
+          <View style={styles.logo}>
+            <Text style={styles.logoTeksti}>{salloni.emri.charAt(0)}</Text>
+          </View>
+          {perdoruesi ? (
+            <View style={styles.djathtas}>
+              <Link href="/terminet" asChild>
+                <Pressable style={styles.pill} accessibilityRole="button">
+                  <Ikona emri="kalendari" ngjyra={ngjyrat.vjollceEHapur} madhesia={16} />
+                  <Text style={styles.pillTeksti}>Terminet</Text>
+                </Pressable>
+              </Link>
+              <ButoniDil />
+            </View>
+          ) : (
+            <Link href="/hyrja" asChild>
+              <Pressable style={styles.pill} accessibilityRole="button">
+                <Ikona emri="perdoruesi" ngjyra={ngjyrat.vjollceEHapur} madhesia={16} />
+                <Text style={styles.pillTeksti}>Hyr</Text>
+              </Pressable>
+            </Link>
+          )}
+        </View>
+
+        {/* Salloni */}
+        <Text style={styles.mireseerdhe}>Mirë se erdhe te</Text>
+        <Text style={styles.sallonEmri}>{salloni.emri}</Text>
+        <View style={styles.etiketat}>
+          <View style={[styles.statusi, !statusi.hapur && styles.statusiMbyllur]}>
+            <Text style={[styles.statusiTeksti, !statusi.hapur && styles.statusiTekstiMbyllur]}>
+              {statusi.teksti}
+            </Text>
+          </View>
+          <View style={styles.vendi}>
+            <Ikona emri="vendi" ngjyra={ngjyrat.tekstiDyte} madhesia={14} />
+            <Text style={styles.vendiTeksti}>{salloni.qyteti}</Text>
+          </View>
+        </View>
+
+        {!perdoruesi && (
+          <Text style={styles.shenim}>Shërbimet i sheh pa llogari. Për të rezervuar duhet të hysh.</Text>
+        )}
+
+        {/* Kërkimi */}
+        <View style={styles.kerkimi}>
+          <Ikona emri="kerko" ngjyra={ngjyrat.tekstiZbehte} madhesia={18} />
+          <TextInput
+            style={styles.kerkimiFusha}
+            placeholder="Kërko manikyr, grim..."
+            placeholderTextColor={ngjyrat.tekstiZbehte}
+            value={kerkimi}
+            onChangeText={setKerkimi}
+          />
+        </View>
+
+        {/* Kategoritë */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.kategorite}
+          style={styles.kategoriteJashte}
+        >
+          <Pressable
+            onPress={() => setKategoriaId(null)}
+            style={[styles.chip, kategoriaId === null && styles.chipAktiv]}
+          >
+            <Text style={[styles.chipTeksti, kategoriaId === null && styles.chipTekstiAktiv]}>Të gjitha</Text>
+          </Pressable>
+          {kategorite.map((k) => {
+            const aktive = k.id === kategoriaId;
+            const pamja = pamjaEKategorise(k.name);
+            return (
+              <Pressable
+                key={k.id}
+                onPress={() => setKategoriaId(k.id)}
+                style={[styles.chip, aktive && styles.chipAktiv]}
+              >
+                <Ikona emri={pamja.ikona} ngjyra={aktive ? ngjyrat.mbiVjollce : pamja.ngjyra} madhesia={15} />
+                <Text style={[styles.chipTeksti, aktive && styles.chipTekstiAktiv]}>{k.name}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <Text style={styles.seksioni}>Shërbimet</Text>
+
+        {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} color={ngjyrat.vjollceEHapur} />}
+
+        {gabimi && <Text style={styles.gabimi}>Nuk u lidh dot me databazën: {gabimi}</Text>}
+
+        {teFiltruara.map((s, i) => (
+          <RreshtiSherbimit
+            key={s.id}
+            emri={s.name}
+            kategoria={emriKategorise(s.category_id)}
+            minuta={s.duration_min}
+            cmimi={s.price}
+            iFundit={i === teFiltruara.length - 1}
+            // Pa llogari: së pari hyrja. Me llogari: direkt te rezervimi.
+            onPress={() => router.push(perdoruesi ? `/rezervo/${s.id}` : '/hyrja')}
+          />
+        ))}
+
+        {!dukeNgarkuar && !gabimi && teFiltruara.length === 0 && (
+          <Text style={styles.bosh}>Nuk u gjet asnjë shërbim.</Text>
+        )}
       </ScrollView>
-
-      <Text style={styles.seksioni}>Shërbimet</Text>
-
-      {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} color={ngjyrat.vjollceEHapur} />}
-
-      {gabimi && <Text style={styles.gabimi}>Nuk u lidh dot me databazën: {gabimi}</Text>}
-
-      {teFiltruara.map((s) => (
-        <Karta
-          key={s.id}
-          titulli={s.name}
-          pershkrimi={`${emriKategorise(s.category_id)} · ${s.duration_min} min`}
-          cmimi={s.price}
-          // Pa llogari: së pari hyrja. Me llogari: direkt te rezervimi.
-          onPress={() => router.push(perdoruesi ? `/rezervo/${s.id}` : '/hyrja')}
-        />
-      ))}
-
-      {!dukeNgarkuar && !gabimi && teFiltruara.length === 0 && (
-        <Text style={styles.bosh}>Nuk u gjet asnjë shërbim.</Text>
-      )}
-    </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: ngjyrat.sfondi,
+  ekrani: { flex: 1, backgroundColor: ngjyrat.sfondi },
+  permbajtja: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 },
+  shiriti: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 },
+  logo: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    backgroundColor: ngjyrat.vjollce,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  permbajtja: {
-    paddingVertical: 16,
-  },
-  salloni: {
+  logoTeksti: { color: ngjyrat.mbiVjollce, fontSize: 18, fontWeight: '700' },
+  djathtas: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     backgroundColor: ngjyrat.siperfaqja,
-    borderColor: ngjyrat.kufiri,
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 16,
-    marginHorizontal: 16,
-    marginBottom: 16,
-    gap: 4,
-  },
-  sallonEmri: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: ngjyrat.teksti,
-  },
-  sallonInfo: {
-    fontSize: 14,
-    color: ngjyrat.tekstiDyte,
-  },
-  llogaria: {
-    fontSize: 13,
-    color: ngjyrat.tekstiDyte,
-    marginHorizontal: 16,
-    marginBottom: 4,
-  },
-  pershendetja: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: ngjyrat.teksti,
-    marginHorizontal: 16,
-    marginBottom: 12,
-  },
-  kerkimi: {
-    backgroundColor: ngjyrat.siperfaqja,
-    borderRadius: 12,
     borderWidth: 1,
     borderColor: ngjyrat.kufiri,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginHorizontal: 16,
-    fontSize: 16,
-    color: ngjyrat.teksti,
-  },
-  kategorite: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 8,
-  },
-  kategoria: {
+    borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+  },
+  pillTeksti: { color: ngjyrat.vjollceEHapur, fontWeight: '600', fontSize: 14 },
+  mireseerdhe: { fontSize: 14, color: ngjyrat.tekstiDyte },
+  sallonEmri: { fontSize: 30, fontWeight: '800', color: ngjyrat.teksti, marginTop: 2, marginBottom: 10 },
+  etiketat: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 },
+  statusi: {
+    backgroundColor: 'rgba(52,211,153,0.12)',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  statusiMbyllur: { backgroundColor: 'rgba(248,113,113,0.12)' },
+  statusiTeksti: { color: ngjyrat.suksesi, fontSize: 12, fontWeight: '600' },
+  statusiTekstiMbyllur: { color: ngjyrat.gabimi },
+  vendi: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  vendiTeksti: { color: ngjyrat.tekstiDyte, fontSize: 13 },
+  shenim: { color: ngjyrat.tekstiDyte, fontSize: 13, marginBottom: 12 },
+  kerkimi: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: ngjyrat.siperfaqja,
+    borderWidth: 1,
+    borderColor: ngjyrat.kufiri,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+  },
+  kerkimiFusha: { flex: 1, paddingVertical: 13, fontSize: 16, color: ngjyrat.teksti },
+  kategoriteJashte: { marginHorizontal: -20, marginTop: 14, marginBottom: 8 },
+  kategorite: { paddingHorizontal: 20, gap: 8 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 999,
     backgroundColor: ngjyrat.siperfaqja,
     borderWidth: 1,
     borderColor: ngjyrat.kufiri,
   },
-  kategoriaAktive: {
-    backgroundColor: ngjyrat.vjollce,
-    borderColor: ngjyrat.vjollce,
-  },
-  kategoriaTeksti: {
-    fontSize: 14,
-    color: ngjyrat.teksti,
-  },
-  kategoriaTekstiAktiv: {
-    color: ngjyrat.mbiVjollce,
-    fontWeight: '600',
-  },
-  seksioni: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: ngjyrat.teksti,
-    marginHorizontal: 16,
-    marginTop: 4,
-    marginBottom: 4,
-  },
-  ngarkimi: {
-    marginTop: 24,
-  },
-  gabimi: {
-    color: ngjyrat.gabimi,
-    marginHorizontal: 16,
-    marginTop: 16,
-  },
-  bosh: {
-    textAlign: 'center',
-    color: ngjyrat.tekstiDyte,
-    marginTop: 24,
-  },
+  chipAktiv: { backgroundColor: ngjyrat.vjollce, borderColor: ngjyrat.vjollce },
+  chipTeksti: { fontSize: 14, color: ngjyrat.teksti },
+  chipTekstiAktiv: { color: ngjyrat.mbiVjollce, fontWeight: '600' },
+  seksioni: { fontSize: 18, fontWeight: '700', color: ngjyrat.teksti, marginTop: 12, marginBottom: 2 },
+  ngarkimi: { marginTop: 24 },
+  gabimi: { color: ngjyrat.gabimi, marginTop: 16 },
+  bosh: { textAlign: 'center', color: ngjyrat.tekstiDyte, marginTop: 24 },
 });

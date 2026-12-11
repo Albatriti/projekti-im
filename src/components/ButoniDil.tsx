@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, Alert, Pressable, StyleSheet } from "react-native";
 
+import { Ikona } from "@/components/Ikona";
 import { ngjyrat } from "@/constants/ngjyrat";
 import { dil } from "@/lib/sesioni";
 
-// Butoni “Dil” në krye të listës. Pas daljes roja në _layout.tsx e kthen aplikacionin te hyrja.
+// Butoni “Dil” (ikonë) në shiritin e Kreut. Pas daljes roja në _layout.tsx e kthen aplikacionin pa llogari.
 export function ButoniDil() {
   const [duke, setDuke] = useState(false);
 
@@ -19,12 +20,32 @@ export function ButoniDil() {
   }
 
   return (
-    <Pressable onPress={dalja} disabled={duke} accessibilityRole="button" hitSlop={8}>
-      <Text style={styles.teksti}>{duke ? "…" : "Dil"}</Text>
+    <Pressable
+      onPress={dalja}
+      disabled={duke}
+      accessibilityRole="button"
+      accessibilityLabel="Dil nga llogaria"
+      hitSlop={8}
+      style={styles.butoni}
+    >
+      {duke ? (
+        <ActivityIndicator size="small" color={ngjyrat.tekstiDyte} />
+      ) : (
+        <Ikona emri="dil" ngjyra={ngjyrat.tekstiDyte} madhesia={18} />
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  teksti: { color: ngjyrat.vjollceEHapur, fontWeight: "700", fontSize: 16, paddingHorizontal: 8 },
+  butoni: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: ngjyrat.siperfaqja,
+    borderWidth: 1,
+    borderColor: ngjyrat.kufiri,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });
