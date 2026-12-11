@@ -35,15 +35,18 @@ export async function merrSherbimet(): Promise<Sherbimi[]> {
   return data;
 }
 
-export async function merrSherbimin(id: number): Promise<Sherbimi> {
+export type SherbimiMeKategori = Sherbimi & { categories: { name: string } | null };
+
+/** Një shërbim, bashkë me emrin e kategorisë (për ikonën dhe ngjyrën). */
+export async function merrSherbimin(id: number): Promise<SherbimiMeKategori> {
   const { data, error } = await supabase
     .from('services')
-    .select('id, category_id, name, duration_min, price')
+    .select('id, category_id, name, duration_min, price, categories(name)')
     .eq('id', id)
     .single();
 
   if (error) throw error;
-  return data;
+  return data as unknown as SherbimiMeKategori;
 }
 
 // #region terminet
