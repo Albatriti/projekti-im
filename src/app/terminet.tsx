@@ -11,34 +11,51 @@ import {
   View,
 } from 'react-native';
 
-import { ngjyrat } from '@/constants/ngjyrat';
+import { Ikona, type EmriIkones } from '@/components/Ikona';
+import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
 import { anuloTerminin, merrTerminetEMia, type Statusi, type Termini } from '@/data/api';
-import { dataEPlote } from '@/lib/koha';
+import { dataEPlote, ora } from '@/lib/koha';
 
-const STATUSI: Record<Statusi, { teksti: string; ngjyra: string }> = {
-  ne_pritje: { teksti: 'Në pritje', ngjyra: '#FBBF24' },
-  konfirmuar: { teksti: 'I konfirmuar', ngjyra: ngjyrat.suksesi },
-  refuzuar: { teksti: 'I refuzuar', ngjyra: ngjyrat.gabimi },
-  anuluar: { teksti: 'I anuluar', ngjyra: ngjyrat.tekstiZbehte },
+const STATUSI: Record<Statusi, { teksti: string; ngjyra: string; sfondi: string; ikona: EmriIkones }> = {
+  ne_pritje: { teksti: 'Në pritje', ngjyra: '#FBBF24', sfondi: 'rgba(251,191,36,0.12)', ikona: 'pritje' },
+  konfirmuar: { teksti: 'I konfirmuar', ngjyra: ngjyrat.suksesi, sfondi: 'rgba(52,211,153,0.12)', ikona: 'ok' },
+  refuzuar: { teksti: 'I refuzuar', ngjyra: ngjyrat.gabimi, sfondi: 'rgba(248,113,113,0.12)', ikona: 'x' },
+  anuluar: { teksti: 'I anuluar', ngjyra: ngjyrat.tekstiZbehte, sfondi: 'rgba(107,107,128,0.15)', ikona: 'x' },
 };
 
 // Karta e një termini. Butoni "Anulo" del vetëm kur jepet onAnulo dhe termini është aktiv.
 function KartaTerminit({ t, onAnulo }: { t: Termini; onAnulo?: () => void }) {
   const s = STATUSI[t.status];
   const aktiv = t.status === 'ne_pritje' || t.status === 'konfirmuar';
+  const pamja = pamjaEKategorise(t.services?.categories?.name);
   return (
-    <View style={styles.karta}>
+    <View style={[styles.karta, !aktiv && styles.kartaEZbehte]}>
       <View style={styles.rreshti}>
-        <Text style={styles.emri}>{t.services?.name ?? 'Shërbim'}</Text>
-        <Text style={[styles.statusi, { color: s.ngjyra, borderColor: s.ngjyra }]}>{s.teksti}</Text>
+        <View style={[styles.ikona, { backgroundColor: pamja.sfondi }]}>
+          <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={20} />
+        </View>
+        <View style={styles.mesi}>
+          <Text style={styles.emri}>{t.services?.name ?? 'Shërbim'}</Text>
+          <View style={styles.kohaRreshti}>
+            <Ikona emri="kalendari" ngjyra={ngjyrat.tekstiDyte} madhesia={13} />
+            <Text style={styles.koha}>
+              {dataEPlote(new Date(t.starts_at))} – {ora(new Date(t.ends_at))}
+            </Text>
+          </View>
+        </View>
+        {t.services && <Text style={styles.cmimi}>{t.services.price} €</Text>}
       </View>
-      <Text style={styles.koha}>{dataEPlote(new Date(t.starts_at))}</Text>
-      {t.services && <Text style={styles.cmimi}>{t.services.price} €</Text>}
-      {onAnulo && aktiv && (
-        <Pressable onPress={onAnulo} style={styles.anulo}>
-          <Text style={styles.anuloTeksti}>Anulo</Text>
-        </Pressable>
-      )}
+      <View style={styles.poshte}>
+        <View style={[styles.statusi, { backgroundColor: s.sfondi }]}>
+          <Ikona emri={s.ikona} ngjyra={s.ngjyra} madhesia={13} />
+          <Text style={[styles.statusiTeksti, { color: s.ngjyra }]}>{s.teksti}</Text>
+        </View>
+        {onAnulo && aktiv && (
+          <Pressable onPress={onAnulo} style={styles.anulo} accessibilityRole="button">
+            <Text style={styles.anuloTeksti}>Anulo</Text>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
@@ -133,40 +150,43 @@ export default function Terminet() {
 
 const styles = StyleSheet.create({
   ekrani: { flex: 1, backgroundColor: ngjyrat.sfondi },
-  permbajtja: { padding: 16, paddingBottom: 32 },
-  titulli: { fontSize: 17, fontWeight: '600', color: ngjyrat.teksti, marginTop: 16, marginBottom: 8 },
+  permbajtja: { padding: 20, paddingBottom: 40 },
+  titulli: { fontSize: 18, fontWeight: '700', color: ngjyrat.teksti, marginTop: 12, marginBottom: 10 },
   karta: {
     backgroundColor: ngjyrat.siperfaqja,
     borderColor: ngjyrat.kufiri,
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 10,
-    gap: 6,
+    borderRadius: 20,
+    padding: 14,
+    marginBottom: 12,
+    gap: 12,
   },
-  rreshti: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  emri: { fontSize: 17, fontWeight: '700', color: ngjyrat.teksti, flexShrink: 1 },
+  kartaEZbehte: { opacity: 0.6 },
+  rreshti: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  ikona: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  mesi: { flex: 1, gap: 4 },
+  emri: { fontSize: 16, fontWeight: '700', color: ngjyrat.teksti },
+  kohaRreshti: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  koha: { fontSize: 13, color: ngjyrat.tekstiDyte, flexShrink: 1 },
+  cmimi: { fontSize: 16, fontWeight: '700', color: ngjyrat.teksti },
+  poshte: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   statusi: {
-    fontSize: 12,
-    fontWeight: '700',
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    overflow: 'hidden',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
-  koha: { fontSize: 14, color: ngjyrat.tekstiDyte },
-  cmimi: { fontSize: 15, fontWeight: '600', color: ngjyrat.vjollceEHapur },
+  statusiTeksti: { fontSize: 12, fontWeight: '700' },
   anulo: {
-    alignSelf: 'flex-start',
-    marginTop: 6,
     borderWidth: 1,
-    borderColor: ngjyrat.gabimi,
-    borderRadius: 10,
-    paddingHorizontal: 14,
+    borderColor: 'rgba(248,113,113,0.5)',
+    borderRadius: 999,
+    paddingHorizontal: 16,
     paddingVertical: 6,
   },
-  anuloTeksti: { color: ngjyrat.gabimi, fontWeight: '700' },
+  anuloTeksti: { color: ngjyrat.gabimi, fontWeight: '700', fontSize: 13 },
   ngarkimi: { marginTop: 24 },
   gabimi: { color: ngjyrat.gabimi, marginTop: 16 },
   bosh: { color: ngjyrat.tekstiDyte, textAlign: 'center', marginTop: 32 },

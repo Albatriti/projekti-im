@@ -57,7 +57,7 @@ export type Termini = {
   starts_at: string;
   ends_at: string;
   status: Statusi;
-  services: { name: string; price: number } | null;
+  services: { name: string; price: number; categories: { name: string } | null } | null;
 };
 
 /**
@@ -99,7 +99,7 @@ export async function rezervo(sherbimi: Sherbimi, fillimi: Date): Promise<void> 
 export async function merrTerminetEMia(): Promise<Termini[]> {
   const { data, error } = await supabase
     .from('appointments')
-    .select('id, starts_at, ends_at, status, services(name, price)')
+    .select('id, starts_at, ends_at, status, services(name, price, categories(name))')
     .order('starts_at', { ascending: false });
 
   if (error) throw error;
