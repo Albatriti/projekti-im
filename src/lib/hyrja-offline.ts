@@ -37,6 +37,12 @@ export async function dil(): Promise<void> {
   njofto();
 }
 
+export async function fshijLlogarine(): Promise<void> {
+  if (aktuali) llogarite.delete(aktuali.email);
+  aktuali = null;
+  njofto();
+}
+
 export function degjoSesionin(ndryshoi: (p: Perdoruesi | null) => void): () => void {
   degjuesit.add(ndryshoi);
   ndryshoi(aktuali);
