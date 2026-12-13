@@ -29,7 +29,9 @@ const PERKTHIMET: [pjesa: string, shqip: string][] = [
 
 /** Mesazhi i gabimit në shqip. Nëse s'e njohim, një mesazh i përgjithshëm (origjinali shkon në konsolë). */
 export function neShqip(gabimi: unknown, rezerve = 'Diçka shkoi keq. Provo sërish.'): string {
-  const mesazhi = gabimi instanceof Error ? gabimi.message : String(gabimi ?? '');
+  // Supabase (databaza) ndonjëherë e kthen gabimin si objekt të thjeshtë { message, details },
+  // jo si Error. Prandaj e lexojmë "message" nga çdo objekt, dhe "details" për më shumë informacion.
+  const mesazhi = mesazhiIGabimit(gabimi);
   const iVogel = mesazhi.toLowerCase();
 
   const gjetur = PERKTHIMET.find(([pjesa]) => iVogel.includes(pjesa));
@@ -40,4 +42,13 @@ export function neShqip(gabimi: unknown, rezerve = 'Diçka shkoi keq. Provo sër
 
   console.warn('Gabim i papërkthyer:', mesazhi);
   return rezerve;
+}
+
+function mesazhiIGabimit(gabimi: unknown): string {
+  if (typeof gabimi === 'string') return gabimi;
+  if (gabimi && typeof gabimi === 'object') {
+    const { message, details } = gabimi as { message?: unknown; details?: unknown };
+    return [message, details].filter((x) => typeof x === 'string' && x).join(' ');
+  }
+  return '';
 }
