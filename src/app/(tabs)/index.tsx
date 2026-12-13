@@ -17,6 +17,7 @@ import RreshtiSherbimit from '@/components/RreshtiSherbimit';
 import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
 import { salloni } from '@/constants/salloni';
 import { merrKategorite, merrSherbimet, type Kategoria, type Sherbimi } from '@/data/api';
+import { neShqip } from '@/lib/gabimet';
 import { statusiISallonit } from '@/lib/koha';
 import { useSesioni } from '@/lib/sesioni';
 
@@ -42,7 +43,7 @@ export default function Kreu() {
       setSherbimet(s);
       setStatusi(statusiISallonit());
     } catch (e) {
-      setGabimi(e instanceof Error ? e.message : 'Diçka shkoi keq.');
+      setGabimi(neShqip(e));
     } finally {
       setDukeNgarkuar(false);
       setDukeRifreskuar(false);
@@ -168,7 +169,7 @@ export default function Kreu() {
 
         {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} color={ngjyrat.vjollceEHapur} />}
 
-        {gabimi && <Text style={styles.gabimi}>Nuk u lidh dot me databazën: {gabimi}</Text>}
+        {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan shërbimet. {gabimi}</Text>}
 
         {teFiltruara.map((s, i) => (
           <RreshtiSherbimit

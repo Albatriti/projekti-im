@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ikona } from '@/components/Ikona';
 import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
 import { merrOraretEZena, merrSherbimin, rezervo, type SherbimiMeKategori } from '@/data/api';
+import { neShqip } from '@/lib/gabimet';
 import {
   dataEPlote,
   ditaShkurt,
@@ -50,7 +51,7 @@ export default function Rezervo() {
         setTeZena(z);
         setGabimi(null);
       })
-      .catch((e: Error) => setGabimi(e.message))
+      .catch((e: Error) => setGabimi(neShqip(e)))
       .finally(() => setDukeNgarkuar(false));
   }, []);
 
@@ -62,7 +63,7 @@ export default function Rezervo() {
         if (ditet[0]) lexoOraret(ditet[0], s.category_id);
       })
       .catch((e: Error) => {
-        setGabimi(e.message);
+        setGabimi(neShqip(e));
         setDukeNgarkuar(false);
       });
   }, [id, ditet, lexoOraret]);
@@ -91,7 +92,7 @@ export default function Rezervo() {
       );
       router.replace('/terminet');
     } catch (e) {
-      Alert.alert('Rezervimi nuk u krye', e instanceof Error ? e.message : 'Provo sërish.');
+      Alert.alert('Rezervimi nuk u krye', neShqip(e));
       zgjidhDiten(dita);
     } finally {
       setDukeRuajtur(false);
@@ -170,7 +171,7 @@ export default function Rezervo() {
         </ScrollView>
 
         {dukeNgarkuar && <ActivityIndicator color={ngjyrat.vjollceEHapur} style={styles.ngarkimi} />}
-        {gabimi && <Text style={styles.gabimi}>Nuk u lexuan oraret: {gabimi}</Text>}
+        {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan oraret. {gabimi}</Text>}
         {!dukeNgarkuar && !gabimi && lira.length === 0 && (
           <Text style={styles.bosh}>Nuk ka orë të lira këtë ditë. Provo një ditë tjetër.</Text>
         )}

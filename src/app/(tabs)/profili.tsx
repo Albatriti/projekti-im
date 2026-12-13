@@ -6,6 +6,7 @@ import { Ikona, type EmriIkones } from '@/components/Ikona';
 import KerkoHyrjen from '@/components/KerkoHyrjen';
 import { ngjyrat } from '@/constants/ngjyrat';
 import { salloni } from '@/constants/salloni';
+import { neShqip } from '@/lib/gabimet';
 import { dil, useSesioni } from '@/lib/sesioni';
 
 // Një rresht informacioni: ikonë, etiketë e vogël, vlera.
@@ -39,7 +40,7 @@ export default function Profili() {
           try {
             await dil();
           } catch (e) {
-            Alert.alert('Dalja nuk u krye', e instanceof Error ? e.message : 'Provo sërish.');
+            Alert.alert('Dalja nuk u krye', neShqip(e));
           } finally {
             setDukeDale(false);
           }

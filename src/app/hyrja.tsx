@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ikona } from "@/components/Ikona";
 import { ngjyrat } from "@/constants/ngjyrat";
 import { salloni } from "@/constants/salloni";
+import { neShqip } from "@/lib/gabimet";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
 
 // Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e mbyll vetë këtë ekran dhe kthehesh te Kreu.
@@ -25,7 +26,7 @@ export default function Hyrja() {
         setMesazhi({ tekst: "Llogaria u krijua. Hapni email-in, konfirmojeni, pastaj hyni.", gabim: false });
       }
     } catch (e) {
-      setMesazhi({ tekst: (e as Error).message, gabim: true });
+      setMesazhi({ tekst: neShqip(e), gabim: true });
     } finally {
       setDuke(false);
     }

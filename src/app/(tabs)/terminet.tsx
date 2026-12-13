@@ -16,6 +16,7 @@ import { Ikona, type EmriIkones } from '@/components/Ikona';
 import KerkoHyrjen from '@/components/KerkoHyrjen';
 import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
 import { anuloTerminin, merrTerminetEMia, type Statusi, type Termini } from '@/data/api';
+import { neShqip } from '@/lib/gabimet';
 import { dataEPlote, ora } from '@/lib/koha';
 import { useSesioni } from '@/lib/sesioni';
 
@@ -112,7 +113,7 @@ function ListaETermineve() {
       setTerminet(await merrTerminetEMia());
       setTani(Date.now());
     } catch (e) {
-      setGabimi(e instanceof Error ? e.message : 'Diçka shkoi keq.');
+      setGabimi(neShqip(e));
     } finally {
       setDukeNgarkuar(false);
       setDukeRifreskuar(false);
@@ -136,7 +137,7 @@ function ListaETermineve() {
             await anuloTerminin(t.id);
             ngarko();
           } catch (e) {
-            Alert.alert('Anulimi nuk u krye', e instanceof Error ? e.message : 'Provo sërish.');
+            Alert.alert('Anulimi nuk u krye', neShqip(e));
           }
         },
       },
@@ -183,7 +184,7 @@ function ListaETermineve() {
         }
       >
         {dukeNgarkuar && <ActivityIndicator color={ngjyrat.vjollceEHapur} style={styles.ngarkimi} />}
-        {gabimi && <Text style={styles.gabimi}>Nuk u lexuan terminet: {gabimi}</Text>}
+        {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan terminet. {gabimi}</Text>}
 
         {!dukeNgarkuar && !gabimi && teSkedes.length === 0 && <Text style={styles.bosh}>{aktive.bosh}</Text>}
 
