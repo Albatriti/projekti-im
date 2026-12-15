@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona } from '@/components/Ikona';
+import { Simboli } from '@/components/Logo';
 import RreshtiSherbimit from '@/components/RreshtiSherbimit';
 import { salloni } from '@/constants/salloni';
 import { merrKategorite, merrSherbimet, type Kategoria, type Sherbimi } from '@/data/api';
@@ -89,9 +90,7 @@ export default function Kreu() {
       >
         {/* Shiriti i sipërm: logo e sallonit majtas, llogaria djathtas */}
         <View style={styles.shiriti}>
-          <View style={styles.logo}>
-            <Text style={styles.logoTeksti}>{salloni.emri.charAt(0)}</Text>
-          </View>
+          <Simboli madhesia={40} />
           {perdoruesi ? (
             // Me llogari: rrethi me shkronjën e parë të email-it, të çon te Profili.
             <Link href="/profili" asChild>
@@ -200,15 +199,6 @@ const useStilet = krijoStilet((n) => ({
   ekrani: { flex: 1, backgroundColor: n.sfondi },
   permbajtja: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 },
   shiriti: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 },
-  logo: {
-    width: 40,
-    height: 40,
-    borderRadius: 14,
-    backgroundColor: n.kryesorja,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoTeksti: { color: n.mbiKryesoren, fontSize: 18, fontFamily: fontet.iTrashe },
   avatari: {
     width: 40,
     height: 40,

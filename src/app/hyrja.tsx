@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
-import { Ikona } from "@/components/Ikona";
+import { Simboli } from "@/components/Logo";
 import { salloni } from "@/constants/salloni";
 import { neShqip } from "@/lib/gabimet";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
@@ -40,7 +40,7 @@ export default function Hyrja() {
   return (
     <View style={styles.ekrani}>
       <View style={styles.logo}>
-        <Ikona emri="shkendija" ngjyra={n.mbiKryesoren} madhesia={26} />
+        <Simboli madhesia={64} />
       </View>
       <Text style={styles.titulli}>{salloni.emri}</Text>
       <Text style={styles.nentitulli}>Shërbimet i sheh edhe pa llogari. Llogaria të duhet vetëm për të rezervuar një termin.</Text>
@@ -76,7 +76,7 @@ export default function Hyrja() {
 
 const useStilet = krijoStilet((n) => ({
   ekrani: { flex: 1, padding: 24, gap: 12, justifyContent: "center", backgroundColor: n.sfondi },
-  logo: { width: 56, height: 56, borderRadius: 18, backgroundColor: n.kryesorja, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  logo: { marginBottom: 8 },
   titulli: { ...tipografia.titulliEkranit, color: n.teksti },
   nentitulli: { fontFamily: fontet.normal, fontSize: 15, color: n.tekstiDyte, marginBottom: 8 },
   fusha: {

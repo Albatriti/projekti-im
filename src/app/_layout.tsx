@@ -9,6 +9,7 @@ import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import HyrjaEAnimuar from '@/components/HyrjaEAnimuar';
 import { SesioniProvider, useSesioni } from '@/lib/sesioni';
 import { TemaProvider, useTema } from '@/theme/Tema';
 import { fontet } from '@/theme/tokenat';
@@ -74,6 +75,7 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
           />
         </Stack.Protected>
       </Stack>
+      <HyrjaEAnimuar />
     </>
   );
 }
