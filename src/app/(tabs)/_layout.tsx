@@ -22,7 +22,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: n.sfondi },
         tabBarActiveTintColor: n.kryesorja,
         tabBarInactiveTintColor: n.tekstiZbehte,
-        tabBarStyle: { backgroundColor: n.siperfaqja, borderTopColor: n.kufiri, height: undefined },
+        tabBarStyle: { backgroundColor: n.siperfaqja, borderTopColor: n.kufiri },
         tabBarLabelStyle: { fontFamily: fontet.gjysmeITrashe, fontSize: 11 },
         tabBarHideOnKeyboard: true,
       }}
