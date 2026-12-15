@@ -32,6 +32,15 @@ export async function dil(): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+// Fshin llogarinë e përdoruesit të kyçur dhe terminet e tij, me funksionin fshij_llogarine
+// në server (supabase/j8-fshij-llogarine.sql). Pastaj fshihet sesioni në telefon.
+export async function fshijLlogarine(): Promise<void> {
+  const { error } = await supabase.rpc("fshij_llogarine");
+  if (error) throw new Error(error.message);
+  // Llogaria s'ekziston më, prandaj vetëm sesioni lokal ("local"), pa e pyetur serverin.
+  await supabase.auth.signOut({ scope: "local" });
+}
+
 // TODO 4: supabase.auth.onAuthStateChange. Për çdo ngjarje thirreni ndryshoi(ngaSesioni(sesioni));
 // ktheni funksionin që e ndal dëgjimin. Deri atëherë askush s'ka hyrë.
 export function degjoSesionin(ndryshoi: (p: Perdoruesi | null) => void): () => void {

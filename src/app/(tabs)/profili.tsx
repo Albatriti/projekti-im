@@ -7,7 +7,7 @@ import KerkoHyrjen from '@/components/KerkoHyrjen';
 import { ngjyrat } from '@/constants/ngjyrat';
 import { salloni } from '@/constants/salloni';
 import { neShqip } from '@/lib/gabimet';
-import { dil, useSesioni } from '@/lib/sesioni';
+import { dil, fshijLlogarine, useSesioni } from '@/lib/sesioni';
 
 // Një rresht informacioni: ikonë, etiketë e vogël, vlera.
 function Rreshti({ ikona, etiketa, vlera }: { ikona: EmriIkones; etiketa: string; vlera: string }) {
@@ -28,6 +28,7 @@ function Rreshti({ ikona, etiketa, vlera }: { ikona: EmriIkones; etiketa: string
 export default function Profili() {
   const { perdoruesi } = useSesioni();
   const [dukeDale, setDukeDale] = useState(false);
+  const [dukeFshire, setDukeFshire] = useState(false);
 
   function pyetPerDalje() {
     Alert.alert('Dil nga llogaria?', 'Shërbimet do t’i shohësh edhe pa llogari.', [
@@ -47,6 +48,32 @@ export default function Profili() {
         },
       },
     ]);
+  }
+
+  // Fshirja kërkon konfirmim, sepse s'kthehet mbrapsht (llogaria dhe terminet humbin).
+  function pyetPerFshirje() {
+    Alert.alert(
+      'Fshij llogarinë?',
+      'Llogaria dhe të gjitha terminet e tua fshihen përgjithmonë. Kjo nuk mund të kthehet mbrapsht.',
+      [
+        { text: 'Jo', style: 'cancel' },
+        {
+          text: 'Po, fshije',
+          style: 'destructive',
+          onPress: async () => {
+            setDukeFshire(true);
+            try {
+              await fshijLlogarine();
+              Alert.alert('Llogaria u fshi', 'Shërbimet mund t’i shohësh edhe pa llogari.');
+            } catch (e) {
+              Alert.alert('Fshirja nuk u krye', neShqip(e));
+            } finally {
+              setDukeFshire(false);
+            }
+          },
+        },
+      ],
+    );
   }
 
   return (
@@ -97,6 +124,20 @@ export default function Profili() {
               </>
             )}
           </Pressable>
+
+          <Pressable
+            onPress={pyetPerFshirje}
+            disabled={dukeFshire}
+            style={({ pressed }) => [styles.fshij, pressed && styles.shtypur]}
+            accessibilityRole="button"
+          >
+            {dukeFshire ? (
+              <ActivityIndicator color={ngjyrat.tekstiZbehte} />
+            ) : (
+              <Text style={styles.fshijTeksti}>Fshij llogarinë</Text>
+            )}
+          </Pressable>
+          <Text style={styles.fshijShenim}>Fshihen llogaria dhe të gjitha terminet e tua.</Text>
         </ScrollView>
       )}
     </SafeAreaView>
@@ -154,4 +195,7 @@ const styles = StyleSheet.create({
   },
   shtypur: { opacity: 0.6 },
   dilTeksti: { color: ngjyrat.gabimi, fontSize: 16, fontWeight: '700' },
+  fshij: { alignItems: 'center', marginTop: 16, paddingVertical: 10 },
+  fshijTeksti: { color: ngjyrat.tekstiZbehte, fontSize: 14, fontWeight: '600', textDecorationLine: 'underline' },
+  fshijShenim: { color: ngjyrat.tekstiZbehte, fontSize: 12, textAlign: 'center' },
 });
