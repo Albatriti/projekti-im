@@ -27,6 +27,13 @@ export const salloni = {
   /** Dy-tre fjali për sallonin, nga vetë pronari. */
   pershkrimi: null as string | null,
 
+  // FOTOT: vetëm foto të sallonit, me lejen e pronarit. Shembull:
+  //   fotoKryesore: require("../../assets/salloni/kryesore.jpg"),
+  //   galeria: [require("../../assets/salloni/punim-1.jpg"), ...],
+  // Pa foto, Kreu përdor një kompozim tipografik dhe galeria nuk shfaqet.
+  fotoKryesore: null as number | null,
+  galeria: [] as number[],
+
   orari: 'E hënë – E shtunë · 09:00–19:00',
 
   // Orari që përdoret për oraret e lira (duhet të përputhet me tekstin më lart).

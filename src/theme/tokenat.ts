@@ -24,6 +24,10 @@ export type Ngjyrat = {
   neutral: string;
   neutralSfondi: string;
   hijeja: string;
+  /** Teksti mbi një foto të errësuar (i njëjtë në të dyja temat). */
+  mbiFoto: string;
+  /** Shtresa e errët mbi foto, që teksti të lexohet. */
+  erresimiIFotos: string;
 };
 
 // E errëta: vjollca mbetet, por më e butë dhe më elegante se më parë.
@@ -48,6 +52,8 @@ export const errët: Ngjyrat = {
   neutral: '#A39BAD',
   neutralSfondi: 'rgba(163,155,173,0.14)',
   hijeja: '#000000',
+  mbiFoto: '#FFFFFF',
+  erresimiIFotos: 'rgba(16,14,20,0.55)',
 };
 
 // E çelëta: vjollca e thellë si ngjyrë kryesore, teksti i errët për lexim të lehtë.
@@ -72,6 +78,8 @@ export const çelët: Ngjyrat = {
   neutral: '#6E6177',
   neutralSfondi: 'rgba(110,97,119,0.10)',
   hijeja: '#3A2350',
+  mbiFoto: '#FFFFFF',
+  erresimiIFotos: 'rgba(16,14,20,0.55)',
 };
 // #endregion
 

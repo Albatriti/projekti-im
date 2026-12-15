@@ -95,15 +95,45 @@ export function kohezgjatja(minuta: number): string {
   return min === 0 ? `${ore} orë` : `${ore} orë ${min} min`;
 }
 
-/** A është salloni hapur tani, dhe teksti për etiketën ("Hapur tani · deri 19:00"). */
-export function statusiISallonit(): { hapur: boolean; teksti: string } {
-  const tani = new Date();
-  const punon = (salloni.diteTePunes as readonly number[]).includes(tani.getDay());
-  const ora = tani.getHours() + tani.getMinutes() / 60;
+/**
+ * A është salloni hapur tani, dhe teksti për etiketën:
+ * "Hapur tani · deri 19:00", "Hapet sot në 09:00", "Hapet nesër në 09:00", "Hapet të hënën në 09:00".
+ */
+export function statusiISallonit(tani: Date = new Date()): { hapur: boolean; teksti: string } {
+  const punon = (d: number) => (salloni.diteTePunes as readonly number[]).includes(d);
+  const oraTani = tani.getHours() + tani.getMinutes() / 60;
   const mbyllet = `${dyShifra(salloni.mbylletNe)}:00`;
   const hapet = `${dyShifra(salloni.hapetNe)}:00`;
-  if (punon && ora >= salloni.hapetNe && ora < salloni.mbylletNe) {
+
+  if (punon(tani.getDay()) && oraTani >= salloni.hapetNe && oraTani < salloni.mbylletNe) {
     return { hapur: true, teksti: `Hapur tani · deri ${mbyllet}` };
   }
-  return { hapur: false, teksti: `Mbyllur · hapet në ${hapet}` };
+  if (punon(tani.getDay()) && oraTani < salloni.hapetNe) {
+    return { hapur: false, teksti: `Mbyllur · hapet sot në ${hapet}` };
+  }
+  // Dita e ardhshme e punës (brenda një jave)
+  for (let i = 1; i <= 7; i++) {
+    const d = (tani.getDay() + i) % 7;
+    if (punon(d)) {
+      const kur = i === 1 ? 'nesër' : DITET_KALLEZORE[d];
+      return { hapur: false, teksti: `Mbyllur · hapet ${kur} në ${hapet}` };
+    }
+  }
+  return { hapur: false, teksti: 'Mbyllur' };
+}
+
+// "të hënën", "të martën"... (për "hapet të hënën")
+const DITET_KALLEZORE = ['të dielën', 'të hënën', 'të martën', 'të mërkurën', 'të enjten', 'të premten', 'të shtunën'];
+
+/** "Mirëmëngjes" / "Mirëdita" / "Mirëmbrëma" sipas orës. */
+export function pershendetja(tani: Date = new Date()): string {
+  const h = tani.getHours();
+  if (h >= 5 && h < 12) return 'Mirëmëngjes';
+  if (h >= 12 && h < 18) return 'Mirëdita';
+  return 'Mirëmbrëma';
+}
+
+/** Për kërkim: pa dallim shkronjash dhe pa ë/ç ("manikyr" gjen "Manikyr", "cmim" gjen "çmim"). */
+export function normalizo(tekst: string): string {
+  return tekst.toLowerCase().replace(/ë/g, 'e').replace(/ç/g, 'c').trim();
 }
