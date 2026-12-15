@@ -74,7 +74,7 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
         <Stack.Protected guard={perdoruesi === null}>
           <Stack.Screen
             name="hyrja"
-            options={{ title: 'Hyr ose krijo llogari', presentation: 'modal' }}
+            options={{ headerShown: false, presentation: 'modal' }}
           />
         </Stack.Protected>
       </Stack>
