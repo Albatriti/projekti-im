@@ -147,3 +147,15 @@ export function pjesaEDites(data: Date): PjesaEDites {
   if (h < 17) return 'Pasdite';
   return 'Mbrëmje';
 }
+
+/**
+ * Kur kujtesa duhet të dalë: një ditë para; nëse kjo ka kaluar, dy orë para;
+ * nëse edhe kjo ka kaluar, s'ka kujtesë. (E eksportuar që të testohet.)
+ */
+export function kohaEKujteses(fillimi: Date, tani: Date): { kur: Date; neser: boolean } | null {
+  const ditePara = new Date(fillimi.getTime() - 24 * 60 * 60_000);
+  if (ditePara > tani) return { kur: ditePara, neser: true };
+  const dyOrePara = new Date(fillimi.getTime() - 2 * 60 * 60_000);
+  if (dyOrePara > tani) return { kur: dyOrePara, neser: false };
+  return null;
+}

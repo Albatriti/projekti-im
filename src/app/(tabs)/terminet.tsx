@@ -15,6 +15,7 @@ import PaneliPoshte from '@/components/ui/PaneliPoshte';
 import { useToast } from '@/components/ui/Toast';
 import { anuloTerminin, merrTerminetEMia, type Termini } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
+import { sinkronizoKujtesat } from '@/lib/kujtesat';
 import { useSesioni } from '@/lib/sesioni';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
@@ -89,7 +90,10 @@ function ListaETermineve() {
   const ngarko = useCallback(async () => {
     try {
       setGabimi(null);
-      setTerminet(await merrTerminetEMia());
+      const lista = await merrTerminetEMia();
+      setTerminet(lista);
+      // Kujtesat ndjekin terminet: i anuluari humb kujtesën, i riu e merr.
+      sinkronizoKujtesat(lista);
       setTani(Date.now());
     } catch (e) {
       setGabimi(neShqip(e));

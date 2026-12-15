@@ -17,6 +17,7 @@ import { salloni } from '@/constants/salloni';
 import {
   merrKategorite,
   merrSherbimet,
+  merrProfilin,
   merrTerminetEMia,
   type Kategoria,
   type Sherbimi,
@@ -24,7 +25,9 @@ import {
 } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
 import { pershendetja, statusiISallonit } from '@/lib/koha';
+import { sinkronizoKujtesat } from '@/lib/kujtesat';
 import { useSesioni } from '@/lib/sesioni';
+import { useTePreferuarit } from '@/lib/tePreferuarit';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
@@ -46,6 +49,9 @@ export default function Kreu() {
   const [gabimi, setGabimi] = useState<string | null>(null);
   // Ora ruhet kur ngarkohet ekrani, për statusin "Hapur tani" dhe përshëndetjen.
   const [tani, setTani] = useState(() => new Date());
+  // Emri nga profili, për përshëndetjen ("Mirëdita, Arta")
+  const [emri, setEmri] = useState<string | null>(null);
+  const { ids: tePreferuarit } = useTePreferuarit();
 
   const ngarko = useCallback(async () => {
     try {
@@ -58,6 +64,11 @@ export default function Kreu() {
       if (perdoruesi) {
         // Termini më i afërt që pret konfirmim ose është konfirmuar
         const terminet = await merrTerminetEMia();
+        sinkronizoKujtesat(terminet);
+        // Profili është opsional: pa të, përshëndetja del pa emër.
+        merrProfilin()
+          .then((p) => setEmri(p?.emri.trim().split(/\s+/)[0] ?? null))
+          .catch(() => setEmri(null));
         const iArdhshmi = terminet
           .filter(
             (t) => (t.status === 'ne_pritje' || t.status === 'konfirmuar') && Date.parse(t.starts_at) > ora.getTime(),
@@ -66,6 +77,7 @@ export default function Kreu() {
         setTerminiIArdhshem(iArdhshmi ?? null);
       } else {
         setTerminiIArdhshem(null);
+        setEmri(null);
       }
     } catch (e) {
       setGabimi(neShqip(e));
@@ -86,6 +98,7 @@ export default function Kreu() {
   const emriKategorise = (id: number) => kategorite.find((k) => k.id === id)?.name;
   // Disa shërbime për zbulim: i pari i secilës kategori (sipas renditjes së sallonit).
   // Nuk i quajmë "më të kërkuarat", sepse për këtë s'kemi të dhëna.
+  const tePreferuaratLista = sherbimet.filter((s) => tePreferuarit.has(s.id));
   const teZgjedhura = kategorite
     .map((k) => sherbimet.find((s) => s.category_id === k.id))
     .filter((s): s is Sherbimi => !!s);
@@ -132,7 +145,10 @@ export default function Kreu() {
         </View>
 
         {/* Përshëndetja */}
-        <Text style={styles.pershendetja}>{pershendetja(tani)}</Text>
+        <Text style={styles.pershendetja}>
+          {pershendetja(tani)}
+          {emri ? `, ${emri}` : ''}
+        </Text>
         <Text style={styles.motoja}>Pak kohë vetëm për ty.</Text>
 
         {/* Hero */}
@@ -219,6 +235,24 @@ export default function Kreu() {
                 );
               })}
             </View>
+          </>
+        )}
+
+        {/* Të preferuarit (vetëm kur ka) */}
+        {tePreferuaratLista.length > 0 && (
+          <>
+            <TitulliSeksionit titulli="Të preferuarit e tu" />
+            {tePreferuaratLista.map((s, i) => (
+              <RreshtiSherbimit
+                key={s.id}
+                emri={s.name}
+                kategoria={emriKategorise(s.category_id)}
+                minuta={s.duration_min}
+                cmimi={s.price}
+                iFundit={i === tePreferuaratLista.length - 1}
+                onPress={() => router.push(`/sherbimi/${s.id}`)}
+              />
+            ))}
           </>
         )}
 

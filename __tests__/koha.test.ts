@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globa
 
 import {
   ditetEPunes,
+  kohaEKujteses,
   kohezgjatja,
   normalizo,
   oraretELira,
@@ -120,5 +121,21 @@ describe('ndihmësit e tekstit', () => {
     expect(normalizo('  Ngjyrosje Flokësh ')).toBe('ngjyrosje flokesh');
     expect(normalizo('Çmimi')).toBe('cmimi');
     expect(normalizo('Grim nusërie').includes(normalizo('NUSERI'))).toBe(true);
+  });
+});
+
+describe('kohaEKujteses', () => {
+  test('termin pas disa ditësh: kujtesa një ditë para', () => {
+    const k = kohaEKujteses(koha(17, 10), koha(14, 8));
+    expect(k).toEqual({ kur: koha(16, 10), neser: true });
+  });
+
+  test('termin brenda 24 orësh: kujtesa dy orë para', () => {
+    const k = kohaEKujteses(koha(14, 18), koha(14, 8));
+    expect(k).toEqual({ kur: koha(14, 16), neser: false });
+  });
+
+  test('termin pas më pak se dy orësh: pa kujtesë', () => {
+    expect(kohaEKujteses(koha(14, 9), koha(14, 8))).toBeNull();
   });
 });

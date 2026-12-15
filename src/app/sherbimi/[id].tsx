@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import RreshtiSherbimit from '@/components/RreshtiSherbimit';
+import ZemraEPreferuar from '@/components/ZemraEPreferuar';
 import Butoni from '@/components/ui/Butoni';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -69,8 +70,11 @@ export default function DetajetESherbimit() {
   return (
     <View style={styles.ekrani}>
       <ScrollView contentContainerStyle={styles.permbajtja}>
-        <View style={[styles.ikona, { backgroundColor: pamja.sfondi }]}>
-          <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={34} />
+        <View style={styles.kokaRreshti}>
+          <View style={[styles.ikona, { backgroundColor: pamja.sfondi }]}>
+            <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={34} />
+          </View>
+          <ZemraEPreferuar serviceId={sherbimi.id} emri={sherbimi.name} />
         </View>
         {kategoria && <Text style={[styles.kategoria, { color: pamja.ngjyra }]}>{kategoria}</Text>}
         <Text style={styles.emri} accessibilityRole="header">
@@ -150,6 +154,7 @@ const useStilet = krijoStilet((n) => ({
   permbajtja: { padding: hapesira.l, paddingBottom: hapesira.xxxl },
   ngarkimi: { marginTop: hapesira.s },
   gabimi: { ...tipografia.gabimi, color: n.gabim, padding: hapesira.l },
+  kokaRreshti: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   ikona: {
     width: 76,
     height: 76,

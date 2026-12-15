@@ -19,3 +19,19 @@ export function gabimIFjalekalimit(fjalekalimi: string, menyra: 'hyr' | 'krijo')
   }
   return null;
 }
+
+// Profili (rregullat janë të njëjta me kontrollet në databazë, j9-profili-preferuarit.sql)
+export function gabimIEmrit(emri: string): string | null {
+  const paster = emri.trim();
+  if (paster.length < 2) return 'Shkruaj emrin (të paktën 2 shkronja).';
+  if (paster.length > 60) return 'Emri është shumë i gjatë.';
+  return null;
+}
+
+/** Telefoni është opsional. Lejohen shifra, hapësira dhe "+" në fillim. */
+export function gabimITelefonit(telefoni: string): string | null {
+  const paster = telefoni.trim();
+  if (!paster) return null;
+  if (!/^\+?[0-9 ]{6,20}$/.test(paster)) return 'Shkruaje vetëm me shifra, p.sh. +383 44 123 456';
+  return null;
+}

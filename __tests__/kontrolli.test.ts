@@ -2,7 +2,7 @@
 import { describe, expect, test } from '@jest/globals';
 
 import { mundTeAnulohet } from '@/components/terminet/statusi';
-import { gabimIEmailit, gabimIFjalekalimit } from '@/lib/kontrolli';
+import { gabimIEmailit, gabimIEmrit, gabimIFjalekalimit, gabimITelefonit } from '@/lib/kontrolli';
 
 describe('gabimIEmailit', () => {
   test('email i saktë (edhe me hapësira rreth tij)', () => {
@@ -51,5 +51,21 @@ describe('mundTeAnulohet', () => {
   test('i anuluar ose i refuzuar: jo', () => {
     expect(mundTeAnulohet('anuluar', neser, tani)).toBe(false);
     expect(mundTeAnulohet('refuzuar', neser, tani)).toBe(false);
+  });
+});
+
+describe('profili', () => {
+  test('emri: të paktën 2 shkronja, pa hapësirat anash', () => {
+    expect(gabimIEmrit('Arta Krasniqi')).toBeNull();
+    expect(gabimIEmrit('  A ')).toMatch(/të paktën 2/);
+    expect(gabimIEmrit('a'.repeat(61))).toMatch(/shumë i gjatë/);
+  });
+
+  test('telefoni: opsional, vetëm shifra, hapësira dhe + në fillim', () => {
+    expect(gabimITelefonit('')).toBeNull();
+    expect(gabimITelefonit('+383 44 123 456')).toBeNull();
+    expect(gabimITelefonit('044123456')).toBeNull();
+    expect(gabimITelefonit('044-123-456')).toMatch(/vetëm me shifra/);
+    expect(gabimITelefonit('12345')).toMatch(/vetëm me shifra/);
   });
 });

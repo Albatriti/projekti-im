@@ -13,6 +13,7 @@ import HyrjaEAnimuar from '@/components/HyrjaEAnimuar';
 import ShiritiPaInternet from '@/components/ShiritiPaInternet';
 import { ToastProvider } from '@/components/ui/Toast';
 import { MireseerdhjaProvider, useMireseerdhja } from '@/lib/mireseerdhja';
+import { TePreferuaritProvider } from '@/lib/tePreferuarit';
 import { SesioniProvider, useSesioni } from '@/lib/sesioni';
 import { TemaProvider, useTema } from '@/theme/Tema';
 import { fontet } from '@/theme/tokenat';
@@ -36,7 +37,9 @@ export default function RootLayout() {
       <SesioniProvider>
         <MireseerdhjaProvider>
           <ToastProvider>
-            <Harta fontetGati={fontetGati || gabimFontesh !== null} />
+            <TePreferuaritProvider>
+              <Harta fontetGati={fontetGati || gabimFontesh !== null} />
+            </TePreferuaritProvider>
           </ToastProvider>
         </MireseerdhjaProvider>
       </SesioniProvider>

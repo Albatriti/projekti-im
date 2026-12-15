@@ -112,3 +112,45 @@ export async function anuloTerminin(id: number): Promise<void> {
   if (error) throw error;
 }
 // #endregion
+
+// #region profili
+// Tabelat profiles dhe favorites: supabase/j9-profili-preferuarit.sql.
+// RLS-i kujdeset që secila klientja të lexojë dhe ndryshojë vetëm të vetat.
+export type Profili = { emri: string; telefoni: string | null };
+
+/** Profili i klientes së kyçur, ose null kur ende s'e ka plotësuar. */
+export async function merrProfilin(): Promise<Profili | null> {
+  const { data, error } = await supabase.from('profiles').select('emri, telefoni').maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** Krijon ose përditëson profilin (upsert sipas id-së së llogarisë). */
+export async function ruajProfilin(id: string, profili: Profili): Promise<void> {
+  const { error } = await supabase
+    .from('profiles')
+    .upsert({ id, emri: profili.emri, telefoni: profili.telefoni, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+// #endregion
+
+// #region preferuarit
+/** Id-të e shërbimeve të preferuara të klientes. */
+export async function merrTePreferuarit(): Promise<number[]> {
+  const { data, error } = await supabase.from('favorites').select('service_id');
+  if (error) throw error;
+  return data.map((r) => r.service_id as number);
+}
+
+/** klienti_id nuk dërgohet: databaza e plotëson vetë me auth.uid(). */
+export async function shtoTePreferuar(serviceId: number): Promise<void> {
+  const { error } = await supabase.from('favorites').insert({ service_id: serviceId });
+  // 23505 = ekziston tashmë (p.sh. dy prekje shpejt): s'është gabim për klienten
+  if (error && error.code !== '23505') throw error;
+}
+
+export async function hiqTePreferuar(serviceId: number): Promise<void> {
+  const { error } = await supabase.from('favorites').delete().eq('service_id', serviceId);
+  if (error) throw error;
+}
+// #endregion

@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import KerkoHyrjen from '@/components/KerkoHyrjen';
+import CelesiIKujtesave from '@/components/profili/CelesiIKujtesave';
+import TeDhenatEMia from '@/components/profili/TeDhenatEMia';
 import ZgjedhesiITemes from '@/components/ZgjedhesiITemes';
 import { salloni } from '@/constants/salloni';
 import { neShqip } from '@/lib/gabimet';
+import { pastroKujtesat } from '@/lib/kujtesat';
 import { dil, fshijLlogarine, useSesioni } from '@/lib/sesioni';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, tipografia } from '@/theme/tokenat';
@@ -47,6 +50,8 @@ export default function Profili() {
         onPress: async () => {
           setDukeDale(true);
           try {
+            // Kujtesat e kësaj llogarie s'duhet të dalin pas daljes
+            await pastroKujtesat();
             await dil();
           } catch (e) {
             Alert.alert('Dalja nuk u krye', neShqip(e));
@@ -72,6 +77,7 @@ export default function Profili() {
             setDukeFshire(true);
             try {
               await fshijLlogarine();
+              await pastroKujtesat();
               Alert.alert('Llogaria u fshi', 'Shërbimet mund t’i shohësh edhe pa llogari.');
             } catch (e) {
               Alert.alert('Fshirja nuk u krye', neShqip(e));
@@ -101,62 +107,71 @@ export default function Profili() {
           </View>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.permbajtja}>
-          <View style={styles.koka}>
-            <View style={styles.avatari}>
-              <Text style={styles.avatariTeksti}>{perdoruesi.email.charAt(0).toUpperCase()}</Text>
+        // "padding" edhe në Android: me edge-to-edge tastiera s'e ngushton vetë ekranin
+        <KeyboardAvoidingView style={styles.ekrani} behavior="padding">
+          <ScrollView contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
+            <View style={styles.koka}>
+              <View style={styles.avatari}>
+                <Text style={styles.avatariTeksti}>{perdoruesi.email.charAt(0).toUpperCase()}</Text>
+              </View>
+              <Text style={styles.emaili}>{perdoruesi.email}</Text>
+              <Text style={styles.roli}>Kliente</Text>
             </View>
-            <Text style={styles.emaili}>{perdoruesi.email}</Text>
-            <Text style={styles.roli}>Kliente</Text>
-          </View>
 
-          <Text style={styles.seksioni}>Llogaria</Text>
-          <View style={styles.karta}>
-            <Rreshti ikona="emaili" etiketa="Email-i" vlera={perdoruesi.email} />
-          </View>
+            <Text style={styles.seksioni}>Llogaria</Text>
+            <View style={styles.karta}>
+              <Rreshti ikona="emaili" etiketa="Email-i" vlera={perdoruesi.email} />
+            </View>
 
-          <Text style={styles.seksioni}>Salloni</Text>
-          <View style={styles.karta}>
-            <Rreshti ikona="salloni" etiketa="Emri" vlera={salloni.emri} />
-            <View style={styles.vija} />
-            <Rreshti ikona="vendi" etiketa="Qyteti" vlera={salloni.qyteti} />
-            <View style={styles.vija} />
-            <Rreshti ikona="ora" etiketa="Orari" vlera={salloni.orari} />
-          </View>
+            <Text style={styles.seksioni}>Të dhënat e mia</Text>
+            <TeDhenatEMia perdoruesiId={perdoruesi.id} />
 
-          <Text style={styles.seksioni}>Pamja</Text>
-          <ZgjedhesiITemes />
+            <Text style={styles.seksioni}>Njoftimet</Text>
+            <CelesiIKujtesave />
 
-          <Pressable
-            onPress={pyetPerDalje}
-            disabled={dukeDale}
-            style={({ pressed }) => [styles.dil, pressed && styles.shtypur]}
-            accessibilityRole="button"
-          >
-            {dukeDale ? (
-              <ActivityIndicator color={n.gabim} />
-            ) : (
-              <>
-                <Ikona emri="dil" ngjyra={n.gabim} madhesia={18} />
-                <Text style={styles.dilTeksti}>Dil nga llogaria</Text>
-              </>
-            )}
-          </Pressable>
+            <Text style={styles.seksioni}>Salloni</Text>
+            <View style={styles.karta}>
+              <Rreshti ikona="salloni" etiketa="Emri" vlera={salloni.emri} />
+              <View style={styles.vija} />
+              <Rreshti ikona="vendi" etiketa="Qyteti" vlera={salloni.qyteti} />
+              <View style={styles.vija} />
+              <Rreshti ikona="ora" etiketa="Orari" vlera={salloni.orari} />
+            </View>
 
-          <Pressable
-            onPress={pyetPerFshirje}
-            disabled={dukeFshire}
-            style={({ pressed }) => [styles.fshij, pressed && styles.shtypur]}
-            accessibilityRole="button"
-          >
-            {dukeFshire ? (
-              <ActivityIndicator color={n.tekstiZbehte} />
-            ) : (
-              <Text style={styles.fshijTeksti}>Fshij llogarinë</Text>
-            )}
-          </Pressable>
-          <Text style={styles.fshijShenim}>Fshihen llogaria dhe të gjitha terminet e tua.</Text>
-        </ScrollView>
+            <Text style={styles.seksioni}>Pamja</Text>
+            <ZgjedhesiITemes />
+
+            <Pressable
+              onPress={pyetPerDalje}
+              disabled={dukeDale}
+              style={({ pressed }) => [styles.dil, pressed && styles.shtypur]}
+              accessibilityRole="button"
+            >
+              {dukeDale ? (
+                <ActivityIndicator color={n.gabim} />
+              ) : (
+                <>
+                  <Ikona emri="dil" ngjyra={n.gabim} madhesia={18} />
+                  <Text style={styles.dilTeksti}>Dil nga llogaria</Text>
+                </>
+              )}
+            </Pressable>
+
+            <Pressable
+              onPress={pyetPerFshirje}
+              disabled={dukeFshire}
+              style={({ pressed }) => [styles.fshij, pressed && styles.shtypur]}
+              accessibilityRole="button"
+            >
+              {dukeFshire ? (
+                <ActivityIndicator color={n.tekstiZbehte} />
+              ) : (
+                <Text style={styles.fshijTeksti}>Fshij llogarinë</Text>
+              )}
+            </Pressable>
+            <Text style={styles.fshijShenim}>Fshihen llogaria dhe të gjitha terminet e tua.</Text>
+          </ScrollView>
+        </KeyboardAvoidingView>
       )}
     </SafeAreaView>
   );
@@ -216,6 +231,11 @@ const useStilet = krijoStilet((n) => ({
   shtypur: { opacity: 0.6 },
   dilTeksti: { color: n.gabim, fontSize: 16, fontFamily: fontet.iTrashe },
   fshij: { alignItems: 'center', marginTop: 16, paddingVertical: 10 },
-  fshijTeksti: { color: n.tekstiZbehte, fontSize: 14, fontFamily: fontet.gjysmeITrashe, textDecorationLine: 'underline' },
+  fshijTeksti: {
+    color: n.tekstiZbehte,
+    fontSize: 14,
+    fontFamily: fontet.gjysmeITrashe,
+    textDecorationLine: 'underline',
+  },
   fshijShenim: { color: n.tekstiZbehte, fontFamily: fontet.normal, fontSize: 12, textAlign: 'center' },
 }));
