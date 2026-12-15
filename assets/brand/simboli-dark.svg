@@ -1,10 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   
-  <g transform="translate(0 18) scale(1)">
-  <defs><linearGradient id="ga" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#D9C6FA"/><stop offset="1" stop-color="#C3A6F4"/></linearGradient></defs>
-  <path d="M512 190 C 684 318 690 588 512 742 C 334 588 340 318 512 190 Z" fill="url(#ga)"/>
-  <path d="M512 300 C 588 390 596 520 512 642" fill="none" stroke="#100E14" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
-  <path d="M286 610 A 232 232 0 0 0 738 610" fill="none" stroke="#C3A6F4" stroke-width="30" stroke-linecap="round"/>
-  <circle cx="742" cy="610" r="26" fill="#E2B6BF"/>
-  </g>
+  <g transform="translate(0 47) scale(1)"><defs><linearGradient id="va" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E2B6BF"/><stop offset="1" stop-color="#C3A6F4"/></linearGradient>
+  <linearGradient id="qa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DCCBFB"/><stop offset="1" stop-color="#C3A6F4"/></linearGradient></defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 330 C 400 270 600 262 724 320" stroke="url(#va)" stroke-width="30"/>
+    <path d="M286 500 C 400 620 624 620 738 500" stroke="url(#qa)" stroke-width="36"/>
+    <path d="M360 560 L330 620" stroke="#C3A6F4" stroke-width="24"/>
+    <path d="M430 588 L416 656" stroke="#C3A6F4" stroke-width="24"/>
+    <path d="M512 596 L512 668" stroke="#C3A6F4" stroke-width="24"/>
+    <path d="M594 588 L608 656" stroke="#C3A6F4" stroke-width="24"/>
+    <path d="M664 560 L694 620" stroke="#C3A6F4" stroke-width="24"/>
+  </g></g>
 </svg>

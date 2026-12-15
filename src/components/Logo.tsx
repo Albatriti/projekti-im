@@ -1,39 +1,46 @@
 import { Text, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { aplikacioni } from '@/constants/salloni';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira } from '@/theme/tokenat';
 
-// Simboli i aplikacionit: një petale (sythi i bukurisë) mbi një hark (buza e pasqyrës / fusha e orës)
-// dhe një pikë (momenti i terminit). E njëjta gjeometri si te assets/brand/*.svg.
-const PETALJA = 'M512 190 C 684 318 690 588 512 742 C 334 588 340 318 512 190 Z';
-const VIJA = 'M512 300 C 588 390 596 520 512 642';
-const HARKU = 'M286 610 A 232 232 0 0 0 738 610';
+// Simboli "Syri me qerpikë": vetulla, qepalla e mbyllur dhe pesë qerpikë.
+// Qetësi dhe kujdes për veten. E njëjta gjeometri si te scripts/gjenero-ikonat.js.
+const VETULLA = 'M300 330 C 400 270 600 262 724 320';
+const QEPALLA = 'M286 500 C 400 620 624 620 738 500';
+const QERPIKET = [
+  'M360 560 L330 620',
+  'M430 588 L416 656',
+  'M512 596 L512 668',
+  'M594 588 L608 656',
+  'M664 560 L694 620',
+];
 
 export function Simboli({ madhesia = 40 }: { madhesia?: number }) {
   const { tema } = useTema();
-  const eErret = tema.emri === 'errët';
-  const [nga, deri] = eErret ? ['#D9C6FA', '#C3A6F4'] : ['#8A5BB5', '#72459B'];
+  const n = tema.ngjyrat;
+  const [nga, deri] = tema.emri === 'errët' ? ['#DCCBFB', n.kryesorja] : ['#8A5BB5', n.kryesorja];
   return (
-    <Svg width={madhesia} height={madhesia} viewBox="100 150 824 760" accessibilityLabel={`Logo e ${aplikacioni.emri}`}>
+    // viewBox prerë rreth simbolit, që të mbushë hapësirën e dhënë
+    <Svg width={madhesia} height={madhesia} viewBox="262 236 500 500" accessibilityLabel={`Logo e ${aplikacioni.emri}`}>
       <Defs>
-        <LinearGradient id="petalja" x1="0.2" y1="0" x2="0.8" y2="1">
+        <LinearGradient id="vetulla" x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor={n.theksi} />
+          <Stop offset="1" stopColor={deri} />
+        </LinearGradient>
+        <LinearGradient id="qepalla" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={nga} />
           <Stop offset="1" stopColor={deri} />
         </LinearGradient>
       </Defs>
-      <Path d={PETALJA} fill="url(#petalja)" />
-      <Path
-        d={VIJA}
-        fill="none"
-        stroke={tema.ngjyrat.sfondi}
-        strokeWidth={10}
-        strokeLinecap="round"
-        opacity={0.55}
-      />
-      <Path d={HARKU} fill="none" stroke={tema.ngjyrat.kryesorja} strokeWidth={30} strokeLinecap="round" />
-      <Circle cx={742} cy={610} r={26} fill={tema.ngjyrat.theksi} />
+      <G fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <Path d={VETULLA} stroke="url(#vetulla)" strokeWidth={30} />
+        <Path d={QEPALLA} stroke="url(#qepalla)" strokeWidth={36} />
+        {QERPIKET.map((d) => (
+          <Path key={d} d={d} stroke={n.kryesorja} strokeWidth={24} />
+        ))}
+      </G>
     </Svg>
   );
 }
