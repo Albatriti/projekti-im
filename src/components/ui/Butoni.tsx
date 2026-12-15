@@ -6,7 +6,7 @@ import { Ikona, type EmriIkones } from '@/components/Ikona';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
-type Varianti = 'kryesor' | 'dytesor' | 'tekst';
+type Varianti = 'kryesor' | 'dytesor' | 'tekst' | 'rrezik';
 
 type Props = {
   teksti: string;
@@ -41,7 +41,7 @@ export default function Butoni({
   const shkalla = useSharedValue(1);
   const stili = useAnimatedStyle(() => ({ transform: [{ scale: shkalla.value }] }));
 
-  const ngjyraTekstit = varianti === 'kryesor' ? n.mbiKryesoren : n.kryesorja;
+  const ngjyraTekstit = varianti === 'kryesor' ? n.mbiKryesoren : varianti === 'rrezik' ? n.gabim : n.kryesorja;
   const ndalur = joAktiv || dukeNgarkuar;
 
   return (
@@ -85,6 +85,7 @@ const useStilet = krijoStilet((n) => ({
   kryesor: { backgroundColor: n.kryesorja },
   dytesor: { backgroundColor: n.siperfaqja, borderWidth: 1, borderColor: n.kufiri },
   tekst: { backgroundColor: 'transparent', paddingHorizontal: hapesira.s },
+  rrezik: { backgroundColor: n.gabimSfondi },
   iPlote: { alignSelf: 'stretch' },
   joAktiv: { opacity: 0.45 },
   permbajtja: { flexDirection: 'row', alignItems: 'center', gap: hapesira.xs },
