@@ -1,14 +1,18 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 
 import { Ikona } from "@/components/Ikona";
-import { ngjyrat } from "@/constants/ngjyrat";
 import { salloni } from "@/constants/salloni";
 import { neShqip } from "@/lib/gabimet";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
+import { krijoStilet, useTema } from "@/theme/Tema";
+import { fontet, tipografia } from "@/theme/tokenat";
 
 // Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e mbyll vetë këtë ekran dhe kthehesh te Kreu.
 export default function Hyrja() {
+  const styles = useStilet();
+  const { tema } = useTema();
+  const n = tema.ngjyrat;
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [mesazhi, setMesazhi] = useState<{ tekst: string; gabim: boolean } | null>(null);
@@ -36,14 +40,14 @@ export default function Hyrja() {
   return (
     <View style={styles.ekrani}>
       <View style={styles.logo}>
-        <Ikona emri="shkendija" ngjyra={ngjyrat.mbiVjollce} madhesia={26} />
+        <Ikona emri="shkendija" ngjyra={n.mbiKryesoren} madhesia={26} />
       </View>
       <Text style={styles.titulli}>{salloni.emri}</Text>
       <Text style={styles.nentitulli}>Shërbimet i sheh edhe pa llogari. Llogaria të duhet vetëm për të rezervuar një termin.</Text>
       <TextInput
         style={styles.fusha}
         placeholder="Email-i"
-        placeholderTextColor={ngjyrat.tekstiZbehte}
+        placeholderTextColor={n.tekstiZbehte}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -53,7 +57,7 @@ export default function Hyrja() {
       <TextInput
         style={styles.fusha}
         placeholder="Fjalëkalimi"
-        placeholderTextColor={ngjyrat.tekstiZbehte}
+        placeholderTextColor={n.tekstiZbehte}
         value={fjalekalimi}
         onChangeText={setFjalekalimi}
         secureTextEntry
@@ -70,25 +74,26 @@ export default function Hyrja() {
   );
 }
 
-const styles = StyleSheet.create({
-  ekrani: { flex: 1, padding: 24, gap: 12, justifyContent: "center", backgroundColor: ngjyrat.sfondi },
-  logo: { width: 56, height: 56, borderRadius: 18, backgroundColor: ngjyrat.vjollce, alignItems: "center", justifyContent: "center", marginBottom: 8 },
-  titulli: { fontSize: 28, fontWeight: "800", color: ngjyrat.teksti },
-  nentitulli: { fontSize: 15, color: ngjyrat.tekstiDyte, marginBottom: 8 },
+const useStilet = krijoStilet((n) => ({
+  ekrani: { flex: 1, padding: 24, gap: 12, justifyContent: "center", backgroundColor: n.sfondi },
+  logo: { width: 56, height: 56, borderRadius: 18, backgroundColor: n.kryesorja, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  titulli: { ...tipografia.titulliEkranit, color: n.teksti },
+  nentitulli: { fontFamily: fontet.normal, fontSize: 15, color: n.tekstiDyte, marginBottom: 8 },
   fusha: {
     padding: 14,
+    fontFamily: fontet.normal,
     fontSize: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: ngjyrat.kufiri,
-    backgroundColor: ngjyrat.siperfaqja,
-    color: ngjyrat.teksti,
+    borderColor: n.kufiri,
+    backgroundColor: n.siperfaqja,
+    color: n.teksti,
   },
-  gabimi: { color: ngjyrat.gabimi, fontSize: 14 },
-  info: { color: ngjyrat.suksesi, fontSize: 14 },
-  butoni: { marginTop: 4, padding: 14, borderRadius: 12, backgroundColor: ngjyrat.vjollce, alignItems: "center" },
-  butoniTekst: { color: ngjyrat.mbiVjollce, fontWeight: "700", fontSize: 16 },
-  dytesor: { padding: 14, borderRadius: 14, borderWidth: 1, borderColor: ngjyrat.kufiri, backgroundColor: ngjyrat.siperfaqja, alignItems: "center" },
-  dytesorTekst: { color: ngjyrat.vjollceEHapur, fontWeight: "700", fontSize: 16 },
+  gabimi: { color: n.gabim, fontFamily: fontet.normal, fontSize: 14 },
+  info: { color: n.sukses, fontFamily: fontet.normal, fontSize: 14 },
+  butoni: { marginTop: 4, padding: 14, borderRadius: 12, backgroundColor: n.kryesorja, alignItems: "center" },
+  butoniTekst: { color: n.mbiKryesoren, fontFamily: fontet.iTrashe, fontSize: 16 },
+  dytesor: { padding: 14, borderRadius: 14, borderWidth: 1, borderColor: n.kufiri, backgroundColor: n.siperfaqja, alignItems: "center" },
+  dytesorTekst: { color: n.kryesorja, fontFamily: fontet.iTrashe, fontSize: 16 },
   duke: { opacity: 0.6 },
-});
+}));

@@ -1,20 +1,22 @@
 import { Tabs } from 'expo-router';
 
 import { Ikona } from '@/components/Ikona';
-import { ngjyrat } from '@/constants/ngjyrat';
+import { useTema } from '@/theme/Tema';
+import { fontet } from '@/theme/tokenat';
 
 // Shiriti poshtë: Kreu · Terminet · Profili. Shihet edhe pa llogari;
 // Terminet dhe Profili pa llogari tregojnë vetëm butonin "Hyr".
 export default function TabsLayout() {
+  const n = useTema().tema.ngjyrat;
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: ngjyrat.sfondi },
-        tabBarActiveTintColor: ngjyrat.vjollceEHapur,
-        tabBarInactiveTintColor: ngjyrat.tekstiZbehte,
-        tabBarStyle: { backgroundColor: ngjyrat.siperfaqja, borderTopColor: ngjyrat.kufiri },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        sceneStyle: { backgroundColor: n.sfondi },
+        tabBarActiveTintColor: n.kryesorja,
+        tabBarInactiveTintColor: n.tekstiZbehte,
+        tabBarStyle: { backgroundColor: n.siperfaqja, borderTopColor: n.kufiri },
+        tabBarLabelStyle: { fontFamily: fontet.gjysmeITrashe, fontSize: 11 },
       }}
     >
       <Tabs.Screen

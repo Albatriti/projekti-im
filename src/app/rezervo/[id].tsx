@@ -5,14 +5,12 @@ import {
   Alert,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona } from '@/components/Ikona';
-import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
 import { merrOraretEZena, merrSherbimin, rezervo, type SherbimiMeKategori } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
 import {
@@ -28,9 +26,15 @@ import {
   oraretELira,
   type Intervali,
 } from '@/lib/koha';
+import { pamjaEKategorise } from '@/theme/kategorite';
+import { krijoStilet, useTema } from '@/theme/Tema';
+import { fontet } from '@/theme/tokenat';
 
 // Rezervo: klientja zgjedh ditën dhe një orë të lirë për shërbimin. Vetëm për të kyçurit (roja në _layout).
 export default function Rezervo() {
+  const styles = useStilet();
+  const { tema } = useTema();
+  const n = tema.ngjyrat;
   const { id } = useLocalSearchParams<{ id: string }>();
   const ditet = useMemo(() => ditetEPunes(), []);
 
@@ -79,7 +83,7 @@ export default function Rezervo() {
   const lira = sherbimi && dita ? oraretELira(dita, sherbimi.duration_min, teZena) : [];
   const paradite = lira.filter((o) => o.getHours() < 12);
   const pasdite = lira.filter((o) => o.getHours() >= 12);
-  const pamja = pamjaEKategorise(sherbimi?.categories?.name);
+  const pamja = pamjaEKategorise(sherbimi?.categories?.name, tema);
 
   async function konfirmo() {
     if (!sherbimi || !oraZgjedhur) return;
@@ -170,7 +174,7 @@ export default function Rezervo() {
           })}
         </ScrollView>
 
-        {dukeNgarkuar && <ActivityIndicator color={ngjyrat.vjollceEHapur} style={styles.ngarkimi} />}
+        {dukeNgarkuar && <ActivityIndicator color={n.kryesorja} style={styles.ngarkimi} />}
         {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan oraret. {gabimi}</Text>}
         {!dukeNgarkuar && !gabimi && lira.length === 0 && (
           <Text style={styles.bosh}>Nuk ka orë të lira këtë ditë. Provo një ditë tjetër.</Text>
@@ -205,7 +209,7 @@ export default function Rezervo() {
             disabled={!oraZgjedhur || dukeRuajtur}
           >
             {dukeRuajtur ? (
-              <ActivityIndicator color={ngjyrat.mbiVjollce} />
+              <ActivityIndicator color={n.mbiKryesoren} />
             ) : (
               <Text style={styles.butoniTeksti}>Rezervo</Text>
             )}
@@ -216,61 +220,61 @@ export default function Rezervo() {
   );
 }
 
-const styles = StyleSheet.create({
-  ekrani: { flex: 1, backgroundColor: ngjyrat.sfondi },
+const useStilet = krijoStilet((n) => ({
+  ekrani: { flex: 1, backgroundColor: n.sfondi },
   permbajtja: { padding: 20, paddingBottom: 32 },
   sherbimi: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: ngjyrat.siperfaqja,
-    borderColor: ngjyrat.kufiri,
+    backgroundColor: n.siperfaqja,
+    borderColor: n.kufiri,
     borderWidth: 1,
     borderRadius: 20,
     padding: 14,
   },
   ikona: { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   sherbimiMesi: { flex: 1, gap: 3 },
-  sherbimiEmri: { fontSize: 17, fontWeight: '700', color: ngjyrat.teksti },
-  sherbimiInfo: { fontSize: 13, color: ngjyrat.tekstiDyte },
-  sherbimiCmimi: { fontSize: 18, fontWeight: '700', color: ngjyrat.vjollceEHapur },
-  titulli: { fontSize: 17, fontWeight: '700', color: ngjyrat.teksti, marginTop: 24, marginBottom: 10 },
+  sherbimiEmri: { fontSize: 17, fontFamily: fontet.iTrashe, color: n.teksti },
+  sherbimiInfo: { fontFamily: fontet.normal, fontSize: 13, color: n.tekstiDyte },
+  sherbimiCmimi: { fontSize: 18, fontFamily: fontet.iTrashe, color: n.kryesorja },
+  titulli: { fontSize: 17, fontFamily: fontet.iTrashe, color: n.teksti, marginTop: 24, marginBottom: 10 },
   ditetJashte: { marginHorizontal: -20 },
   ditet: { gap: 8, paddingHorizontal: 20 },
   dita: {
     width: 58,
-    backgroundColor: ngjyrat.siperfaqja,
-    borderColor: ngjyrat.kufiri,
+    backgroundColor: n.siperfaqja,
+    borderColor: n.kufiri,
     borderWidth: 1,
     borderRadius: 18,
     paddingVertical: 10,
     alignItems: 'center',
   },
-  ditaEmri: { fontSize: 12, color: ngjyrat.tekstiDyte },
-  ditaData: { fontSize: 19, fontWeight: '700', color: ngjyrat.teksti, marginTop: 2 },
-  nentitulli: { fontSize: 13, color: ngjyrat.tekstiDyte, marginTop: 20, marginBottom: 8 },
+  ditaEmri: { fontFamily: fontet.normal, fontSize: 12, color: n.tekstiDyte },
+  ditaData: { fontSize: 19, fontFamily: fontet.iTrashe, color: n.teksti, marginTop: 2 },
+  nentitulli: { fontFamily: fontet.normal, fontSize: 13, color: n.tekstiDyte, marginTop: 20, marginBottom: 8 },
   oraret: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   ora: {
-    borderColor: ngjyrat.kufiri,
+    borderColor: n.kufiri,
     borderWidth: 1,
     borderRadius: 14,
     paddingVertical: 11,
     width: '23%',
     alignItems: 'center',
   },
-  oraTeksti: { fontSize: 15, fontWeight: '600', color: ngjyrat.teksti },
-  aktive: { backgroundColor: ngjyrat.vjollce, borderColor: ngjyrat.vjollce },
-  tekstAktiv: { color: ngjyrat.mbiVjollce },
+  oraTeksti: { fontSize: 15, fontFamily: fontet.gjysmeITrashe, color: n.teksti },
+  aktive: { backgroundColor: n.kryesorja, borderColor: n.kryesorja },
+  tekstAktiv: { color: n.mbiKryesoren },
   ngarkimi: { marginTop: 24 },
-  gabimi: { color: ngjyrat.gabimi, marginTop: 16 },
-  bosh: { color: ngjyrat.tekstiDyte, textAlign: 'center', marginTop: 20 },
-  fundiJashte: { backgroundColor: ngjyrat.sfondi, paddingHorizontal: 16, paddingTop: 8 },
+  gabimi: { color: n.gabim, marginTop: 16 },
+  bosh: { color: n.tekstiDyte, textAlign: 'center', marginTop: 20 },
+  fundiJashte: { backgroundColor: n.sfondi, paddingHorizontal: 16, paddingTop: 8 },
   paneli: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: ngjyrat.siperfaqja,
-    borderColor: ngjyrat.kufiri,
+    backgroundColor: n.siperfaqja,
+    borderColor: n.kufiri,
     borderWidth: 1,
     borderRadius: 20,
     padding: 10,
@@ -278,9 +282,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   paneliMesi: { flex: 1 },
-  paneliDita: { fontSize: 13, color: ngjyrat.tekstiDyte },
-  paneliOra: { fontSize: 17, fontWeight: '700', color: ngjyrat.teksti },
-  butoni: { backgroundColor: ngjyrat.vjollce, borderRadius: 14, paddingVertical: 13, paddingHorizontal: 24 },
+  paneliDita: { fontFamily: fontet.normal, fontSize: 13, color: n.tekstiDyte },
+  paneliOra: { fontSize: 17, fontFamily: fontet.iTrashe, color: n.teksti },
+  butoni: { backgroundColor: n.kryesorja, borderRadius: 14, paddingVertical: 13, paddingHorizontal: 24 },
   joAktiv: { opacity: 0.45 },
-  butoniTeksti: { color: ngjyrat.mbiVjollce, fontSize: 16, fontWeight: '700' },
-});
+  butoniTeksti: { color: n.mbiKryesoren, fontSize: 16, fontFamily: fontet.iTrashe },
+}));

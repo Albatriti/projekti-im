@@ -5,7 +5,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -14,15 +13,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona } from '@/components/Ikona';
 import RreshtiSherbimit from '@/components/RreshtiSherbimit';
-import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
 import { salloni } from '@/constants/salloni';
 import { merrKategorite, merrSherbimet, type Kategoria, type Sherbimi } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
 import { statusiISallonit } from '@/lib/koha';
 import { useSesioni } from '@/lib/sesioni';
+import { pamjaEKategorise } from '@/theme/kategorite';
+import { krijoStilet, useTema } from '@/theme/Tema';
+import { fontet, tipografia } from '@/theme/tokenat';
 
 // Kreu: salloni dhe shërbimet e tij. Shihet edhe pa llogari.
 export default function Kreu() {
+  const styles = useStilet();
+  const { tema } = useTema();
+  const n = tema.ngjyrat;
   const { perdoruesi } = useSesioni();
   const [kategorite, setKategorite] = useState<Kategoria[]>([]);
   const [sherbimet, setSherbimet] = useState<Sherbimi[]>([]);
@@ -73,9 +77,9 @@ export default function Kreu() {
         refreshControl={
           <RefreshControl
             refreshing={dukeRifreskuar}
-            tintColor={ngjyrat.vjollceEHapur}
-            colors={[ngjyrat.vjollce]}
-            progressBackgroundColor={ngjyrat.siperfaqja}
+            tintColor={n.kryesorja}
+            colors={[n.kryesorja]}
+            progressBackgroundColor={n.siperfaqja}
             onRefresh={() => {
               setDukeRifreskuar(true);
               ngarko();
@@ -98,7 +102,7 @@ export default function Kreu() {
           ) : (
             <Link href="/hyrja" asChild>
               <Pressable style={styles.pill} accessibilityRole="button">
-                <Ikona emri="perdoruesi" ngjyra={ngjyrat.vjollceEHapur} madhesia={16} />
+                <Ikona emri="perdoruesi" ngjyra={n.kryesorja} madhesia={16} />
                 <Text style={styles.pillTeksti}>Hyr</Text>
               </Pressable>
             </Link>
@@ -115,7 +119,7 @@ export default function Kreu() {
             </Text>
           </View>
           <View style={styles.vendi}>
-            <Ikona emri="vendi" ngjyra={ngjyrat.tekstiDyte} madhesia={14} />
+            <Ikona emri="vendi" ngjyra={n.tekstiDyte} madhesia={14} />
             <Text style={styles.vendiTeksti}>{salloni.qyteti}</Text>
           </View>
         </View>
@@ -126,11 +130,11 @@ export default function Kreu() {
 
         {/* Kërkimi */}
         <View style={styles.kerkimi}>
-          <Ikona emri="kerko" ngjyra={ngjyrat.tekstiZbehte} madhesia={18} />
+          <Ikona emri="kerko" ngjyra={n.tekstiZbehte} madhesia={18} />
           <TextInput
             style={styles.kerkimiFusha}
             placeholder="Kërko manikyr, grim..."
-            placeholderTextColor={ngjyrat.tekstiZbehte}
+            placeholderTextColor={n.tekstiZbehte}
             value={kerkimi}
             onChangeText={setKerkimi}
           />
@@ -151,14 +155,14 @@ export default function Kreu() {
           </Pressable>
           {kategorite.map((k) => {
             const aktive = k.id === kategoriaId;
-            const pamja = pamjaEKategorise(k.name);
+            const pamja = pamjaEKategorise(k.name, tema);
             return (
               <Pressable
                 key={k.id}
                 onPress={() => setKategoriaId(k.id)}
                 style={[styles.chip, aktive && styles.chipAktiv]}
               >
-                <Ikona emri={pamja.ikona} ngjyra={aktive ? ngjyrat.mbiVjollce : pamja.ngjyra} madhesia={15} />
+                <Ikona emri={pamja.ikona} ngjyra={aktive ? n.mbiKryesoren : pamja.ngjyra} madhesia={15} />
                 <Text style={[styles.chipTeksti, aktive && styles.chipTekstiAktiv]}>{k.name}</Text>
               </Pressable>
             );
@@ -167,7 +171,7 @@ export default function Kreu() {
 
         <Text style={styles.seksioni}>Shërbimet</Text>
 
-        {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} color={ngjyrat.vjollceEHapur} />}
+        {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} color={n.kryesorja} />}
 
         {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan shërbimet. {gabimi}</Text>}
 
@@ -192,68 +196,68 @@ export default function Kreu() {
   );
 }
 
-const styles = StyleSheet.create({
-  ekrani: { flex: 1, backgroundColor: ngjyrat.sfondi },
+const useStilet = krijoStilet((n) => ({
+  ekrani: { flex: 1, backgroundColor: n.sfondi },
   permbajtja: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 },
   shiriti: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 },
   logo: {
     width: 40,
     height: 40,
     borderRadius: 14,
-    backgroundColor: ngjyrat.vjollce,
+    backgroundColor: n.kryesorja,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoTeksti: { color: ngjyrat.mbiVjollce, fontSize: 18, fontWeight: '700' },
+  logoTeksti: { color: n.mbiKryesoren, fontSize: 18, fontFamily: fontet.iTrashe },
   avatari: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: ngjyrat.siperfaqja,
+    backgroundColor: n.siperfaqja,
     borderWidth: 1,
-    borderColor: ngjyrat.kufiri,
+    borderColor: n.kufiri,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatariTeksti: { color: ngjyrat.vjollceEHapur, fontSize: 16, fontWeight: '700' },
+  avatariTeksti: { color: n.kryesorja, fontSize: 16, fontFamily: fontet.iTrashe },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: ngjyrat.siperfaqja,
+    backgroundColor: n.siperfaqja,
     borderWidth: 1,
-    borderColor: ngjyrat.kufiri,
+    borderColor: n.kufiri,
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  pillTeksti: { color: ngjyrat.vjollceEHapur, fontWeight: '600', fontSize: 14 },
-  mireseerdhe: { fontSize: 14, color: ngjyrat.tekstiDyte },
-  sallonEmri: { fontSize: 30, fontWeight: '800', color: ngjyrat.teksti, marginTop: 2, marginBottom: 10 },
+  pillTeksti: { color: n.kryesorja, fontFamily: fontet.gjysmeITrashe, fontSize: 14 },
+  mireseerdhe: { fontFamily: fontet.normal, fontSize: 14, color: n.tekstiDyte },
+  sallonEmri: { ...tipografia.hero, color: n.teksti, marginTop: 2, marginBottom: 10 },
   etiketat: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 },
   statusi: {
-    backgroundColor: 'rgba(52,211,153,0.12)',
+    backgroundColor: n.suksesSfondi,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  statusiMbyllur: { backgroundColor: 'rgba(248,113,113,0.12)' },
-  statusiTeksti: { color: ngjyrat.suksesi, fontSize: 12, fontWeight: '600' },
-  statusiTekstiMbyllur: { color: ngjyrat.gabimi },
+  statusiMbyllur: { backgroundColor: n.gabimSfondi },
+  statusiTeksti: { color: n.sukses, fontSize: 12, fontFamily: fontet.gjysmeITrashe },
+  statusiTekstiMbyllur: { color: n.gabim },
   vendi: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  vendiTeksti: { color: ngjyrat.tekstiDyte, fontSize: 13 },
-  shenim: { color: ngjyrat.tekstiDyte, fontSize: 13, marginBottom: 12 },
+  vendiTeksti: { color: n.tekstiDyte, fontFamily: fontet.normal, fontSize: 13 },
+  shenim: { color: n.tekstiDyte, fontFamily: fontet.normal, fontSize: 13, marginBottom: 12 },
   kerkimi: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: ngjyrat.siperfaqja,
+    backgroundColor: n.siperfaqja,
     borderWidth: 1,
-    borderColor: ngjyrat.kufiri,
+    borderColor: n.kufiri,
     borderRadius: 16,
     paddingHorizontal: 14,
   },
-  kerkimiFusha: { flex: 1, paddingVertical: 13, fontSize: 16, color: ngjyrat.teksti },
+  kerkimiFusha: { flex: 1, paddingVertical: 13, fontFamily: fontet.normal, fontSize: 16, color: n.teksti },
   kategoriteJashte: { marginHorizontal: -20, marginTop: 14, marginBottom: 8 },
   kategorite: { paddingHorizontal: 20, gap: 8 },
   chip: {
@@ -263,15 +267,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: ngjyrat.siperfaqja,
+    backgroundColor: n.siperfaqja,
     borderWidth: 1,
-    borderColor: ngjyrat.kufiri,
+    borderColor: n.kufiri,
   },
-  chipAktiv: { backgroundColor: ngjyrat.vjollce, borderColor: ngjyrat.vjollce },
-  chipTeksti: { fontSize: 14, color: ngjyrat.teksti },
-  chipTekstiAktiv: { color: ngjyrat.mbiVjollce, fontWeight: '600' },
-  seksioni: { fontSize: 18, fontWeight: '700', color: ngjyrat.teksti, marginTop: 12, marginBottom: 2 },
+  chipAktiv: { backgroundColor: n.kryesorja, borderColor: n.kryesorja },
+  chipTeksti: { fontFamily: fontet.normal, fontSize: 14, color: n.teksti },
+  chipTekstiAktiv: { color: n.mbiKryesoren, fontFamily: fontet.gjysmeITrashe },
+  seksioni: { fontSize: 18, fontFamily: fontet.iTrashe, color: n.teksti, marginTop: 12, marginBottom: 2 },
   ngarkimi: { marginTop: 24 },
-  gabimi: { color: ngjyrat.gabimi, marginTop: 16 },
-  bosh: { textAlign: 'center', color: ngjyrat.tekstiDyte, marginTop: 24 },
-});
+  gabimi: { color: n.gabim, marginTop: 16 },
+  bosh: { textAlign: 'center', color: n.tekstiDyte, marginTop: 24 },
+}));

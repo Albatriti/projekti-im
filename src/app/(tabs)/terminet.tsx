@@ -6,7 +6,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -14,24 +13,36 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import KerkoHyrjen from '@/components/KerkoHyrjen';
-import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
 import { anuloTerminin, merrTerminetEMia, type Statusi, type Termini } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
 import { dataEPlote, ora } from '@/lib/koha';
 import { useSesioni } from '@/lib/sesioni';
+import { pamjaEKategorise } from '@/theme/kategorite';
+import { krijoStilet, useTema } from '@/theme/Tema';
+import { fontet, tipografia, type Ngjyrat } from '@/theme/tokenat';
 
-const STATUSI: Record<Statusi, { teksti: string; ngjyra: string; sfondi: string; ikona: EmriIkones }> = {
-  ne_pritje: { teksti: 'Në pritje', ngjyra: '#FBBF24', sfondi: 'rgba(251,191,36,0.12)', ikona: 'pritje' },
-  konfirmuar: { teksti: 'I konfirmuar', ngjyra: ngjyrat.suksesi, sfondi: 'rgba(52,211,153,0.12)', ikona: 'ok' },
-  refuzuar: { teksti: 'I refuzuar', ngjyra: ngjyrat.gabimi, sfondi: 'rgba(248,113,113,0.12)', ikona: 'x' },
-  anuluar: { teksti: 'I anuluar', ngjyra: ngjyrat.tekstiZbehte, sfondi: 'rgba(107,107,128,0.15)', ikona: 'x' },
-};
+// Statusi kuptohet edhe pa ngjyrë: ka gjithmonë tekst dhe ikonë.
+function pamjaEStatusit(s: Statusi, n: Ngjyrat): { teksti: string; ngjyra: string; sfondi: string; ikona: EmriIkones } {
+  switch (s) {
+    case 'ne_pritje':
+      return { teksti: 'Në pritje', ngjyra: n.pritje, sfondi: n.pritjeSfondi, ikona: 'pritje' };
+    case 'konfirmuar':
+      return { teksti: 'I konfirmuar', ngjyra: n.sukses, sfondi: n.suksesSfondi, ikona: 'ok' };
+    case 'refuzuar':
+      return { teksti: 'I refuzuar', ngjyra: n.gabim, sfondi: n.gabimSfondi, ikona: 'x' };
+    case 'anuluar':
+      return { teksti: 'I anuluar', ngjyra: n.neutral, sfondi: n.neutralSfondi, ikona: 'x' };
+  }
+}
 
 // Karta e një termini. Butoni "Anulo" del vetëm kur jepet onAnulo dhe termini është aktiv.
 function KartaTerminit({ t, onAnulo }: { t: Termini; onAnulo?: () => void }) {
-  const s = STATUSI[t.status];
+  const styles = useStilet();
+  const { tema } = useTema();
+  const n = tema.ngjyrat;
+  const s = pamjaEStatusit(t.status, n);
   const aktiv = t.status === 'ne_pritje' || t.status === 'konfirmuar';
-  const pamja = pamjaEKategorise(t.services?.categories?.name);
+  const pamja = pamjaEKategorise(t.services?.categories?.name, tema);
   return (
     <View style={[styles.karta, !aktiv && styles.kartaEZbehte]}>
       <View style={styles.rreshti}>
@@ -41,7 +52,7 @@ function KartaTerminit({ t, onAnulo }: { t: Termini; onAnulo?: () => void }) {
         <View style={styles.mesi}>
           <Text style={styles.emri}>{t.services?.name ?? 'Shërbim'}</Text>
           <View style={styles.kohaRreshti}>
-            <Ikona emri="kalendari" ngjyra={ngjyrat.tekstiDyte} madhesia={13} />
+            <Ikona emri="kalendari" ngjyra={n.tekstiDyte} madhesia={13} />
             <Text style={styles.koha}>
               {dataEPlote(new Date(t.starts_at))} – {ora(new Date(t.ends_at))}
             </Text>
@@ -81,6 +92,7 @@ function skedaETerminit(t: Termini, tani: number): Skeda {
 
 // Terminet e mia: shihet nga shiriti poshtë. Pa llogari: vetëm butoni "Hyr".
 export default function Terminet() {
+  const styles = useStilet();
   const { perdoruesi } = useSesioni();
   return (
     <SafeAreaView style={styles.ekrani} edges={['top']}>
@@ -99,6 +111,9 @@ export default function Terminet() {
 }
 
 function ListaETermineve() {
+  const styles = useStilet();
+  const { tema } = useTema();
+  const n = tema.ngjyrat;
   const [terminet, setTerminet] = useState<Termini[]>([]);
   const [skeda, setSkeda] = useState<Skeda>('ardhshme');
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
@@ -173,9 +188,9 @@ function ListaETermineve() {
         refreshControl={
           <RefreshControl
             refreshing={dukeRifreskuar}
-            tintColor={ngjyrat.vjollceEHapur}
-            colors={[ngjyrat.vjollce]}
-            progressBackgroundColor={ngjyrat.siperfaqja}
+            tintColor={n.kryesorja}
+            colors={[n.kryesorja]}
+            progressBackgroundColor={n.siperfaqja}
             onRefresh={() => {
               setDukeRifreskuar(true);
               ngarko();
@@ -183,7 +198,7 @@ function ListaETermineve() {
           />
         }
       >
-        {dukeNgarkuar && <ActivityIndicator color={ngjyrat.vjollceEHapur} style={styles.ngarkimi} />}
+        {dukeNgarkuar && <ActivityIndicator color={n.kryesorja} style={styles.ngarkimi} />}
         {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan terminet. {gabimi}</Text>}
 
         {!dukeNgarkuar && !gabimi && teSkedes.length === 0 && <Text style={styles.bosh}>{aktive.bosh}</Text>}
@@ -200,28 +215,28 @@ function ListaETermineve() {
   );
 }
 
-const styles = StyleSheet.create({
-  ekrani: { flex: 1, backgroundColor: ngjyrat.sfondi },
-  titulliEkranit: { fontSize: 28, fontWeight: '800', color: ngjyrat.teksti, paddingHorizontal: 20, paddingTop: 12 },
+const useStilet = krijoStilet((n) => ({
+  ekrani: { flex: 1, backgroundColor: n.sfondi },
+  titulliEkranit: { ...tipografia.titulliEkranit, color: n.teksti, paddingHorizontal: 20, paddingTop: 12 },
   skedat: {
     flexDirection: 'row',
     marginHorizontal: 20,
     marginTop: 14,
     padding: 4,
     gap: 4,
-    backgroundColor: ngjyrat.siperfaqja,
-    borderColor: ngjyrat.kufiri,
+    backgroundColor: n.siperfaqja,
+    borderColor: n.kufiri,
     borderWidth: 1,
     borderRadius: 16,
   },
   skeda: { flex: 1, paddingVertical: 9, borderRadius: 12, alignItems: 'center' },
-  skedaZgjedhur: { backgroundColor: ngjyrat.vjollce },
-  skedaTeksti: { fontSize: 13, fontWeight: '600', color: ngjyrat.tekstiDyte },
-  skedaTekstiZgjedhur: { color: ngjyrat.mbiVjollce },
+  skedaZgjedhur: { backgroundColor: n.kryesorja },
+  skedaTeksti: { fontSize: 13, fontFamily: fontet.gjysmeITrashe, color: n.tekstiDyte },
+  skedaTekstiZgjedhur: { color: n.mbiKryesoren },
   permbajtja: { padding: 20, paddingBottom: 40 },
   karta: {
-    backgroundColor: ngjyrat.siperfaqja,
-    borderColor: ngjyrat.kufiri,
+    backgroundColor: n.siperfaqja,
+    borderColor: n.kufiri,
     borderWidth: 1,
     borderRadius: 20,
     padding: 14,
@@ -232,10 +247,10 @@ const styles = StyleSheet.create({
   rreshti: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   ikona: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   mesi: { flex: 1, gap: 4 },
-  emri: { fontSize: 16, fontWeight: '700', color: ngjyrat.teksti },
+  emri: { fontSize: 16, fontFamily: fontet.iTrashe, color: n.teksti },
   kohaRreshti: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  koha: { fontSize: 13, color: ngjyrat.tekstiDyte, flexShrink: 1 },
-  cmimi: { fontSize: 16, fontWeight: '700', color: ngjyrat.teksti },
+  koha: { fontFamily: fontet.normal, fontSize: 13, color: n.tekstiDyte, flexShrink: 1 },
+  cmimi: { fontSize: 16, fontFamily: fontet.iTrashe, color: n.teksti },
   poshte: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   statusi: {
     flexDirection: 'row',
@@ -245,16 +260,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  statusiTeksti: { fontSize: 12, fontWeight: '700' },
+  statusiTeksti: { fontSize: 12, fontFamily: fontet.iTrashe },
   anulo: {
     borderWidth: 1,
-    borderColor: 'rgba(248,113,113,0.5)',
+    borderColor: n.kufiri,
     borderRadius: 999,
     paddingHorizontal: 16,
     paddingVertical: 6,
   },
-  anuloTeksti: { color: ngjyrat.gabimi, fontWeight: '700', fontSize: 13 },
+  anuloTeksti: { color: n.gabim, fontFamily: fontet.iTrashe, fontSize: 13 },
   ngarkimi: { marginTop: 24 },
-  gabimi: { color: ngjyrat.gabimi, marginTop: 16 },
-  bosh: { color: ngjyrat.tekstiDyte, textAlign: 'center', marginTop: 32 },
-});
+  gabimi: { color: n.gabim, marginTop: 16 },
+  bosh: { color: n.tekstiDyte, textAlign: 'center', marginTop: 32 },
+}));
