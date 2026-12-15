@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona } from '@/components/Ikona';
@@ -9,7 +9,10 @@ import KerkoHyrjen from '@/components/KerkoHyrjen';
 import DetajetETerminit from '@/components/terminet/DetajetETerminit';
 import KartaTerminit from '@/components/terminet/KartaTerminit';
 import Butoni from '@/components/ui/Butoni';
+import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
+import { SkeletonKarta } from '@/components/ui/Skeleton';
 import PaneliPoshte from '@/components/ui/PaneliPoshte';
+import { useToast } from '@/components/ui/Toast';
 import { anuloTerminin, merrTerminetEMia, type Termini } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
 import { useSesioni } from '@/lib/sesioni';
@@ -79,6 +82,7 @@ function ListaETermineve() {
   const [gabimi, setGabimi] = useState<string | null>(null);
   const [zgjedhur, setZgjedhur] = useState<Termini | null>(null);
   const [dukeAnuluar, setDukeAnuluar] = useState(false);
+  const shfaqToast = useToast();
   // Koha kur u lexuan terminet: ndan "të ardhshmet" nga "të kryerat".
   const [tani, setTani] = useState(0);
 
@@ -107,6 +111,7 @@ function ListaETermineve() {
       await anuloTerminin(t.id);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       mbyll();
+      shfaqToast('Termini u anulua');
       ngarko();
     } catch (e) {
       Alert.alert('Anulimi nuk u krye', neShqip(e));
@@ -160,8 +165,23 @@ function ListaETermineve() {
           />
         }
       >
-        {dukeNgarkuar && <ActivityIndicator color={n.kryesorja} style={styles.ngarkimi} />}
-        {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan terminet. {gabimi}</Text>}
+        {dukeNgarkuar && (
+          <View accessible accessibilityLabel="Duke u ngarkuar" accessibilityRole="progressbar">
+            <SkeletonKarta />
+            <SkeletonKarta />
+            <SkeletonKarta />
+          </View>
+        )}
+        {gabimi && (
+          <GjendjaEGabimit
+            titulli="Nuk u ngarkuan terminet"
+            gabimi={gabimi}
+            onProvo={() => {
+              setDukeNgarkuar(true);
+              ngarko();
+            }}
+          />
+        )}
 
         {!dukeNgarkuar && !gabimi && teSkedes.length === 0 && (
           <View style={styles.bosh}>

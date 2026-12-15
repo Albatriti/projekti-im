@@ -1,11 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import RreshtiSherbimit from '@/components/RreshtiSherbimit';
 import Butoni from '@/components/ui/Butoni';
+import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
+import { Skeleton } from '@/components/ui/Skeleton';
 import TitulliSeksionit from '@/components/ui/TitulliSeksionit';
 import { merrSherbimet, merrSherbimin, type Sherbimi, type SherbimiMeKategori } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
@@ -19,27 +21,46 @@ import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
 export default function DetajetESherbimit() {
   const styles = useStilet();
   const { tema } = useTema();
-  const n = tema.ngjyrat;
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [sherbimi, setSherbimi] = useState<SherbimiMeKategori | null>(null);
   const [teNgjashme, setTeNgjashme] = useState<Sherbimi[]>([]);
   const [gabimi, setGabimi] = useState<string | null>(null);
 
-  useEffect(() => {
+  const ngarko = useCallback(() => {
     Promise.all([merrSherbimin(Number(id)), merrSherbimet()])
       .then(([s, te]) => {
         setSherbimi(s);
         setTeNgjashme(te.filter((t) => t.category_id === s.category_id && t.id !== s.id));
+        setGabimi(null);
       })
       .catch((e) => setGabimi(neShqip(e)));
   }, [id]);
 
+  useEffect(ngarko, [ngarko]);
+
   if (gabimi) {
-    return <Text style={styles.gabimi}>Nuk u ngarkua shërbimi. {gabimi}</Text>;
+    return (
+      <View style={styles.ekrani}>
+        <GjendjaEGabimit
+          titulli="Nuk u ngarkua shërbimi"
+          gabimi={gabimi}
+          onProvo={() => {
+            setGabimi(null);
+            ngarko();
+          }}
+        />
+      </View>
+    );
   }
   if (!sherbimi) {
-    return <ActivityIndicator style={styles.ngarkimi} color={n.kryesorja} />;
+    return (
+      <View style={[styles.ekrani, styles.permbajtja]} accessible accessibilityLabel="Duke u ngarkuar">
+        <Skeleton gjeresia={76} lartesia={76} rrezja={24} />
+        <Skeleton gjeresia="30%" lartesia={12} style={styles.ngarkimi} />
+        <Skeleton gjeresia="75%" lartesia={36} style={styles.ngarkimi} />
+      </View>
+    );
   }
 
   const kategoria = sherbimi.categories?.name;
@@ -127,7 +148,7 @@ function Hapi({ numri, teksti }: { numri: number; teksti: string }) {
 const useStilet = krijoStilet((n) => ({
   ekrani: { flex: 1, backgroundColor: n.sfondi },
   permbajtja: { padding: hapesira.l, paddingBottom: hapesira.xxxl },
-  ngarkimi: { marginTop: hapesira.xxxl },
+  ngarkimi: { marginTop: hapesira.s },
   gabimi: { ...tipografia.gabimi, color: n.gabim, padding: hapesira.l },
   ikona: {
     width: 76,

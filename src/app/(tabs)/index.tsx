@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona } from '@/components/Ikona';
@@ -10,6 +10,8 @@ import TerminiIArdhshem from '@/components/kreu/TerminiIArdhshem';
 import { Simboli } from '@/components/Logo';
 import RreshtiSherbimit from '@/components/RreshtiSherbimit';
 import Butoni from '@/components/ui/Butoni';
+import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
+import { SkeletonLista } from '@/components/ui/Skeleton';
 import TitulliSeksionit from '@/components/ui/TitulliSeksionit';
 import { salloni } from '@/constants/salloni';
 import {
@@ -176,8 +178,21 @@ export default function Kreu() {
           </>
         )}
 
-        {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} color={n.kryesorja} />}
-        {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan shërbimet. {gabimi}</Text>}
+        {dukeNgarkuar && (
+          <View style={styles.ngarkimi}>
+            <SkeletonLista sa={4} />
+          </View>
+        )}
+        {gabimi && (
+          <GjendjaEGabimit
+            titulli="Nuk u ngarkuan shërbimet"
+            gabimi={gabimi}
+            onProvo={() => {
+              setDukeNgarkuar(true);
+              ngarko();
+            }}
+          />
+        )}
 
         {/* Kategoritë: të çojnë te Shërbimet me filtrin e zgjedhur */}
         {kategorite.length > 0 && (

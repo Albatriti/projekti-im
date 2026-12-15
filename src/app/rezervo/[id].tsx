@@ -1,12 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import HapatERezervimit from '@/components/rezervo/HapatERezervimit';
 import Butoni from '@/components/ui/Butoni';
+import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { salloni } from '@/constants/salloni';
 import { merrOraretEZena, merrSherbimin, rezervo, type SherbimiMeKategori } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
@@ -74,7 +76,7 @@ export default function Rezervo() {
     [ditet],
   );
 
-  useEffect(() => {
+  const ngarkoSherbimin = useCallback(() => {
     merrSherbimin(Number(id))
       .then((s) => {
         setSherbimi(s);
@@ -85,6 +87,15 @@ export default function Rezervo() {
         setDukeNgarkuar(false);
       });
   }, [id, lexoOraret]);
+
+  useEffect(ngarkoSherbimin, [ngarkoSherbimin]);
+
+  function provoPerseri() {
+    setGabimi(null);
+    setDukeNgarkuar(true);
+    if (sherbimi) lexoOraret(sherbimi.category_id);
+    else ngarkoSherbimin();
+  }
 
   // Butoni "mbrapa" i Android-it kthen një hap, jo jashtë rezervimit.
   useEffect(() => {
@@ -185,8 +196,17 @@ export default function Rezervo() {
           </View>
         )}
 
-        {dukeNgarkuar && <ActivityIndicator color={n.kryesorja} style={styles.ngarkimi} />}
-        {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan oraret. {gabimi}</Text>}
+        {dukeNgarkuar && (
+          <View style={styles.ngarkimi} accessible accessibilityLabel="Duke u ngarkuar oraret">
+            <Skeleton gjeresia="60%" lartesia={28} />
+            <View style={styles.rrjeta}>
+              {Array.from({ length: 8 }, (_, i) => (
+                <Skeleton key={i} gjeresia="23%" lartesia={76} rrezja={16} />
+              ))}
+            </View>
+          </View>
+        )}
+        {gabimi && <GjendjaEGabimit titulli="Nuk u ngarkuan oraret" gabimi={gabimi} onProvo={provoPerseri} />}
 
         {/* Hapi 2: dita */}
         {!dukeNgarkuar && !gabimi && hapi === 2 && (
@@ -370,7 +390,7 @@ const useStilet = krijoStilet((n) => ({
   mesi: { flex: 1, gap: 2 },
   sherbimiEmri: { ...tipografia.emriSherbimit, color: n.teksti },
   sherbimiInfo: { ...tipografia.pershkrimi, color: n.tekstiDyte },
-  ngarkimi: { marginTop: hapesira.xl },
+  ngarkimi: { marginTop: hapesira.xl, gap: hapesira.m },
   gabimi: { ...tipografia.gabimi, color: n.gabim, marginTop: hapesira.m },
   bosh: { ...tipografia.pershkrimi, color: n.tekstiDyte, textAlign: 'center', marginTop: hapesira.l },
   titulli: { ...tipografia.titulliEkranit, fontSize: 28, lineHeight: 32, color: n.teksti, marginTop: hapesira.xl },

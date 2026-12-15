@@ -1,10 +1,12 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona } from '@/components/Ikona';
 import RreshtiSherbimit from '@/components/RreshtiSherbimit';
+import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
+import { SkeletonLista } from '@/components/ui/Skeleton';
 import { merrKategorite, merrSherbimet, type Kategoria, type Sherbimi } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
 import { normalizo } from '@/lib/koha';
@@ -168,8 +170,21 @@ export default function Sherbimet() {
           />
         }
       >
-        {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} color={n.kryesorja} />}
-        {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan shërbimet. {gabimi}</Text>}
+        {dukeNgarkuar && (
+          <View style={styles.ngarkimi}>
+            <SkeletonLista sa={6} />
+          </View>
+        )}
+        {gabimi && (
+          <GjendjaEGabimit
+            titulli="Nuk u ngarkuan shërbimet"
+            gabimi={gabimi}
+            onProvo={() => {
+              setDukeNgarkuar(true);
+              ngarko();
+            }}
+          />
+        )}
 
         {!dukeNgarkuar && !gabimi && (
           <Text style={styles.numri}>

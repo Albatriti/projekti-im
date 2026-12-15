@@ -1,10 +1,12 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona } from '@/components/Ikona';
 import RreshtiSherbimit from '@/components/RreshtiSherbimit';
+import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
+import { SkeletonLista } from '@/components/ui/Skeleton';
 import { merrKategorite, merrSherbimet, type Kategoria, type Sherbimi } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
 import { useSesioni } from '@/lib/sesioni';
@@ -24,18 +26,18 @@ export default function TerminIRi() {
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [gabimi, setGabimi] = useState<string | null>(null);
 
-  useFocusEffect(
-    useCallback(() => {
-      Promise.all([merrKategorite(), merrSherbimet()])
-        .then(([k, s]) => {
-          setKategorite(k);
-          setSherbimet(s);
-          setGabimi(null);
-        })
-        .catch((e) => setGabimi(neShqip(e)))
-        .finally(() => setDukeNgarkuar(false));
-    }, []),
-  );
+  const ngarko = useCallback(() => {
+    Promise.all([merrKategorite(), merrSherbimet()])
+      .then(([k, s]) => {
+        setKategorite(k);
+        setSherbimet(s);
+        setGabimi(null);
+      })
+      .catch((e) => setGabimi(neShqip(e)))
+      .finally(() => setDukeNgarkuar(false));
+  }, []);
+
+  useFocusEffect(ngarko);
 
   return (
     <SafeAreaView style={styles.ekrani} edges={['top']}>
@@ -54,8 +56,21 @@ export default function TerminIRi() {
           </View>
         )}
 
-        {dukeNgarkuar && <ActivityIndicator style={styles.ngarkimi} color={n.kryesorja} />}
-        {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan shërbimet. {gabimi}</Text>}
+        {dukeNgarkuar && (
+          <View style={styles.ngarkimi}>
+            <SkeletonLista sa={6} />
+          </View>
+        )}
+        {gabimi && (
+          <GjendjaEGabimit
+            titulli="Nuk u ngarkuan shërbimet"
+            gabimi={gabimi}
+            onProvo={() => {
+              setDukeNgarkuar(true);
+              ngarko();
+            }}
+          />
+        )}
 
         {kategorite.map((k) => {
           const teKategorise = sherbimet.filter((s) => s.category_id === k.id);

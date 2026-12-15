@@ -14,6 +14,7 @@ import { Ikona } from "@/components/Ikona";
 import { Simboli } from "@/components/Logo";
 import Butoni from "@/components/ui/Butoni";
 import Fusha, { type InstancaEFushes } from "@/components/ui/Fusha";
+import { useToast } from "@/components/ui/Toast";
 import { aplikacioni, salloni } from "@/constants/salloni";
 import { neShqip } from "@/lib/gabimet";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
@@ -38,6 +39,7 @@ export default function Hyrja() {
     null,
   );
   const [duke, setDuke] = useState(false);
+  const shfaqToast = useToast();
   const fjalekalimiRef = useRef<InstancaEFushes>(null);
   const listaRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
@@ -75,9 +77,10 @@ export default function Hyrja() {
     try {
       if (menyra === "hyr") {
         await hyr(emailiPaster, fjalekalimi);
-      } else if (
-        (await krijoLlogari(emailiPaster, fjalekalimi)) === "konfirmo"
-      ) {
+        shfaqToast("Mirë se u ktheve");
+      } else if ((await krijoLlogari(emailiPaster, fjalekalimi)) === "hyri") {
+        shfaqToast("Llogaria u krijua");
+      } else {
         // Llogaria u krijua, por Supabase kërkon konfirmimin e email-it para hyrjes.
         setEmailiPerKonfirmim(emailiPaster);
         setMenyra("hyr");

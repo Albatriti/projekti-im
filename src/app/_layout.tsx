@@ -10,6 +10,9 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import HyrjaEAnimuar from '@/components/HyrjaEAnimuar';
+import ShiritiPaInternet from '@/components/ShiritiPaInternet';
+import { ToastProvider } from '@/components/ui/Toast';
+import { MireseerdhjaProvider, useMireseerdhja } from '@/lib/mireseerdhja';
 import { SesioniProvider, useSesioni } from '@/lib/sesioni';
 import { TemaProvider, useTema } from '@/theme/Tema';
 import { fontet } from '@/theme/tokenat';
@@ -31,23 +34,29 @@ export default function RootLayout() {
   return (
     <TemaProvider>
       <SesioniProvider>
-        <Harta fontetGati={fontetGati || gabimFontesh !== null} />
+        <MireseerdhjaProvider>
+          <ToastProvider>
+            <Harta fontetGati={fontetGati || gabimFontesh !== null} />
+          </ToastProvider>
+        </MireseerdhjaProvider>
       </SesioniProvider>
     </TemaProvider>
   );
 }
 
-// Roja: shiriti (Kreu, Terminet, Profili) shihet edhe pa llogari.
+// Roja: herën e parë del vetëm prezantimi (mireseerdhje); pastaj aplikacioni.
+// Shiriti (Kreu, Shërbimet, Rezervo, Terminet, Profili) shihet edhe pa llogari.
 // Rezervimi kërkon llogari vetëm kur dërgohet; "Hyrja" shihet vetëm pa llogari.
 // Kur sesioni ndryshon (hyrje / dalje), ekrani ndryshon vetë, pa router.push.
 // Roja është vetëm për përdoruesin: të dhënat i mbron RLS-i në server.
 function Harta({ fontetGati }: { fontetGati: boolean }) {
   const { perdoruesi, dukeLexuar } = useSesioni();
   const { tema, dukeLexuar: dukeLexuarTemen } = useTema();
+  const { ePare, dukeLexuar: dukeLexuarPrezantimin } = useMireseerdhja();
   const n = tema.ngjyrat;
 
-  // Splash-i fshihet vetëm kur dihet sesioni, tema dhe fontet: pa "dridhje" në hapje.
-  const gati = !dukeLexuar && !dukeLexuarTemen && fontetGati;
+  // Splash-i fshihet vetëm kur dihet sesioni, tema, prezantimi dhe fontet: pa "dridhje" në hapje.
+  const gati = !dukeLexuar && !dukeLexuarTemen && !dukeLexuarPrezantimin && fontetGati;
   if (gati) SplashScreen.hide();
   if (!gati) return null;
 
@@ -63,21 +72,27 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
           contentStyle: { backgroundColor: n.sfondi },
         }}
       >
-        {/* Kreu · Terminet · Profili (shiriti poshtë). Secili ekran e ka titullin e vet. */}
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        {/* Detajet e shërbimit dhe rezervimi shihen pa llogari; hyrja kërkohet vetëm në hapin e fundit. */}
-        <Stack.Screen name="sherbimi/[id]" options={{ title: '' }} />
-        <Stack.Screen name="rezervo/[id]" options={{ title: 'Rezervo' }} />
-        <Stack.Protected guard={perdoruesi !== null}>
-          <Stack.Screen name="termini-u-dergua" options={{ headerShown: false, gestureEnabled: false }} />
+        <Stack.Protected guard={!ePare}>
+          <Stack.Screen name="mireseerdhje" options={{ headerShown: false, animation: 'fade' }} />
         </Stack.Protected>
-        <Stack.Protected guard={perdoruesi === null}>
-          <Stack.Screen
-            name="hyrja"
-            options={{ headerShown: false, presentation: 'modal' }}
-          />
+        <Stack.Protected guard={ePare}>
+          {/* Shiriti poshtë. Secili ekran e ka titullin e vet. */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          {/* Detajet e shërbimit dhe rezervimi shihen pa llogari; hyrja kërkohet vetëm në hapin e fundit. */}
+          <Stack.Screen name="sherbimi/[id]" options={{ title: '' }} />
+          <Stack.Screen name="rezervo/[id]" options={{ title: 'Rezervo' }} />
+          <Stack.Protected guard={perdoruesi !== null}>
+            <Stack.Screen name="termini-u-dergua" options={{ headerShown: false, gestureEnabled: false }} />
+          </Stack.Protected>
+          <Stack.Protected guard={perdoruesi === null}>
+            <Stack.Screen
+              name="hyrja"
+              options={{ headerShown: false, presentation: 'modal' }}
+            />
+          </Stack.Protected>
         </Stack.Protected>
       </Stack>
+      <ShiritiPaInternet />
       <HyrjaEAnimuar />
     </>
   );
