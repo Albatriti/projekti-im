@@ -17,13 +17,12 @@ import Fusha, { type InstancaEFushes } from "@/components/ui/Fusha";
 import { useToast } from "@/components/ui/Toast";
 import { aplikacioni, salloni } from "@/constants/salloni";
 import { neShqip } from "@/lib/gabimet";
+import { FJALEKALIMI_MIN, gabimIEmailit, gabimIFjalekalimit } from "@/lib/kontrolli";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
 import { krijoStilet, useTema } from "@/theme/Tema";
 import { fontet, hapesira, rrezja, tipografia } from "@/theme/tokenat";
 
 type Menyra = "hyr" | "krijo";
-const FJALEKALIMI_MIN = 6; // minimumi i Supabase Auth
-
 // Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e mbyll vetë këtë ekran
 // dhe kthehesh aty ku ishe (p.sh. te rezervimi, me ditën dhe orën e zgjedhur).
 export default function Hyrja() {
@@ -50,16 +49,9 @@ export default function Hyrja() {
 
   // #region kontrolli
   const emailiPaster = email.trim();
-  const gabimEmaili = !emailiPaster
-    ? "Shkruaj email-in."
-    : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailiPaster)
-      ? "Ky nuk duket si email. Shembull: emri@gmail.com"
-      : null;
-  const gabimFjalekalimi = !fjalekalimi
-    ? "Shkruaj fjalëkalimin."
-    : menyra === "krijo" && fjalekalimi.length < FJALEKALIMI_MIN
-      ? `Fjalëkalimi duhet të ketë të paktën ${FJALEKALIMI_MIN} shenja.`
-      : null;
+  // Rregullat janë te lib/kontrolli.ts (dhe testohen te __tests__/kontrolli.test.ts)
+  const gabimEmaili = gabimIEmailit(email);
+  const gabimFjalekalimi = gabimIFjalekalimit(fjalekalimi, menyra);
   // #endregion
 
   function ndryshoMenyren(m: Menyra) {
