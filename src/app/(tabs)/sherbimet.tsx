@@ -8,7 +8,6 @@ import RreshtiSherbimit from '@/components/RreshtiSherbimit';
 import { merrKategorite, merrSherbimet, type Kategoria, type Sherbimi } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
 import { normalizo } from '@/lib/koha';
-import { useSesioni } from '@/lib/sesioni';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
@@ -25,7 +24,6 @@ export default function Sherbimet() {
   const styles = useStilet();
   const { tema } = useTema();
   const n = tema.ngjyrat;
-  const { perdoruesi } = useSesioni();
   // Kreu mund të na dërgojë këtu me një kategori të zgjedhur: /sherbimet?kategoria=3
   const params = useLocalSearchParams<{ kategoria?: string }>();
 
@@ -187,7 +185,7 @@ export default function Sherbimet() {
             minuta={s.duration_min}
             cmimi={s.price}
             iFundit={i === teFiltruara.length - 1}
-            onPress={() => router.push(perdoruesi ? `/rezervo/${s.id}` : '/hyrja')}
+            onPress={() => router.push(`/sherbimi/${s.id}`)}
           />
         ))}
 

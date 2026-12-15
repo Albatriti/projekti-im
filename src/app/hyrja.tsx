@@ -8,7 +8,7 @@ import { hyr, krijoLlogari } from "@/lib/sesioni";
 import { krijoStilet, useTema } from "@/theme/Tema";
 import { fontet, tipografia } from "@/theme/tokenat";
 
-// Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e mbyll vetë këtë ekran dhe kthehesh te Kreu.
+// Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e mbyll vetë këtë ekran dhe kthehesh aty ku ishe (p.sh. te rezervimi, me ditën dhe orën e zgjedhur).
 export default function Hyrja() {
   const styles = useStilet();
   const { tema } = useTema();

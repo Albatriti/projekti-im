@@ -75,7 +75,7 @@ export default function TerminIRi() {
                   minuta={s.duration_min}
                   cmimi={s.price}
                   iFundit={i === teKategorise.length - 1}
-                  onPress={() => router.push(perdoruesi ? `/rezervo/${s.id}` : '/hyrja')}
+                  onPress={() => router.push(`/rezervo/${s.id}`)}
                 />
               ))}
             </View>

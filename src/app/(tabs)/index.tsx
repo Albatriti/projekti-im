@@ -223,7 +223,7 @@ export default function Kreu() {
                 minuta={s.duration_min}
                 cmimi={s.price}
                 iFundit={i === teZgjedhura.length - 1}
-                onPress={() => router.push(perdoruesi ? `/rezervo/${s.id}` : '/hyrja')}
+                onPress={() => router.push(`/sherbimi/${s.id}`)}
               />
             ))}
           </>

@@ -137,3 +137,13 @@ export function pershendetja(tani: Date = new Date()): string {
 export function normalizo(tekst: string): string {
   return tekst.toLowerCase().replace(/ë/g, 'e').replace(/ç/g, 'c').trim();
 }
+
+export type PjesaEDites = 'Paradite' | 'Pasdite' | 'Mbrëmje';
+
+/** Paradite (para 12:00), Pasdite (12:00–16:59), Mbrëmje (17:00 e tutje). */
+export function pjesaEDites(data: Date): PjesaEDites {
+  const h = data.getHours();
+  if (h < 12) return 'Paradite';
+  if (h < 17) return 'Pasdite';
+  return 'Mbrëmje';
+}
