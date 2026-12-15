@@ -46,7 +46,10 @@ export default function CelesiIKujtesave() {
         shfaqToast('Kujtesat u fikën', 'info');
       }
     } catch (e) {
+      // Gabimi tregohet në ekran (jo vetëm në konsolë), që klientja ta dijë pse s'u ndez.
       console.warn('Kujtesat:', e);
+      const teksti = e instanceof Error ? e.message : String(e);
+      Alert.alert('Kujtesat nuk u ndezën', `Telefoni ktheu këtë gabim:\n\n${teksti}`);
     } finally {
       setDuke(false);
     }

@@ -24,6 +24,23 @@ Notifications.setNotificationHandler({
   }),
 });
 
+// A u krijua kanali ynë në Android. Në Expo Go krijimi i kanalit mund të dështojë
+// (gabim brenda Expo Go-së); atëherë njoftimi shkon te kanali bazë i telefonit.
+let kanaliGati = false;
+
+async function krijoKanalin() {
+  if (Platform.OS !== 'android' || kanaliGati) return;
+  try {
+    await Notifications.setNotificationChannelAsync(KANALI, {
+      name: 'Kujtesat e termineve',
+      importance: AndroidImportance.HIGH,
+    });
+    kanaliGati = true;
+  } catch (e) {
+    console.warn('Kanali i njoftimeve nuk u krijua, përdoret ai bazë:', e);
+  }
+}
+
 export async function kujtesatJaneNdezur(): Promise<boolean> {
   return (await AsyncStorage.getItem(CELESI)) === 'po';
 }
@@ -33,12 +50,7 @@ export async function kujtesatJaneNdezur(): Promise<boolean> {
  * Në Android 13+ kanali duhet të ekzistojë para se të kërkohet leja.
  */
 export async function ndizKujtesat(): Promise<boolean> {
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(KANALI, {
-      name: 'Kujtesat e termineve',
-      importance: AndroidImportance.HIGH,
-    });
-  }
+  await krijoKanalin();
   const ekzistuese = await Notifications.getPermissionsAsync();
   const leja = ekzistuese.granted ? ekzistuese : await Notifications.requestPermissionsAsync();
   if (!leja.granted) return false;
@@ -69,6 +81,7 @@ export async function sinkronizoKujtesat(terminet: Termini[]): Promise<void> {
   try {
     if (!(await kujtesatJaneNdezur())) return;
     await anuloTeGjitha();
+    await krijoKanalin();
     const tani = new Date();
     for (const t of terminet) {
       if (t.status !== 'ne_pritje' && t.status !== 'konfirmuar') continue;
@@ -84,7 +97,7 @@ export async function sinkronizoKujtesat(terminet: Termini[]): Promise<void> {
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: koha.kur,
-          channelId: KANALI,
+          ...(kanaliGati ? { channelId: KANALI } : {}),
         },
       });
     }
