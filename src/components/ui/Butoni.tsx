@@ -82,7 +82,15 @@ const useStilet = krijoStilet((n) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  kryesor: { backgroundColor: n.kryesorja },
+  // Shkëlqim i butë me ngjyrën e butonit (lavandë), që butoni kryesor të ftojë
+  kryesor: {
+    backgroundColor: n.kryesorja,
+    shadowColor: n.kryesorja,
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+  },
   dytesor: { backgroundColor: n.siperfaqja, borderWidth: 1, borderColor: n.kufiri },
   tekst: { backgroundColor: 'transparent', paddingHorizontal: hapesira.s },
   rrezik: { backgroundColor: n.gabimSfondi },

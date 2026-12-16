@@ -2,6 +2,8 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import Aura from '@/components/ui/Aura';
+
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import { Simboli } from '@/components/Logo';
 import Butoni from '@/components/ui/Butoni';
@@ -49,6 +51,7 @@ export default function Mireseerdhje() {
 
   return (
     <SafeAreaView style={styles.ekrani}>
+      <Aura forca={1.3} />
       <View style={styles.lart}>
         {!eFundit && (
           <Pressable onPress={perfundo} hitSlop={12} accessibilityRole="button" accessibilityLabel="Kalo prezantimin">

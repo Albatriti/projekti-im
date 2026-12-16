@@ -3,6 +3,8 @@ import { Text, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import Aura from '@/components/ui/Aura';
+
 import { Ikona } from '@/components/Ikona';
 import Butoni from '@/components/ui/Butoni';
 import { salloni } from '@/constants/salloni';
@@ -31,6 +33,7 @@ export default function TerminiUDergua() {
 
   return (
     <SafeAreaView style={styles.ekrani}>
+      <Aura forca={1.3} />
       <View style={styles.mesi}>
         <Animated.View entering={ZoomIn.duration(320)} style={styles.rrethi}>
           <Ikona emri="ok" ngjyra={n.mbiKryesoren} madhesia={40} />

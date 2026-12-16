@@ -12,6 +12,7 @@ import RreshtiSherbimit from '@/components/RreshtiSherbimit';
 import Butoni from '@/components/ui/Butoni';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { SkeletonLista } from '@/components/ui/Skeleton';
+import Aura from '@/components/ui/Aura';
 import TitulliSeksionit from '@/components/ui/TitulliSeksionit';
 import { salloni } from '@/constants/salloni';
 import {
@@ -160,9 +161,12 @@ export default function Kreu() {
             </>
           ) : (
             // Pa foto: kompozim tipografik, me simbolin si dekor të zbehur
-            <View style={styles.heroDekori} pointerEvents="none">
-              <Simboli madhesia={220} />
-            </View>
+            <>
+              <Aura forca={1.6} />
+              <View style={styles.heroDekori} pointerEvents="none">
+                <Simboli madhesia={220} />
+              </View>
+            </>
           )}
           <View style={[styles.statusi, { backgroundColor: statusi.hapur ? n.suksesSfondi : n.neutralSfondi }]}>
             <View style={[styles.statusiPika, { backgroundColor: statusi.hapur ? n.sukses : n.neutral }]} />
@@ -170,7 +174,9 @@ export default function Kreu() {
               {statusi.teksti}
             </Text>
           </View>
-          <Text style={[styles.heroTitulli, kaFoto && styles.mbiFoto]}>Bukuria fillon me pak kohë për veten.</Text>
+          <Text style={[styles.heroTitulli, kaFoto && styles.mbiFoto]}>
+            Bukuria fillon me pak kohë <Text style={[styles.heroKursiv, kaFoto && styles.mbiFoto]}>për veten.</Text>
+          </Text>
           <Text style={[styles.heroTeksti, kaFoto && styles.mbiFoto]}>
             Shiko shërbimet dhe çmimet, zgjidh orën që të përshtatet dhe rezervo pa telefonata.
           </Text>
@@ -222,11 +228,15 @@ export default function Kreu() {
                   <Pressable
                     key={k.id}
                     onPress={() => router.navigate({ pathname: '/sherbimet', params: { kategoria: String(k.id) } })}
-                    style={({ pressed }) => [styles.kategoria, pressed && styles.shtypur]}
+                    style={({ pressed }) => [
+                      styles.kategoria,
+                      { backgroundColor: pamja.sfondi },
+                      pressed && styles.shtypur,
+                    ]}
                     accessibilityRole="button"
                     accessibilityLabel={`${k.name}, ${numri} shërbime`}
                   >
-                    <View style={[styles.kategoriaIkona, { backgroundColor: pamja.sfondi }]}>
+                    <View style={styles.kategoriaIkona}>
                       <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={22} />
                     </View>
                     <Text style={styles.kategoriaEmri}>{k.name}</Text>
@@ -358,6 +368,8 @@ const useStilet = krijoStilet((n, tema) => ({
   statusiPika: { width: 7, height: 7, borderRadius: 4 },
   statusiTeksti: { ...tipografia.statusi },
   heroTitulli: { ...tipografia.hero, fontSize: 34, lineHeight: 38, color: n.teksti, marginTop: hapesira.xxxl },
+  // "për veten." me kursiv trëndafili, si motoja
+  heroKursiv: { fontFamily: fontet.serifKursiv, color: n.theksi },
   heroTeksti: { ...tipografia.pershkrimi, color: n.tekstiDyte, marginTop: hapesira.xs },
   // Teksti mbi foton e errësuar mbetet gjithmonë i çelët
   mbiFoto: { color: n.mbiFoto },
@@ -371,21 +383,20 @@ const useStilet = krijoStilet((n, tema) => ({
     padding: hapesira.m,
     gap: hapesira.xxs,
     borderRadius: rrezja.e_madhe + 4,
-    backgroundColor: n.siperfaqja,
-    borderWidth: 1,
-    borderColor: n.kufiri,
+    overflow: 'hidden',
   },
   shtypur: { opacity: 0.75 },
   kategoriaIkona: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 22,
+    backgroundColor: n.siperfaqja,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: hapesira.xs,
   },
   kategoriaEmri: { ...tipografia.emriSherbimit, color: n.teksti },
-  kategoriaNumri: { ...tipografia.etiketa, color: n.tekstiZbehte },
+  kategoriaNumri: { ...tipografia.etiketa, color: n.tekstiDyte },
   galeria: { gap: hapesira.s },
   galeriaFoto: { width: 160, height: 200, borderRadius: rrezja.e_madhe },
 }));
