@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Aura from '@/components/ui/Aura';
+import Gradienti from '@/components/ui/Gradienti';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import { Simboli } from '@/components/Logo';
@@ -91,7 +92,9 @@ export default function Mireseerdhje() {
       <View style={styles.poshte}>
         <View style={styles.pikat}>
           {FAQET.map((f, i) => (
-            <View key={f.titulli} style={[styles.pika, i === faqja && styles.pikaAktive]} />
+            <View key={f.titulli} style={[styles.pika, i === faqja && styles.pikaAktive]}>
+              {i === faqja && <Gradienti diagonal={false} />}
+            </View>
           ))}
         </View>
         <Butoni teksti={eFundit ? 'Fillo' : 'Vazhdo'} iPlote onPress={tjetra} />
@@ -118,6 +121,6 @@ const useStilet = krijoStilet((n) => ({
   teksti: { ...tipografia.teksti, color: n.tekstiDyte, textAlign: 'center', maxWidth: 320 },
   poshte: { padding: hapesira.l, gap: hapesira.l },
   pikat: { flexDirection: 'row', justifyContent: 'center', gap: hapesira.xs },
-  pika: { width: 8, height: 8, borderRadius: rrezja.plote, backgroundColor: n.kufiri },
+  pika: { width: 8, height: 8, borderRadius: rrezja.plote, backgroundColor: n.kufiri, overflow: 'hidden' },
   pikaAktive: { width: 24, backgroundColor: n.kryesorja },
 }));

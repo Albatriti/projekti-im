@@ -8,6 +8,7 @@ import { Ikona, type EmriIkones } from '@/components/Ikona';
 import HapatERezervimit from '@/components/rezervo/HapatERezervimit';
 import Butoni from '@/components/ui/Butoni';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
+import Gradienti from '@/components/ui/Gradienti';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { salloni } from '@/constants/salloni';
 import { merrOraretEZena, merrSherbimin, rezervo, type SherbimiMeKategori } from '@/data/api';
@@ -232,6 +233,7 @@ export default function Rezervo() {
                         accessibilityState={{ selected: aktive, disabled: plot }}
                         accessibilityLabel={`${emriDites(d)}, ${dataShkurt(d)}, ${plot ? 'e zënë' : `${numri} orë të lira`}`}
                       >
+                        {aktive && <Gradienti />}
                         <Text style={[styles.ditaEmri, aktive && styles.tekstAktiv]}>{ditaShkurt(d)}</Text>
                         <Text style={[styles.ditaData, aktive && styles.tekstAktiv]}>{d.getDate()}</Text>
                         <Text style={[styles.ditaLira, aktive && styles.tekstAktiv]}>
@@ -279,6 +281,7 @@ export default function Rezervo() {
                           accessibilityState={{ selected: aktive }}
                           accessibilityLabel={`Ora ${ora(o)}`}
                         >
+                          {aktive && <Gradienti />}
                           <Text style={[styles.oraTeksti, aktive && styles.tekstAktiv]}>{ora(o)}</Text>
                         </Pressable>
                       );
@@ -405,6 +408,7 @@ const useStilet = krijoStilet((n) => ({
     backgroundColor: n.siperfaqja,
     borderWidth: 1,
     borderColor: n.kufiri,
+    overflow: 'hidden',
   },
   plot: { opacity: 0.4 },
   ditaEmri: { ...tipografia.etiketa, color: n.tekstiDyte },
@@ -422,9 +426,10 @@ const useStilet = krijoStilet((n) => ({
     borderWidth: 1,
     borderColor: n.kufiri,
     backgroundColor: n.siperfaqja,
+    overflow: 'hidden',
   },
   oraTeksti: { fontFamily: fontet.gjysmeITrashe, fontSize: 15, color: n.teksti },
-  aktive: { backgroundColor: n.kryesorja, borderColor: n.kryesorja },
+  aktive: { backgroundColor: n.kryesorja, borderColor: 'transparent' },
   tekstAktiv: { color: n.mbiKryesoren },
   permbledhja: {
     marginTop: hapesira.m,

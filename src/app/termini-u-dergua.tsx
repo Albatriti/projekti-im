@@ -7,6 +7,7 @@ import Aura from '@/components/ui/Aura';
 
 import { Ikona } from '@/components/Ikona';
 import Butoni from '@/components/ui/Butoni';
+import Gradienti from '@/components/ui/Gradienti';
 import { salloni } from '@/constants/salloni';
 import { dataShkurt, emriDites, kohezgjatja, ora } from '@/lib/koha';
 import { pamjaEKategorise } from '@/theme/kategorite';
@@ -36,6 +37,7 @@ export default function TerminiUDergua() {
       <Aura forca={1.3} />
       <View style={styles.mesi}>
         <Animated.View entering={ZoomIn.duration(320)} style={styles.rrethi}>
+          <Gradienti rrezja={44} />
           <Ikona emri="ok" ngjyra={n.mbiKryesoren} madhesia={40} />
         </Animated.View>
 
@@ -79,7 +81,7 @@ const useStilet = krijoStilet((n) => ({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: n.sukses,
+    backgroundColor: n.kryesorja,
     alignItems: 'center',
     justifyContent: 'center',
   },

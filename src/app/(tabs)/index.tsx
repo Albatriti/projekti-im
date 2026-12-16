@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona } from '@/components/Ikona';
@@ -13,6 +14,7 @@ import Butoni from '@/components/ui/Butoni';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { SkeletonLista } from '@/components/ui/Skeleton';
 import Aura from '@/components/ui/Aura';
+import Gradienti from '@/components/ui/Gradienti';
 import TitulliSeksionit from '@/components/ui/TitulliSeksionit';
 import { salloni } from '@/constants/salloni';
 import {
@@ -153,7 +155,7 @@ export default function Kreu() {
         <Text style={styles.motoja}>Pak kohë vetëm për ty.</Text>
 
         {/* Hero */}
-        <View style={styles.hero}>
+        <Animated.View entering={FadeInDown.duration(420)} style={styles.hero}>
           {salloni.fotoKryesore !== null ? (
             <>
               <Image source={salloni.fotoKryesore} style={styles.mbuloje} contentFit="cover" transition={250} />
@@ -162,6 +164,7 @@ export default function Kreu() {
           ) : (
             // Pa foto: kompozim tipografik, me simbolin si dekor të zbehur
             <>
+              <Gradienti tejdukshmeria={tema.emri === 'errët' ? 0.16 : 0.1} />
               <Aura forca={1.6} />
               <View style={styles.heroDekori} pointerEvents="none">
                 <Simboli madhesia={220} />
@@ -186,7 +189,7 @@ export default function Kreu() {
             onPress={() => router.navigate('/termin-i-ri')}
             style={styles.heroButoni}
           />
-        </View>
+        </Animated.View>
 
         {/* Termini i ardhshëm (vetëm kur ekziston) */}
         {terminiIArdhshem && (
@@ -221,27 +224,36 @@ export default function Kreu() {
           <>
             <TitulliSeksionit titulli="Kategoritë" />
             <View style={styles.rrjeta}>
-              {kategorite.map((k) => {
+              {kategorite.map((k, i) => {
                 const pamja = pamjaEKategorise(k.name, tema);
                 const numri = numriNeKategori(k.id);
                 return (
-                  <Pressable
+                  <Animated.View
                     key={k.id}
-                    onPress={() => router.navigate({ pathname: '/sherbimet', params: { kategoria: String(k.id) } })}
-                    style={({ pressed }) => [
-                      styles.kategoria,
-                      { backgroundColor: pamja.sfondi },
-                      pressed && styles.shtypur,
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${k.name}, ${numri} shërbime`}
+                    entering={FadeInDown.delay(120 + i * 70).duration(380)}
+                    style={styles.kategoriaVendi}
                   >
-                    <View style={styles.kategoriaIkona}>
-                      <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={22} />
-                    </View>
-                    <Text style={styles.kategoriaEmri}>{k.name}</Text>
-                    <Text style={styles.kategoriaNumri}>{numri === 1 ? '1 shërbim' : `${numri} shërbime`}</Text>
-                  </Pressable>
+                    <Pressable
+                      onPress={() => router.navigate({ pathname: '/sherbimet', params: { kategoria: String(k.id) } })}
+                      style={({ pressed }) => [
+                        styles.kategoria,
+                        { backgroundColor: pamja.sfondi },
+                        pressed && styles.shtypur,
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${k.name}, ${numri} shërbime`}
+                    >
+                      {/* Ikona e madhe e zbehur në qoshe: dekor, jo përmbajtje */}
+                      <View style={styles.kategoriaDekori} pointerEvents="none">
+                        <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={84} />
+                      </View>
+                      <View style={styles.kategoriaIkona}>
+                        <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={22} />
+                      </View>
+                      <Text style={styles.kategoriaEmri}>{k.name}</Text>
+                      <Text style={styles.kategoriaNumri}>{numri === 1 ? '1 shërbim' : `${numri} shërbime`}</Text>
+                    </Pressable>
+                  </Animated.View>
                 );
               })}
             </View>
@@ -340,7 +352,13 @@ const useStilet = krijoStilet((n, tema) => ({
   },
   hyrTeksti: { fontFamily: fontet.gjysmeITrashe, fontSize: 14, color: n.kryesorja },
   pershendetja: { ...tipografia.titulliEkranit, color: n.teksti },
-  motoja: { fontFamily: fontet.serifKursiv, fontSize: 20, lineHeight: 26, color: n.tekstiDyte, marginTop: 2 },
+  motoja: {
+    fontFamily: fontet.serifKursiv,
+    fontSize: 20,
+    lineHeight: 26,
+    color: tema.emri === 'errët' ? n.theksi : n.gradientiFund,
+    marginTop: 2,
+  },
   hero: {
     marginTop: hapesira.xl,
     padding: hapesira.xl,
@@ -377,15 +395,16 @@ const useStilet = krijoStilet((n, tema) => ({
   ngarkimi: { marginTop: hapesira.xl },
   gabimi: { ...tipografia.gabimi, color: n.gabim, marginTop: hapesira.m },
   rrjeta: { flexDirection: 'row', flexWrap: 'wrap', gap: hapesira.s },
+  kategoriaVendi: { width: '48%', flexGrow: 1 },
   kategoria: {
-    width: '48%',
-    flexGrow: 1,
+    minHeight: 132,
     padding: hapesira.m,
     gap: hapesira.xxs,
     borderRadius: rrezja.e_madhe + 4,
     overflow: 'hidden',
   },
   shtypur: { opacity: 0.75 },
+  kategoriaDekori: { position: 'absolute', right: -14, bottom: -14, opacity: 0.16, transform: [{ rotate: '-12deg' }] },
   kategoriaIkona: {
     width: 44,
     height: 44,

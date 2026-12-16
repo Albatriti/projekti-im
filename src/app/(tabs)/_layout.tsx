@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { Ikona } from '@/components/Ikona';
+import Gradienti from '@/components/ui/Gradienti';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hija } from '@/theme/tokenat';
 
@@ -48,6 +49,7 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: 'Rezervo një termin',
           tabBarIcon: () => (
             <View style={styles.rrethi}>
+              <Gradienti rrezja={26} />
               <Ikona emri="plus" ngjyra={n.mbiKryesoren} madhesia={26} />
             </View>
           ),

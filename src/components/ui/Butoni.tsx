@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, Text, View, type StyleProp, type ViewStyl
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
+import Gradienti from '@/components/ui/Gradienti';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
@@ -62,6 +63,7 @@ export default function Butoni({
       accessibilityState={{ disabled: !!ndalur, busy: !!dukeNgarkuar }}
       style={[styles.baza, styles[varianti], iPlote && styles.iPlote, joAktiv && styles.joAktiv, stili, style]}
     >
+      {varianti === 'kryesor' && <Gradienti rrezja={rrezja.mesatare + 2} diagonal={false} />}
       {dukeNgarkuar ? (
         <ActivityIndicator color={ngjyraTekstit} />
       ) : (
