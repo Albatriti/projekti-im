@@ -13,7 +13,7 @@ const burimi: typeof Supabase =
       require("./hyrja"); // ngarkohet vetëm kur duhet: offline, klienti i Supabase s'krijohet fare
 
 export type { Perdoruesi } from "./hyrja";
-export const { hyr, krijoLlogari, dil } = burimi;
+export const { hyr, krijoLlogari, dil, fshijLlogarine } = burimi;
 // #endregion
 
 // #region sesioni

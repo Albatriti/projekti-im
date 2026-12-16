@@ -1,0 +1,145 @@
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+
+import { Ikona, type EmriIkones } from '@/components/Ikona';
+import Butoni from '@/components/ui/Butoni';
+import { salloni } from '@/constants/salloni';
+import type { Termini } from '@/data/api';
+import { dataShkurt, emriDites, kohezgjatja, ora } from '@/lib/koha';
+import { pamjaEKategorise } from '@/theme/kategorite';
+import { krijoStilet, useTema } from '@/theme/Tema';
+import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
+
+import { mundTeAnulohet, pamjaEStatusit } from './statusi';
+
+// Përmbajtja e panelit me detajet e një termini. Anulimi ka hapin e vet të konfirmimit
+// brenda panelit (jo Alert), që të shihet qartë çfarë po anulon.
+export default function DetajetETerminit({
+  t,
+  tani,
+  dukeAnuluar,
+  onAnulo,
+  onRezervoPerseri,
+  onMbyll,
+}: {
+  t: Termini;
+  tani: number;
+  dukeAnuluar: boolean;
+  onAnulo: () => void;
+  onRezervoPerseri: () => void;
+  onMbyll: () => void;
+}) {
+  const styles = useStilet();
+  const { tema } = useTema();
+  const n = tema.ngjyrat;
+  const [poPyet, setPoPyet] = useState(false);
+
+  const fillimi = new Date(t.starts_at);
+  const fundi = new Date(t.ends_at);
+  const minuta = Math.round((fundi.getTime() - fillimi.getTime()) / 60_000);
+  const s = pamjaEStatusit(t.status, n);
+  const pamja = pamjaEKategorise(t.services?.categories?.name, tema);
+  const anulohet = mundTeAnulohet(t.status, t.starts_at, tani);
+
+  if (poPyet) {
+    return (
+      <View style={styles.pyetja}>
+        <View style={[styles.rrethi, { backgroundColor: n.gabimSfondi }]}>
+          <Ikona emri="x" ngjyra={n.gabim} madhesia={26} />
+        </View>
+        <Text style={styles.titulli} accessibilityRole="header">
+          Ta anulojmë terminin?
+        </Text>
+        <Text style={styles.pyetjaTeksti}>
+          {t.services?.name ?? 'Shërbimi'}, {emriDites(fillimi).toLowerCase()} {dataShkurt(fillimi)} në{' '}
+          {ora(fillimi)}. Ora lirohet për klientet e tjera dhe anulimi nuk kthehet mbrapsht.
+        </Text>
+        <View style={styles.butonat}>
+          <Butoni teksti="Po, anuloje" varianti="rrezik" iPlote dukeNgarkuar={dukeAnuluar} onPress={onAnulo} />
+          <Butoni teksti="Jo, mbaje" varianti="dytesor" iPlote onPress={() => setPoPyet(false)} />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View>
+      <View style={styles.koka}>
+        <View style={[styles.ikona, { backgroundColor: pamja.sfondi }]}>
+          <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={24} />
+        </View>
+        <View style={styles.kokaMesi}>
+          {t.services?.categories?.name && (
+            <Text style={[styles.kategoria, { color: pamja.ngjyra }]}>{t.services.categories.name}</Text>
+          )}
+          <Text style={styles.titulli} accessibilityRole="header">
+            {t.services?.name ?? 'Shërbim'}
+          </Text>
+        </View>
+      </View>
+
+      <View style={[styles.statusi, { backgroundColor: s.sfondi }]}>
+        <Ikona emri={s.ikona} ngjyra={s.ngjyra} madhesia={18} />
+        <View style={styles.statusiMesi}>
+          <Text style={[styles.statusiTitulli, { color: s.ngjyra }]}>{s.teksti}</Text>
+          <Text style={styles.statusiTeksti}>{s.shpjegimi}</Text>
+        </View>
+      </View>
+
+      <View style={styles.rreshtat}>
+        <Rreshti ikona="kalendari" titulli="Dita" vlera={`${emriDites(fillimi)}, ${dataShkurt(fillimi)}`} />
+        <Rreshti ikona="ora" titulli="Ora" vlera={`${ora(fillimi)} – ${ora(fundi)}`} />
+        <Rreshti ikona="shkendija" titulli="Kohëzgjatja" vlera={kohezgjatja(minuta)} />
+        {t.services && <Rreshti ikona="salloni" titulli="Çmimi" vlera={`${t.services.price} €`} />}
+        <Rreshti ikona="vendi" titulli="Vendi" vlera={`${salloni.emri}, ${salloni.qyteti}`} />
+      </View>
+
+      <View style={styles.butonat}>
+        {anulohet ? (
+          <Butoni teksti="Anulo terminin" varianti="rrezik" iPlote onPress={() => setPoPyet(true)} />
+        ) : (
+          <Butoni teksti="Rezervo përsëri" ikona="kalendari" iPlote onPress={onRezervoPerseri} />
+        )}
+        <Butoni teksti="Mbyll" varianti="tekst" iPlote onPress={onMbyll} />
+      </View>
+    </View>
+  );
+}
+
+function Rreshti({ ikona, titulli, vlera }: { ikona: EmriIkones; titulli: string; vlera: string }) {
+  const styles = useStilet();
+  const n = useTema().tema.ngjyrat;
+  return (
+    <View style={styles.rreshti}>
+      <Ikona emri={ikona} ngjyra={n.tekstiDyte} madhesia={17} />
+      <Text style={styles.rreshtiTitulli}>{titulli}</Text>
+      <Text style={styles.rreshtiVlera}>{vlera}</Text>
+    </View>
+  );
+}
+
+const useStilet = krijoStilet((n) => ({
+  koka: { flexDirection: 'row', alignItems: 'center', gap: hapesira.m },
+  ikona: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  kokaMesi: { flex: 1, gap: 2 },
+  kategoria: { ...tipografia.mbititull, textTransform: 'uppercase' },
+  titulli: { ...tipografia.titulliSeksionit, fontSize: 26, lineHeight: 30, color: n.teksti },
+  statusi: {
+    flexDirection: 'row',
+    gap: hapesira.s,
+    marginTop: hapesira.l,
+    padding: hapesira.m,
+    borderRadius: rrezja.e_madhe,
+  },
+  statusiMesi: { flex: 1, gap: 2 },
+  statusiTitulli: { fontFamily: fontet.iTrashe, fontSize: 15 },
+  statusiTeksti: { ...tipografia.pershkrimi, color: n.teksti },
+  rreshtat: { gap: hapesira.s, marginTop: hapesira.l },
+  rreshti: { flexDirection: 'row', alignItems: 'center', gap: hapesira.s },
+  rreshtiTitulli: { ...tipografia.pershkrimi, color: n.tekstiDyte, width: 92 },
+  rreshtiVlera: { flex: 1, fontFamily: fontet.gjysmeITrashe, fontSize: 15, color: n.teksti },
+  butonat: { gap: hapesira.xs, marginTop: hapesira.xl },
+  pyetja: { alignItems: 'center', gap: hapesira.s },
+  rrethi: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+  pyetjaTeksti: { ...tipografia.teksti, color: n.tekstiDyte, textAlign: 'center' },
+}));

@@ -1,75 +1,46 @@
-import { useFocusEffect } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Ikona, type EmriIkones } from '@/components/Ikona';
+import { Ikona } from '@/components/Ikona';
 import KerkoHyrjen from '@/components/KerkoHyrjen';
-import { ngjyrat, pamjaEKategorise } from '@/constants/ngjyrat';
-import { anuloTerminin, merrTerminetEMia, type Statusi, type Termini } from '@/data/api';
+import DetajetETerminit from '@/components/terminet/DetajetETerminit';
+import KartaTerminit from '@/components/terminet/KartaTerminit';
+import Butoni from '@/components/ui/Butoni';
+import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
+import { SkeletonKarta } from '@/components/ui/Skeleton';
+import PaneliPoshte from '@/components/ui/PaneliPoshte';
+import { useToast } from '@/components/ui/Toast';
+import { anuloTerminin, merrTerminetEMia, type Termini } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
-import { dataEPlote, ora } from '@/lib/koha';
+import { sinkronizoKujtesat } from '@/lib/kujtesat';
 import { useSesioni } from '@/lib/sesioni';
-
-const STATUSI: Record<Statusi, { teksti: string; ngjyra: string; sfondi: string; ikona: EmriIkones }> = {
-  ne_pritje: { teksti: 'Në pritje', ngjyra: '#FBBF24', sfondi: 'rgba(251,191,36,0.12)', ikona: 'pritje' },
-  konfirmuar: { teksti: 'I konfirmuar', ngjyra: ngjyrat.suksesi, sfondi: 'rgba(52,211,153,0.12)', ikona: 'ok' },
-  refuzuar: { teksti: 'I refuzuar', ngjyra: ngjyrat.gabimi, sfondi: 'rgba(248,113,113,0.12)', ikona: 'x' },
-  anuluar: { teksti: 'I anuluar', ngjyra: ngjyrat.tekstiZbehte, sfondi: 'rgba(107,107,128,0.15)', ikona: 'x' },
-};
-
-// Karta e një termini. Butoni "Anulo" del vetëm kur jepet onAnulo dhe termini është aktiv.
-function KartaTerminit({ t, onAnulo }: { t: Termini; onAnulo?: () => void }) {
-  const s = STATUSI[t.status];
-  const aktiv = t.status === 'ne_pritje' || t.status === 'konfirmuar';
-  const pamja = pamjaEKategorise(t.services?.categories?.name);
-  return (
-    <View style={[styles.karta, !aktiv && styles.kartaEZbehte]}>
-      <View style={styles.rreshti}>
-        <View style={[styles.ikona, { backgroundColor: pamja.sfondi }]}>
-          <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={20} />
-        </View>
-        <View style={styles.mesi}>
-          <Text style={styles.emri}>{t.services?.name ?? 'Shërbim'}</Text>
-          <View style={styles.kohaRreshti}>
-            <Ikona emri="kalendari" ngjyra={ngjyrat.tekstiDyte} madhesia={13} />
-            <Text style={styles.koha}>
-              {dataEPlote(new Date(t.starts_at))} – {ora(new Date(t.ends_at))}
-            </Text>
-          </View>
-        </View>
-        {t.services && <Text style={styles.cmimi}>{t.services.price} €</Text>}
-      </View>
-      <View style={styles.poshte}>
-        <View style={[styles.statusi, { backgroundColor: s.sfondi }]}>
-          <Ikona emri={s.ikona} ngjyra={s.ngjyra} madhesia={13} />
-          <Text style={[styles.statusiTeksti, { color: s.ngjyra }]}>{s.teksti}</Text>
-        </View>
-        {onAnulo && aktiv && (
-          <Pressable onPress={onAnulo} style={styles.anulo} accessibilityRole="button">
-            <Text style={styles.anuloTeksti}>Anulo</Text>
-          </Pressable>
-        )}
-      </View>
-    </View>
-  );
-}
+import { krijoStilet, useTema } from '@/theme/Tema';
+import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
 
 type Skeda = 'ardhshme' | 'kryera' | 'anuluara';
 
-const SKEDAT: { id: Skeda; teksti: string; bosh: string }[] = [
-  { id: 'ardhshme', teksti: 'Të ardhshme', bosh: 'Nuk ke termine të ardhshme. Zgjidh një shërbim te Kreu.' },
-  { id: 'kryera', teksti: 'Të kryera', bosh: 'Ende nuk ke asnjë termin të kryer.' },
-  { id: 'anuluara', teksti: 'Të anuluara', bosh: 'Nuk ke asnjë termin të anuluar.' },
+const SKEDAT: { id: Skeda; teksti: string; boshTitulli: string; boshTeksti: string }[] = [
+  {
+    id: 'ardhshme',
+    teksti: 'Të ardhshme',
+    boshTitulli: 'Asnjë termin i ardhshëm',
+    boshTeksti: 'Kur të rezervosh, termini shfaqet këtu bashkë me statusin e tij.',
+  },
+  {
+    id: 'kryera',
+    teksti: 'Të kryera',
+    boshTitulli: 'Ende asnjë termin i kryer',
+    boshTeksti: 'Terminet që kanë kaluar ruhen këtu, që t’i rezervosh lehtë përsëri.',
+  },
+  {
+    id: 'anuluara',
+    teksti: 'Të anuluara',
+    boshTitulli: 'Asnjë termin i anuluar',
+    boshTeksti: 'Këtu shfaqen terminet që anulove ti ose që salloni nuk i pranoi.',
+  },
 ];
 
 // Në cilën skedë bie një termin.
@@ -81,10 +52,13 @@ function skedaETerminit(t: Termini, tani: number): Skeda {
 
 // Terminet e mia: shihet nga shiriti poshtë. Pa llogari: vetëm butoni "Hyr".
 export default function Terminet() {
+  const styles = useStilet();
   const { perdoruesi } = useSesioni();
   return (
     <SafeAreaView style={styles.ekrani} edges={['top']}>
-      <Text style={styles.titulliEkranit}>Terminet e mia</Text>
+      <Text style={styles.titulliEkranit} accessibilityRole="header">
+        Terminet e mia
+      </Text>
       {perdoruesi ? (
         <ListaETermineve />
       ) : (
@@ -99,18 +73,27 @@ export default function Terminet() {
 }
 
 function ListaETermineve() {
+  const styles = useStilet();
+  const { tema } = useTema();
+  const n = tema.ngjyrat;
   const [terminet, setTerminet] = useState<Termini[]>([]);
   const [skeda, setSkeda] = useState<Skeda>('ardhshme');
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [dukeRifreskuar, setDukeRifreskuar] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
+  const [zgjedhur, setZgjedhur] = useState<Termini | null>(null);
+  const [dukeAnuluar, setDukeAnuluar] = useState(false);
+  const shfaqToast = useToast();
   // Koha kur u lexuan terminet: ndan "të ardhshmet" nga "të kryerat".
   const [tani, setTani] = useState(0);
 
   const ngarko = useCallback(async () => {
     try {
       setGabimi(null);
-      setTerminet(await merrTerminetEMia());
+      const lista = await merrTerminetEMia();
+      setTerminet(lista);
+      // Kujtesat ndjekin terminet: i anuluari humb kujtesën, i riu e merr.
+      sinkronizoKujtesat(lista);
       setTani(Date.now());
     } catch (e) {
       setGabimi(neShqip(e));
@@ -126,24 +109,22 @@ function ListaETermineve() {
     }, [ngarko]),
   );
 
-  function pyetPerAnulim(t: Termini) {
-    Alert.alert('Anulo terminin?', `${t.services?.name ?? ''}\n${dataEPlote(new Date(t.starts_at))}`, [
-      { text: 'Jo', style: 'cancel' },
-      {
-        text: 'Po, anuloje',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await anuloTerminin(t.id);
-            ngarko();
-          } catch (e) {
-            Alert.alert('Anulimi nuk u krye', neShqip(e));
-          }
-        },
-      },
-    ]);
+  async function anulo(t: Termini, mbyll: () => void) {
+    setDukeAnuluar(true);
+    try {
+      await anuloTerminin(t.id);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      mbyll();
+      shfaqToast('Termini u anulua');
+      ngarko();
+    } catch (e) {
+      Alert.alert('Anulimi nuk u krye', neShqip(e));
+    } finally {
+      setDukeAnuluar(false);
+    }
   }
 
+  const numri = (s: Skeda) => terminet.filter((t) => skedaETerminit(t, tani) === s).length;
   // Të ardhshmet: më e afërta lart. Të tjerat: më e fundit lart (siç vijnë nga databaza).
   const teSkedes = terminet.filter((t) => skedaETerminit(t, tani) === skeda);
   if (skeda === 'ardhshme') teSkedes.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
@@ -151,18 +132,23 @@ function ListaETermineve() {
 
   return (
     <>
-      <View style={styles.skedat}>
+      <View style={styles.skedat} accessibilityRole="tablist">
         {SKEDAT.map((s) => {
-          const zgjedhur = s.id === skeda;
+          const zgjedhurSkeda = s.id === skeda;
+          const sa = numri(s.id);
           return (
             <Pressable
               key={s.id}
               onPress={() => setSkeda(s.id)}
-              style={[styles.skeda, zgjedhur && styles.skedaZgjedhur]}
+              style={[styles.skeda, zgjedhurSkeda && styles.skedaZgjedhur]}
               accessibilityRole="tab"
-              accessibilityState={{ selected: zgjedhur }}
+              accessibilityState={{ selected: zgjedhurSkeda }}
+              accessibilityLabel={`${s.teksti}, ${sa}`}
             >
-              <Text style={[styles.skedaTeksti, zgjedhur && styles.skedaTekstiZgjedhur]}>{s.teksti}</Text>
+              <Text style={[styles.skedaTeksti, zgjedhurSkeda && styles.skedaTekstiZgjedhur]}>
+                {s.teksti}
+                {!dukeNgarkuar && sa > 0 ? ` · ${sa}` : ''}
+              </Text>
             </Pressable>
           );
         })}
@@ -173,9 +159,9 @@ function ListaETermineve() {
         refreshControl={
           <RefreshControl
             refreshing={dukeRifreskuar}
-            tintColor={ngjyrat.vjollceEHapur}
-            colors={[ngjyrat.vjollce]}
-            progressBackgroundColor={ngjyrat.siperfaqja}
+            tintColor={n.kryesorja}
+            colors={[n.kryesorja]}
+            progressBackgroundColor={n.siperfaqja}
             onRefresh={() => {
               setDukeRifreskuar(true);
               ngarko();
@@ -183,78 +169,106 @@ function ListaETermineve() {
           />
         }
       >
-        {dukeNgarkuar && <ActivityIndicator color={ngjyrat.vjollceEHapur} style={styles.ngarkimi} />}
-        {gabimi && <Text style={styles.gabimi}>Nuk u ngarkuan terminet. {gabimi}</Text>}
+        {dukeNgarkuar && (
+          <View accessible accessibilityLabel="Duke u ngarkuar" accessibilityRole="progressbar">
+            <SkeletonKarta />
+            <SkeletonKarta />
+            <SkeletonKarta />
+          </View>
+        )}
+        {gabimi && (
+          <GjendjaEGabimit
+            titulli="Nuk u ngarkuan terminet"
+            gabimi={gabimi}
+            onProvo={() => {
+              setDukeNgarkuar(true);
+              ngarko();
+            }}
+          />
+        )}
 
-        {!dukeNgarkuar && !gabimi && teSkedes.length === 0 && <Text style={styles.bosh}>{aktive.bosh}</Text>}
+        {!dukeNgarkuar && !gabimi && teSkedes.length === 0 && (
+          <View style={styles.bosh}>
+            <View style={styles.boshRrethi}>
+              <Ikona emri="kalendari" ngjyra={n.kryesorja} madhesia={28} />
+            </View>
+            <Text style={styles.boshTitulli}>{aktive.boshTitulli}</Text>
+            <Text style={styles.boshTeksti}>{aktive.boshTeksti}</Text>
+            {skeda === 'ardhshme' && (
+              <Butoni
+                teksti="Rezervo termin"
+                ikona="kalendari"
+                onPress={() => router.navigate('/termin-i-ri')}
+                style={styles.boshButoni}
+              />
+            )}
+          </View>
+        )}
 
         {teSkedes.map((t) => (
-          <KartaTerminit
-            key={t.id}
-            t={t}
-            onAnulo={skeda === 'ardhshme' ? () => pyetPerAnulim(t) : undefined}
-          />
+          <KartaTerminit key={t.id} t={t} onPress={() => setZgjedhur(t)} />
         ))}
       </ScrollView>
+
+      <PaneliPoshte dukshem={zgjedhur !== null} onMbyll={() => setZgjedhur(null)}>
+        {(mbyll) =>
+          zgjedhur && (
+            <DetajetETerminit
+              key={zgjedhur.id}
+              t={zgjedhur}
+              tani={tani}
+              dukeAnuluar={dukeAnuluar}
+              onAnulo={() => anulo(zgjedhur, mbyll)}
+              onRezervoPerseri={() => {
+                const id = zgjedhur.service_id;
+                mbyll(() => router.push(`/rezervo/${id}`));
+              }}
+              onMbyll={() => mbyll()}
+            />
+          )
+        }
+      </PaneliPoshte>
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  ekrani: { flex: 1, backgroundColor: ngjyrat.sfondi },
-  titulliEkranit: { fontSize: 28, fontWeight: '800', color: ngjyrat.teksti, paddingHorizontal: 20, paddingTop: 12 },
+const useStilet = krijoStilet((n) => ({
+  ekrani: { flex: 1, backgroundColor: n.sfondi },
+  titulliEkranit: {
+    ...tipografia.titulliEkranit,
+    color: n.teksti,
+    paddingHorizontal: hapesira.l,
+    paddingTop: hapesira.s,
+  },
   skedat: {
     flexDirection: 'row',
-    marginHorizontal: 20,
-    marginTop: 14,
+    marginHorizontal: hapesira.l,
+    marginTop: hapesira.m,
     padding: 4,
     gap: 4,
-    backgroundColor: ngjyrat.siperfaqja,
-    borderColor: ngjyrat.kufiri,
+    backgroundColor: n.siperfaqja,
+    borderColor: n.kufiri,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: rrezja.mesatare + 4,
   },
-  skeda: { flex: 1, paddingVertical: 9, borderRadius: 12, alignItems: 'center' },
-  skedaZgjedhur: { backgroundColor: ngjyrat.vjollce },
-  skedaTeksti: { fontSize: 13, fontWeight: '600', color: ngjyrat.tekstiDyte },
-  skedaTekstiZgjedhur: { color: ngjyrat.mbiVjollce },
-  permbajtja: { padding: 20, paddingBottom: 40 },
-  karta: {
-    backgroundColor: ngjyrat.siperfaqja,
-    borderColor: ngjyrat.kufiri,
-    borderWidth: 1,
-    borderRadius: 20,
-    padding: 14,
-    marginBottom: 12,
-    gap: 12,
-  },
-  kartaEZbehte: { opacity: 0.6 },
-  rreshti: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  ikona: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  mesi: { flex: 1, gap: 4 },
-  emri: { fontSize: 16, fontWeight: '700', color: ngjyrat.teksti },
-  kohaRreshti: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  koha: { fontSize: 13, color: ngjyrat.tekstiDyte, flexShrink: 1 },
-  cmimi: { fontSize: 16, fontWeight: '700', color: ngjyrat.teksti },
-  poshte: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  statusi: {
-    flexDirection: 'row',
+  skeda: { flex: 1, minHeight: 40, justifyContent: 'center', borderRadius: rrezja.mesatare, alignItems: 'center' },
+  skedaZgjedhur: { backgroundColor: n.kryesorjaEButë },
+  skedaTeksti: { fontSize: 13, fontFamily: fontet.mesatar, color: n.tekstiDyte },
+  skedaTekstiZgjedhur: { color: n.kryesorja, fontFamily: fontet.iTrashe },
+  permbajtja: { padding: hapesira.l, paddingBottom: hapesira.xxxl },
+  ngarkimi: { marginTop: hapesira.xl },
+  gabimi: { ...tipografia.gabimi, color: n.gabim, marginTop: hapesira.m },
+  bosh: { alignItems: 'center', marginTop: hapesira.xxl, gap: hapesira.xs, paddingHorizontal: hapesira.m },
+  boshRrethi: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: n.kryesorjaEButë,
     alignItems: 'center',
-    gap: 5,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    justifyContent: 'center',
+    marginBottom: hapesira.xs,
   },
-  statusiTeksti: { fontSize: 12, fontWeight: '700' },
-  anulo: {
-    borderWidth: 1,
-    borderColor: 'rgba(248,113,113,0.5)',
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-  },
-  anuloTeksti: { color: ngjyrat.gabimi, fontWeight: '700', fontSize: 13 },
-  ngarkimi: { marginTop: 24 },
-  gabimi: { color: ngjyrat.gabimi, marginTop: 16 },
-  bosh: { color: ngjyrat.tekstiDyte, textAlign: 'center', marginTop: 32 },
-});
+  boshTitulli: { ...tipografia.titulliSeksionit, color: n.teksti, textAlign: 'center' },
+  boshTeksti: { ...tipografia.pershkrimi, color: n.tekstiDyte, textAlign: 'center' },
+  boshButoni: { marginTop: hapesira.m },
+}));
