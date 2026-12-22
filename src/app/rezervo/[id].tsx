@@ -1,3 +1,4 @@
+import OraretAlternative from '@/components/rezervo/OraretAlternative';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -250,10 +251,10 @@ export default function Rezervo() {
                       <Pressable
                         key={d.getTime()}
                         onPress={() => zgjidhDiten(d)}
-                        disabled={plot}
+                        disabled={plot && !server}
                         style={[styles.dita, aktive && styles.aktive, plot && styles.plot]}
                         accessibilityRole="button"
-                        accessibilityState={{ selected: aktive, disabled: plot }}
+                        accessibilityState={{ selected: aktive, disabled: plot && !server }}
                         accessibilityLabel={`${emriDites(d)}, ${dataShkurt(d)}, ${plot ? 'e zënë' : `${numri} orë të lira`}`}
                       >
                         {aktive && <Gradienti />}
@@ -281,7 +282,16 @@ export default function Rezervo() {
               {emriDites(dita)}, {dataShkurt(dita)}
             </Text>
             {lira.length === 0 && (
-              <Text style={styles.bosh}>Nuk ka më orë të lira këtë ditë. Zgjidh një ditë tjetër.</Text>
+                            <View>
+                <Text style={styles.bosh}>Nuk ka orë të lira këtë ditë.</Text>
+                {sherbimi && server && <OraretAlternative key={dita.getTime()} service={sherbimi.id}
+                  day={dita.getFullYear() + '-' + String(dita.getMonth()+1).padStart(2,'0') + '-' + String(dita.getDate()).padStart(2,'0')}
+                  zgjidh={(ora) => {
+                    setDita(new Date(ditaESallonit(ora) + 'T12:00:00'));
+                    setOraZgjedhur(ora);
+                    setHapi(4);
+                  }}/>}
+              </View>
             )}
             {PJESET.map((p) => {
               const oret = lira.filter((o) => pjesaEDites(server ? new Date('2000-01-01T' + oraEkranit(o) + ':00') : o) === p.emri);

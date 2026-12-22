@@ -16,6 +16,7 @@ export default function NavigimiISallonit({ qasja }: { qasja: GjendjaEQasjes }) 
         <Stack.Screen name="klientet" />
         <Stack.Screen name="statistikat" />
         <Stack.Screen name="njoftimet" />
+        <Stack.Screen name="pritja" />
         <Stack.Screen name="termini/[id]" />
       </Stack.Protected>
     </Stack>

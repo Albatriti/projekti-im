@@ -90,6 +90,7 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
           <Stack.Screen name="rezervo/[id]" options={{ title: 'Rezervo' }} />
           <Stack.Protected guard={perdoruesi !== null}>
             <Stack.Screen name="njoftimet" options={{ headerShown: false }} />
+            <Stack.Screen name="pritja" options={{ title: "Lista e pritjes" }} />
             <Stack.Screen name="termini-u-dergua" options={{ headerShown: false, gestureEnabled: false }} />
           </Stack.Protected>
           <Stack.Protected guard={perdoruesi === null}>

@@ -1,3 +1,4 @@
+import ZhvendosTerminin from '@/components/salloni/ZhvendosTerminin';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, Text } from 'react-native';
@@ -54,6 +55,7 @@ function Detajet({ id }: { id: number }) {
   const bllokimi = useRef(false);
   const [dukeVendosur, setDukeVendosur] = useState<Vendimi | null>(null);
   const [gabimi, setGabimi] = useState('');
+  const [zhvendos, setZhvendos] = useState(false);
   const [refuzimi, setRefuzimi] = useState(false);
   const [arsyeja, setArsyeja] = useState('');
   const [shpjegimi, setShpjegimi] = useState('');
@@ -133,6 +135,11 @@ function Detajet({ id }: { id: number }) {
           ])} />}
       {!termini && !gabim && !duke && <Mesazhi>Termini nuk u gjet.</Mesazhi>}
       {!refuzimi && !!gabimi && <Mesazhi>{gabimi}</Mesazhi>}
+      {termini && !duke && !gabim && (!shtese.data?.can_complete) && !shtese.data?.completed_at &&
+        (termini.status === 'ne_pritje' || termini.status === 'konfirmuar') && <>
+        <Butoni teksti={zhvendos ? 'Fshih alternativat' : 'Zhvendos terminin'} varianti="dytesor" onPress={() => setZhvendos(!zhvendos)} />
+        {zhvendos && <ZhvendosTerminin termini={termini} refresh={async () => {setZhvendos(false);await ngarko('rifreskim');}} />}
+      </>}
       {veprime && <>
         <Butoni teksti="Konfirmo terminin" joAktiv={dukeVendosur !== null}
           dukeNgarkuar={dukeVendosur === 'konfirmuar'} onPress={pyetPerKonfirmim} />

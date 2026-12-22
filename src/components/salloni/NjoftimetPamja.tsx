@@ -17,6 +17,7 @@ const teksti: Record<string, string> = {
   cancelled: 'Termini u anulua',
   completed: 'Termini përfundoi',
   schedule: 'Orari i sallonit ndryshoi',
+  rescheduled: 'Termini u zhvendos',
 };
 
 export default function NjoftimetPamja({ owner = false }: { owner?: boolean }) {

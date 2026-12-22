@@ -15,6 +15,7 @@ export default function MeShume() {
     <Butoni teksti="Informacioni i sallonit" varianti="dytesor" onPress={() => router.push('/salloni/informacioni')} />
     <Butoni teksti="Klientët" varianti="dytesor" onPress={() => router.push('/salloni/klientet')} />
     <Butoni teksti="Statistikat" varianti="dytesor" onPress={() => router.push('/salloni/statistikat')} />
+    <Butoni teksti="Lista e pritjes" varianti="dytesor" onPress={() => router.push('/salloni/pritja')} />
     <Butoni teksti="Njoftimet" varianti="dytesor" onPress={() => router.push('/salloni/njoftimet')} />
     <Butoni teksti="Profili" varianti="dytesor" onPress={() => router.push('/profili')} />
     <Butoni teksti="Dil nga llogaria" varianti="rrezik" onPress={() => Alert.alert('Dil nga llogaria?', undefined, [

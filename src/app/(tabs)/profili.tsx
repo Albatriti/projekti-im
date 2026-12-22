@@ -129,6 +129,7 @@ export default function Profili() {
             <TeDhenatEMia perdoruesiId={perdoruesi.id} />
 
             <Text style={styles.seksioni}>Njoftimet</Text>
+            <Butoni teksti="Lista ime e pritjes" varianti="dytesor" onPress={() => router.push('/pritja')} />
             <Butoni teksti="Hap njoftimet" varianti="dytesor" onPress={() => router.push('/njoftimet')} />
             <CelesiIKujtesave />
 

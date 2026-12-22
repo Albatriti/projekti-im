@@ -11,6 +11,7 @@ type Stat = { total:number; confirmed:number; completed:number; rejected:number;
   priced_count:number; booked_value:number|null; missing_prices:number; returning:number;
   trends:{period:string;count:number}[];services:{name:string;count:number}[];
   categories:{name:string;count:number}[];hours:{hour:number;count:number}[] };
+type Pasqyra = { cancellations:{hour:number;count:number}[];capacity:{name:string;open_hours:number;reserved_hours:number}[] };
 const grupet = [['day','Ditë'],['week','Javë'],['month','Muaj']] as const;
 const eVlefshme = (d:string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d;
 export default function Statistikat() {
@@ -20,6 +21,11 @@ export default function Statistikat() {
   const [gabimDate,setGabimDate]=useState(false);
   const lexo=useCallback((s:AbortSignal)=>rpcSalloni<Stat>('statistikat_e_sallonit',{...applied,grupimi},s),[applied,grupimi]);
   const {data,duke,gabim,rifresko}=useLeximSalloni(lexo, true);
+  const [sot]=useState(()=>ditaESallonit());
+  const lexoPasqyren=useCallback((s:AbortSignal)=>rpcSalloni<Pasqyra>('pasqyra_e_orarit',{
+    nga:shtoDite(sot,-28),deri:sot,
+  },s),[sot]);
+  const pasqyra=useLeximSalloni(lexoPasqyren,true);
   return <Faqja title="Statistikat" duke={duke} gabim={gabim} rifresko={rifresko}>
     <Butoni teksti="Kthehu" varianti="tekst" onPress={() => router.replace('/salloni/me-shume')} />
     <Fusha etiketa="Nga (VVVV-MM-DD)" value={dates.nga} maxLength={10} onChangeText={(nga)=>setDates({...dates,nga})} />
@@ -50,5 +56,13 @@ export default function Statistikat() {
       <TitullSalloni>Orët më të frekuentuara</TitullSalloni>
       {data.hours.map(r=><TekstSalloni key={r.hour}>{String(r.hour).padStart(2,'0')}:00 · {r.count}</TekstSalloni>)}
     </>}
+    <TitullSalloni>Pasqyra e 28 ditëve të plota</TitullSalloni>
+    {pasqyra.duke && <TekstSalloni>Po ngarkohet pasqyra…</TekstSalloni>}
+    {pasqyra.gabim && <TekstSalloni>Pasqyra nuk është në dispozicion.</TekstSalloni>}
+    {pasqyra.data?.cancellations.map(x=><TekstSalloni key={x.hour}>Anulime në orën {x.hour}:00 · {x.count}</TekstSalloni>)}
+    {pasqyra.data?.capacity.map(x=><KarteSalloni key={x.name}>
+      <TekstSalloni>{x.name} · {x.reserved_hours} nga {x.open_hours} orë të rezervuara</TekstSalloni>
+    </KarteSalloni>)}
+    <TekstSalloni>Kapaciteti llogaritet sipas orarit aktual. Shqyrto oraret me pak rezervime dhe shumë anulime para se të ndryshosh orarin.</TekstSalloni>
   </Faqja>;
 }
