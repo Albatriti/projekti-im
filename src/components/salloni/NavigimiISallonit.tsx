@@ -1,0 +1,15 @@
+import { Stack } from 'expo-router';
+
+import type { GjendjaEQasjes } from '@/lib/salloni/qasja';
+
+export default function NavigimiISallonit({ qasja }: { qasja: GjendjaEQasjes }) {
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Protected guard={qasja === 'pronari'}>
+        <Stack.Screen name="menaxhimi" />
+        <Stack.Screen name="termini/[id]" />
+      </Stack.Protected>
+    </Stack>
+  );
+}

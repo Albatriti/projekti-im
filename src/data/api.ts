@@ -98,9 +98,15 @@ export async function rezervo(sherbimi: Sherbimi, fillimi: Date): Promise<void> 
 
 /** RLS-i kujdeset që klientja të marrë vetëm terminet e veta. */
 export async function merrTerminetEMia(): Promise<Termini[]> {
+  const { data: { session }, error: gabimiISesionit } = await supabase.auth.getSession();
+  if (gabimiISesionit) throw gabimiISesionit;
+  if (!session) throw new Error('Hyr përsëri për t’i parë terminet.');
+
+
   const { data, error } = await supabase
     .from('appointments')
     .select('id, service_id, starts_at, ends_at, status, services(name, price, categories(name))')
+    .eq('klienti_id', session.user.id)
     .order('starts_at', { ascending: false });
 
   if (error) throw error;

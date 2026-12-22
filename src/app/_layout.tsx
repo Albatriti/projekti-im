@@ -81,6 +81,7 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
         <Stack.Protected guard={ePare}>
           {/* Shiriti poshtë. Secili ekran e ka titullin e vet. */}
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="salloni" options={{ headerShown: false }} />
           {/* Detajet e shërbimit dhe rezervimi shihen pa llogari; hyrja kërkohet vetëm në hapin e fundit. */}
           <Stack.Screen name="sherbimi/[id]" options={{ title: '' }} />
           <Stack.Screen name="rezervo/[id]" options={{ title: 'Rezervo' }} />
