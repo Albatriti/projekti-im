@@ -16,7 +16,7 @@ const tabs: { name: string; title: string; ikona: EmriIkones }[] = [
 ];
 export default function PronariTabs() {
   const { tema: { ngjyrat: n } } = useTema();
-  const { data: pending, gabim, rifresko } = useLeximSalloni(lexoNumrin);
+  const { data: pending, gabim, rifresko } = useLeximSalloni(lexoNumrin, true);
   return <Tabs screenListeners={{ tabPress: () => void rifresko() }} screenOptions={{
     headerShown: false, sceneStyle: { backgroundColor: n.sfondi }, tabBarActiveTintColor: n.kryesorja,
     tabBarInactiveTintColor: n.tekstiDyte, tabBarStyle: { backgroundColor: n.siperfaqja, borderTopColor: n.kufiri },

@@ -81,6 +81,7 @@ export default function DetajetESherbimit() {
           {sherbimi.name}
         </Text>
 
+        {!!sherbimi.description && <Fakti ikona="shkendija" titulli="Përshkrimi" vlera={sherbimi.description} />}
         <View style={styles.faktet}>
           <Fakti ikona="ora" titulli="Kohëzgjatja" vlera={kohezgjatja(sherbimi.duration_min)} />
           <Fakti ikona="shkendija" titulli="Çmimi" vlera={`${sherbimi.price} €`} />

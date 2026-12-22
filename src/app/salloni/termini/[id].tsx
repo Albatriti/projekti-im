@@ -49,7 +49,7 @@ function Detajet({ id }: { id: number }) {
   const lexoShtese = useCallback((signal: AbortSignal) => rpcSalloni<{
     completed_at: string | null; notes: string | null; can_complete: boolean;
   } | null>('detajet_shtese_te_terminit', { termini_id: id }, signal), [id]);
-  const shtese = useLeximSalloni(lexoShtese);
+  const shtese = useLeximSalloni(lexoShtese, true);
   const [dukePerfunduar, setDukePerfunduar] = useState(false);
   const bllokimi = useRef(false);
   const [dukeVendosur, setDukeVendosur] = useState<Vendimi | null>(null);

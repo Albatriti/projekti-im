@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
+import { useSinjaliITermineve } from '@/lib/njoftimet';
 import { supabase } from '@/lib/supabase';
 import { useQasjaESallonit } from './QasjaESallonit';
 import { llojiIGabimit, type TerminiISallonit } from './terminet';
@@ -33,6 +34,7 @@ export async function rpcSalloni<T>(name: string, args: Record<string, unknown> 
 }
 
 export function gabimiISallonit(e: unknown) {
+  if (e instanceof Error && e.message === 'invalid_image') return 'Zgjidh një foto JPG, PNG ose WebP deri në 5 MB.';
   const code = e && typeof e === 'object' && 'code' in e ? e.code : null;
   if (code === 'PT422' || code === '23P01') return 'Ora nuk është më e lirë ose është jashtë orarit.';
   if (code === 'PT409') return 'Veprimi bie ndesh me gjendjen aktuale ose me një termin aktiv.';
@@ -41,11 +43,14 @@ export function gabimiISallonit(e: unknown) {
   return 'Kërkesa nuk u krye. Kontrollo lidhjen dhe provo përsëri.';
 }
 
-export function useLeximSalloni<T>(lexo: (signal: AbortSignal) => Promise<T>) {
+export function useLeximSalloni<T>(lexo: (signal: AbortSignal) => Promise<T>, live = false) {
+  const version = useSinjaliITermineve();
+  const ndryshimi = live ? version : 0;
   const [data, setData] = useState<T>();
   const [duke, setDuke] = useState(true);
   const [gabim, setGabim] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const kerkesaEFundit = useRef(lexo);
   const { provoPerseri } = useQasjaESallonit();
   const rifresko = useCallback(async () => {
     controller.current?.abort();
@@ -65,9 +70,12 @@ export function useLeximSalloni<T>(lexo: (signal: AbortSignal) => Promise<T>) {
     }
   }, [lexo, provoPerseri]);
   useFocusEffect(useCallback(() => {
-    setData(undefined);
+    // Each notification revision invalidates the focused query.
+    void ndryshimi;
+    if (kerkesaEFundit.current !== lexo) setData(undefined);
+    kerkesaEFundit.current = lexo;
     void rifresko();
     return () => controller.current?.abort();
-  }, [rifresko]));
+  }, [lexo, rifresko, ndryshimi]));
   return { data, duke, gabim, rifresko };
 }

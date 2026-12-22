@@ -7,7 +7,7 @@ import { rpcSalloni, useLeximSalloni, type Permbledhja, type TerminiOperacional 
 
 const lexo = (signal: AbortSignal) => rpcSalloni<Permbledhja>('permbledhja_e_sallonit', {}, signal);
 export default function PermbledhjaESallonit() {
-  const { data, duke, gabim, rifresko } = useLeximSalloni(lexo);
+  const { data, duke, gabim, rifresko } = useLeximSalloni(lexo, true);
   const rreshti = (t: TerminiOperacional) => <TerminiPamja key={t.id} termini={t} completed={!!t.completed_at}
     onPress={() => router.push({ pathname: '/salloni/termini/[id]', params: { id: String(t.id) } })} />;
   return <Faqja title="Përmbledhje" duke={duke} gabim={gabim} rifresko={rifresko}>

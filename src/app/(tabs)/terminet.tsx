@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,6 +16,7 @@ import { useToast } from '@/components/ui/Toast';
 import { anuloTerminin, merrTerminetEMia, type Termini } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
 import { sinkronizoKujtesat } from '@/lib/kujtesat';
+import { useSinjaliITermineve } from '@/lib/njoftimet';
 import { useSesioni } from '@/lib/sesioni';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
@@ -60,7 +61,7 @@ export default function Terminet() {
         Terminet e mia
       </Text>
       {perdoruesi ? (
-        <ListaETermineve />
+        <ListaETermineve key={perdoruesi.id} />
       ) : (
         <KerkoHyrjen
           ikona="kalendari"
@@ -73,6 +74,10 @@ export default function Terminet() {
 }
 
 function ListaETermineve() {
+  const ndryshimi = useSinjaliITermineve();
+  const { termini, njoftimi } = useLocalSearchParams<{ termini?: string; njoftimi?: string }>();
+  const hapur = useRef<string | undefined>(undefined);
+  const kerkesa = useRef<AbortController | null>(null);
   const styles = useStilet();
   const { tema } = useTema();
   const n = tema.ngjyrat;
@@ -88,25 +93,40 @@ function ListaETermineve() {
   const [tani, setTani] = useState(0);
 
   const ngarko = useCallback(async () => {
+    kerkesa.current?.abort();
+    const kontrolli = new AbortController();
+    kerkesa.current = kontrolli;
     try {
       setGabimi(null);
-      const lista = await merrTerminetEMia();
+      const lista = await merrTerminetEMia(kontrolli.signal);
+      if (kontrolli.signal.aborted) return;
       setTerminet(lista);
+      const identiteti = njoftimi ?? termini;
+      const gjetur = termini && hapur.current !== identiteti ? lista.find(t => String(t.id) === termini) : undefined;
+      if (gjetur) {
+        hapur.current = identiteti;
+        setSkeda(skedaETerminit(gjetur, Date.now()));
+        setZgjedhur(gjetur);
+      } else {
+        setZgjedhur((e) => e ? lista.find(t => t.id === e.id) ?? null : null);
+      }
       // Kujtesat ndjekin terminet: i anuluari humb kujtesën, i riu e merr.
       sinkronizoKujtesat(lista);
       setTani(Date.now());
     } catch (e) {
-      setGabimi(neShqip(e));
+      if (!kontrolli.signal.aborted) setGabimi(neShqip(e));
     } finally {
-      setDukeNgarkuar(false);
-      setDukeRifreskuar(false);
+      if (!kontrolli.signal.aborted) { setDukeNgarkuar(false); setDukeRifreskuar(false); }
     }
-  }, []);
+  }, [termini, njoftimi]);
 
   useFocusEffect(
     useCallback(() => {
-      ngarko();
-    }, [ngarko]),
+      // Each notification revision invalidates the focused query.
+      void ndryshimi;
+      void ngarko();
+      return () => kerkesa.current?.abort();
+    }, [ngarko, ndryshimi]),
   );
 
   async function anulo(t: Termini, mbyll: () => void) {

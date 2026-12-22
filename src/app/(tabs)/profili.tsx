@@ -1,3 +1,5 @@
+import Butoni from '@/components/ui/Butoni';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -127,6 +129,7 @@ export default function Profili() {
             <TeDhenatEMia perdoruesiId={perdoruesi.id} />
 
             <Text style={styles.seksioni}>Njoftimet</Text>
+            <Butoni teksti="Hap njoftimet" varianti="dytesor" onPress={() => router.push('/njoftimet')} />
             <CelesiIKujtesave />
 
             <Text style={styles.seksioni}>Salloni</Text>

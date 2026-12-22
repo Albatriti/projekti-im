@@ -44,7 +44,7 @@ export default function KartaTerminit({ t, onPress }: { t: Termini; onPress: () 
           <Text style={styles.koha}>
             {ora(fillimi)} – {ora(fundi)}
           </Text>
-          {t.services && <Text style={styles.koha}>· {t.services.price} €</Text>}
+          {t.booked_price != null && <Text style={styles.koha}>· {t.booked_price} €</Text>}
         </View>
         <View style={[styles.statusi, { backgroundColor: s.sfondi }]}>
           <Ikona emri={s.ikona} ngjyra={s.ngjyra} madhesia={12} />

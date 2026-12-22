@@ -24,7 +24,7 @@ export default function KalendariESallonit() {
   const lexo = useCallback((signal: AbortSignal) => rpcSalloni<Kalendari>(
     'kalendari_i_sallonit', { nga: dita, dite, kategoria, sherbimi }, signal,
   ), [dita, dite, kategoria, sherbimi]);
-  const { data, duke, gabim, rifresko } = useLeximSalloni(lexo);
+  const { data, duke, gabim, rifresko } = useLeximSalloni(lexo, true);
   const ditet = Array.from({ length: dite }, (_, i) => shtoDite(dita, i));
 
   return <Faqja title="Kalendari" duke={duke} gabim={gabim} rifresko={rifresko}>

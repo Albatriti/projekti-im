@@ -12,6 +12,7 @@ export type Sherbimi = {
   name: string;
   duration_min: number;
   price: number;
+  description?: string | null;
 };
 
 export async function merrKategorite(): Promise<Kategoria[]> {
@@ -25,6 +26,9 @@ export async function merrKategorite(): Promise<Kategoria[]> {
 }
 
 export async function merrSherbimet(): Promise<Sherbimi[]> {
+  const aktiv = await supabase.rpc('katalogu_aktiv');
+  if (!aktiv.error) return aktiv.data as Sherbimi[];
+  if (aktiv.error.code !== 'PGRST202') throw aktiv.error;
   const { data, error } = await supabase
     .from('services')
     .select('id, category_id, name, duration_min, price')
@@ -39,6 +43,13 @@ export type SherbimiMeKategori = Sherbimi & { categories: { name: string } | nul
 
 /** Një shërbim, bashkë me emrin e kategorisë (për ikonën dhe ngjyrën). */
 export async function merrSherbimin(id: number): Promise<SherbimiMeKategori> {
+  const aktiv = await supabase.rpc('katalogu_aktiv', { sherbimi: id });
+  if (!aktiv.error) {
+    const sherbimi = (aktiv.data as SherbimiMeKategori[])[0];
+    if (!sherbimi) throw new Error('Ky shërbim nuk është më në dispozicion.');
+    return sherbimi;
+  }
+  if (aktiv.error.code !== 'PGRST202') throw aktiv.error;
   const { data, error } = await supabase
     .from('services')
     .select('id, category_id, name, duration_min, price, categories(name)')
@@ -58,7 +69,8 @@ export type Termini = {
   starts_at: string;
   ends_at: string;
   status: Statusi;
-  services: { name: string; price: number; categories: { name: string } | null } | null;
+  booked_price?: number | null;
+  services: { name: string; categories: { name: string } | null } | null;
 };
 
 /**
@@ -97,18 +109,22 @@ export async function rezervo(sherbimi: Sherbimi, fillimi: Date): Promise<void> 
 }
 
 /** RLS-i kujdeset që klientja të marrë vetëm terminet e veta. */
-export async function merrTerminetEMia(): Promise<Termini[]> {
+export async function merrTerminetEMia(signal?: AbortSignal): Promise<Termini[]> {
   const { data: { session }, error: gabimiISesionit } = await supabase.auth.getSession();
   if (gabimiISesionit) throw gabimiISesionit;
   if (!session) throw new Error('Hyr përsëri për t’i parë terminet.');
 
 
-  const { data, error } = await supabase
-    .from('appointments')
-    .select('id, service_id, starts_at, ends_at, status, services(name, price, categories(name))')
-    .eq('klienti_id', session.user.id)
-    .order('starts_at', { ascending: false });
+  const projection = 'id, service_id, starts_at, ends_at, status, services(name, categories(name))';
+  const lexo = (kolonat: string) => {
+    const query = supabase.from('appointments').select(kolonat)
+      .eq('klienti_id', session.user.id)
+      .order('starts_at', { ascending: false });
+    return signal ? query.abortSignal(signal) : query;
+  };
 
+  let { data, error } = await lexo(projection + ', booked_price');
+  if (error?.code === '42703') ({ data, error } = await lexo(projection));
   if (error) throw error;
   return data as unknown as Termini[];
 }

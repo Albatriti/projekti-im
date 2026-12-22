@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
+import { useSinjaliITermineve } from '@/lib/njoftimet';
 import { useQasjaESallonit } from './QasjaESallonit';
 import { bashkoFaqen, llojiIGabimit, merrNumrinNePritje, merrTerminetESallonit, type Filtrat, type Kursori, type TerminiISallonit } from './terminet';
 
@@ -20,6 +21,7 @@ export function useTerminetESallonit(id?: number, filtrat?: Filtrat) {
   const kategoria = filtrat?.kategoria ?? null;
   const statusi = filtrat?.statusi ?? null;
   const renditja = filtrat?.renditja ?? 'fillimi_asc';
+  const ndryshimi = useSinjaliITermineve();
   const { provoPerseri } = useQasjaESallonit();
   const kerkesa = useRef<AbortController | null>(null);
   const [gjendja, setGjendja] = useState(fillimi);
@@ -60,12 +62,14 @@ export function useTerminetESallonit(id?: number, filtrat?: Filtrat) {
   }, [id, provoPerseri, kerkimi, data, kategoria, statusi, renditja]);
 
   useFocusEffect(useCallback(() => {
+    // Each notification revision invalidates the focused query.
+    void ndryshimi;
     void ngarko('fillimi');
     return () => {
       kerkesa.current?.abort();
       kerkesa.current = null;
     };
-  }, [ngarko]));
+  }, [ngarko, ndryshimi]));
 
   return { ...gjendja, ngarko };
 }

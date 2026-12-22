@@ -90,7 +90,7 @@ export default function DetajetETerminit({
         <Rreshti ikona="kalendari" titulli="Dita" vlera={`${emriDites(fillimi)}, ${dataShkurt(fillimi)}`} />
         <Rreshti ikona="ora" titulli="Ora" vlera={`${ora(fillimi)} – ${ora(fundi)}`} />
         <Rreshti ikona="shkendija" titulli="Kohëzgjatja" vlera={kohezgjatja(minuta)} />
-        {t.services && <Rreshti ikona="salloni" titulli="Çmimi" vlera={`${t.services.price} €`} />}
+        {t.booked_price != null && <Rreshti ikona="salloni" titulli="Çmimi i rezervuar" vlera={`${t.booked_price} €`} />}
         <Rreshti ikona="vendi" titulli="Vendi" vlera={`${salloni.emri}, ${salloni.qyteti}`} />
       </View>
 

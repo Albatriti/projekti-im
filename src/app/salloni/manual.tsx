@@ -33,7 +33,7 @@ export default function TerminManual() {
   const lexo = useCallback((s: AbortSignal) => id
     ? rpcSalloni<OraELire[]>('oraret_e_rezervimit', { sherbimi: id, nga: dita }, s)
     : Promise.resolve([]), [id, dita]);
-  const oraret = useLeximSalloni(lexo);
+  const oraret = useLeximSalloni(lexo, true);
   const zgjedhur = oraret.data?.some((r) => r.starts_at === ora);
 
   async function ruaj() {

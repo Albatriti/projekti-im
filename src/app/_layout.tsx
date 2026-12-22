@@ -13,6 +13,7 @@ import HyrjaEAnimuar from '@/components/HyrjaEAnimuar';
 import ShiritiPaInternet from '@/components/ShiritiPaInternet';
 import { ToastProvider } from '@/components/ui/Toast';
 import { MireseerdhjaProvider, useMireseerdhja } from '@/lib/mireseerdhja';
+import { NjoftimetProvider } from '@/lib/njoftimet';
 import { TePreferuaritProvider } from '@/lib/tePreferuarit';
 import { SesioniProvider, useSesioni } from '@/lib/sesioni';
 import { TemaProvider, useTema } from '@/theme/Tema';
@@ -38,7 +39,9 @@ export default function RootLayout() {
         <MireseerdhjaProvider>
           <ToastProvider>
             <TePreferuaritProvider>
-              <Harta fontetGati={fontetGati || gabimFontesh !== null} />
+              <NjoftimetProvider>
+                <Harta fontetGati={fontetGati || gabimFontesh !== null} />
+              </NjoftimetProvider>
             </TePreferuaritProvider>
           </ToastProvider>
         </MireseerdhjaProvider>
@@ -86,6 +89,7 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
           <Stack.Screen name="sherbimi/[id]" options={{ title: '' }} />
           <Stack.Screen name="rezervo/[id]" options={{ title: 'Rezervo' }} />
           <Stack.Protected guard={perdoruesi !== null}>
+            <Stack.Screen name="njoftimet" options={{ headerShown: false }} />
             <Stack.Screen name="termini-u-dergua" options={{ headerShown: false, gestureEnabled: false }} />
           </Stack.Protected>
           <Stack.Protected guard={perdoruesi === null}>

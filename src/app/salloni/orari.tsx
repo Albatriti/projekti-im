@@ -20,7 +20,7 @@ function model(kind: string): Omit<Rregulli, 'id'> {
 
 export default function Orari() {
   const { pamja } = useLocalSearchParams<{ pamja?: string }>();
-  const { data, duke, gabim, rifresko } = useLeximSalloni(lexo);
+  const { data, duke, gabim, rifresko } = useLeximSalloni(lexo, true);
   const { provoPerseri } = useQasjaESallonit();
   const kategorite = useKategoriteESallonit();
   const [f, setF] = useState<Omit<Rregulli, 'id'>>(() => model(pamja === 'bllokime' ? 'block' : 'weekly'));
