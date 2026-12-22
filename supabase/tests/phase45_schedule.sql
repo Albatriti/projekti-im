@@ -2,6 +2,24 @@
 \set ON_ERROR_STOP on
 begin;
 insert into salon_private.owners values ('00000000-0000-0000-0000-000000000001');
+-- Simulate an appointment created before the scheduling migration.
+do $$
+begin
+  if current_database() <> 'fixit_phase2_test' then
+    raise exception 'Use the disposable fixit_phase2_test database';
+  end if;
+end;
+$$;
+alter table public.appointments disable trigger appointments_validate_schedule;
+with historical as (
+  insert into public.appointments(service_id,klienti_id,starts_at,ends_at,status)
+  select id,null,now()-interval '2 days',now()-interval '2 days'+make_interval(mins=>duration_min),'konfirmuar'
+  from public.services where name='Prerje flokësh'
+  returning id
+)
+insert into salon_private.manual_customers(appointment_id,customer_name)
+select id,'phase5 historical fixture' from historical;
+alter table public.appointments enable trigger appointments_validate_schedule;
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
 do $$
