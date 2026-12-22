@@ -1,5 +1,31 @@
 # Salon management progress
 
+## Phases 4 and 5 verified on the independent project
+
+- The dry run on `fixit-leart-dev` (`zmhbnvkkrsztwseonqer`) listed only dashboard migration `20261222000400` and scheduling migration `20261222000500`. Both were applied and confirmed in remote migration history. The original project was excluded.
+- Hosted checks compared daily dashboard totals, timeline and global pending count against appointment rows. Guest and customer sessions were denied access to owner operations. The exception and break rules appeared in the calendar and changed public slots. An explicit block removed its slot and the existing customer booking payload returned `PT422`.
+- A manual booking appeared in owner search and calendar. Its private note remained inaccessible to customers. A same-category overlap returned `23P01` and a booking in another category succeeded at the same time. In the hosted concurrent request, the booking committed and the conflicting block returned `PT409`. The new customer booking was pending with the caller's UID and updated the dashboard count.
+- A synthetic past confirmed appointment was completed. Duplicate and future completion returned `PT409`. The customer could still read the original confirmed status with the completion timestamp.
+- TypeScript, uncached Expo lint and 71 Jest tests passed again. The local PostgreSQL races previously passed in both orders, and Android export passed. Follow the [device checklist](INTEGRATION_CONTRACT.md#expo-go-for-phases-45) for physical Expo Go and native links. These hosted tests used synthetic sessions through PostgREST.
+
+## Phases 4 and 5 implementation notes
+
+- The protected owner workspace has five tabs with a database pending badge. The dashboard uses salon-day database totals, the next confirmed visit, today's timeline, recent pending requests and links to the operational screens. Shërbimet displays the real catalog. Më shumë includes hours, blocks, profile and logout and marks future sections unavailable.
+- The day and week calendar shows real bookings, status, service/category filters, working and available intervals, and blocks or breaks. Owners can edit weekly hours, category overrides, exceptional openings, holidays and block intervals. Manual bookings store a display name and optional private note without creating an Auth user. Confirmed visits can be completed after their end time. Completion is recorded separately from the four customer status values.
+- The development timezone is Europe/Belgrade. An app on the scheduling version requests server-calculated slots. The existing booking payload is preserved, and the app falls back to its prior availability calculation only when the new RPC is absent. Existing customer navigation is preserved.
+- TypeScript, Expo lint with a fresh cache, 71 Jest tests and Android export passed. Disposable PostgreSQL passed the earlier authorization/search suites and the new dashboard/schedule assertions. Two concurrent SQL tests showed the second operation waited and received PT422 when a block won, or PT409 when a booking won. A read-only check on the independent hosted project returned 200 for the catalog and 404 for the new availability RPC.
+- Native deep links and physical Expo Go remain unverified. The calendar has day and week views. Catalog edits, monthly overview and the later owner features are deferred.
+
+
+## Hosted independent project verified
+
+- The Supabase CLI linked to `fixit-leart-dev` (`zmhbnvkkrsztwseonqer`). The dry run listed exactly the four approved files. Remote history now matches local versions `20261222000000`, `20261222000100`, `20261222000200` and `20261222000300`. The original project `eausftxwlzscadpklvuj` was outside the rollout.
+- Created a synthetic owner and two synthetic customers through Supabase Auth Admin with confirmation preset, verified password sign-in for all three, and provisioned only the designated owner. The seed created five appointments covering all four statuses. Test sign-in details are in the ignored `.env.synthetic-test.local`. The admin key was used transiently for account provisioning and is absent from the app configuration.
+- Hosted PostgREST verified public catalog access with four categories and 14 services, owner membership, isolation for both customer sessions, and denial of owner operations to guests and customers. The owner read, customer-name search and minimal projection passed. A normal customer booking succeeded and a same-category overlap returned `23P01`.
+- One confirmation and one rejection committed. Two concurrent rejection requests produced one success and one `PT409`. A second decision on the confirmed appointment also returned `PT409`. The pending count moved `2 → 3 → 2 → 1`. Each customer saw their updated appointment on refetch, the rejected interval reopened, and the confirmed interval stayed occupied.
+- TypeScript, Expo lint and 69 Jest tests passed. The hosted checks exercised Auth and PostgREST with real synthetic sessions. Physical navigation, deep links, customer registration with email confirmation, and customer status refresh in the native UI have not been exercised. Follow the [Expo Go checklist](INDEPENDENT_SUPABASE.md#physical-expo-go-smoke-test).
+
+
 ## Phase 3.1 complete locally
 
 - The owner list and detail now show the current profile display name, when available. Detail shows the stored appointment creation timestamp. The list can sort on creation time or appointment time in either direction. The database applies the name/service search and status, date and category filters across the full authorized dataset before cursor paging.
