@@ -1,5 +1,23 @@
 # Salon management progress
 
+## Phases 6–8 verified on the independent project
+
+- The dry run for `fixit-leart-dev` (`zmhbnvkkrsztwseonqer`) listed exactly `20261222000600_catalog_gallery.sql`, `20261222000700_customers_analytics.sql` and `20261222000800_app_notifications.sql`. All three were applied and confirmed in remote migration history. The teammate's original project was excluded.
+- Synthetic accounts verified service and category editing, archive/reactivation, server validation, and customer isolation. A booking kept its original price and duration after a catalog edit. Legacy bookings kept null prices. Day/week/month analytics matched two test bookings and the confirmed historical estimate of €25.50.
+- Hosted Storage verified owner upload, customer write denial, unpublished-image privacy, rejection of an SVG upload, public signed previews, reorder, and unpublish. The synthetic image files were removed afterward.
+- Hosted Realtime verified owner request delivery, customer status notifications, recipient isolation even with an unfiltered customer subscription, and authoritative catch-up after reconnect. The first run exposed a readiness race, so the app now waits for server confirmation of the Postgres Changes subscription. The rerun passed. Individual read, mark-all, and live cancellation were also verified. Synthetic services were archived and the leftover pending test request was resolved.
+- TypeScript, Expo lint, all 77 Jest tests and the final Android export passed. Physical Expo Go still needs a smoke test for gallery upload progress, navigation and notification links.
+
+
+## Phases 6–8 implementation notes
+
+- Phase 6 adds service and category editing, archiving/reactivation, a private-bucket gallery with owner upload, progress, preview, reorder and removal, and editable public salon name, description and address. The customer catalog uses the active endpoint when installed. New appointments capture a booked price. Older rows keep an unknown price, and duration comes from stored start and end instants.
+- Phase 7 adds an appointment-linked customer directory, search, visit counts and history, plus daily, weekly and monthly analytics in Europe/Belgrade. Analytics reports service and category popularity, peak appointment hours, cancellation/rejection rates, returning customers, and estimated booked value from known snapshots. Manual entries remain distinct per booking to avoid combining unrelated people with the same name.
+- Phase 8 adds recipient-scoped notifications and one foreground channel per signed-in session. Auth changes and backgrounding cancel the channel and pending refreshes. Terminal channel closure retries with bounded backoff. Foregrounding, reconnect and coalesced events refresh focused appointment data without reloading the public catalog or gallery. Inboxes show unread counts, mark individual or all notifications read within their scope, and open authorized appointment details.
+- Disposable PostgreSQL passed the earlier authorization/search suites and the new service history, gallery policy, customer history, analytics and notification tests. The new cases cover scheduled and cancelled events, scoped read updates, immutable links and revoked owner access. The SQL suite uses Auth and Storage stubs and verifies publication membership.
+- TypeScript, Expo lint and all 77 Jest tests passed. The final Android Hermes export contains the notification code. Realtime tests cover event coalescing, closure recovery, background cleanup and stale callbacks. The independent project's read-only catalog check returned HTTP 200 and the new RPC returned HTTP 404 before deployment.
+
+
 ## Phases 4 and 5 verified on the independent project
 
 - The dry run on `fixit-leart-dev` (`zmhbnvkkrsztwseonqer`) listed only dashboard migration `20261222000400` and scheduling migration `20261222000500`. Both were applied and confirmed in remote migration history. The original project was excluded.
