@@ -1,5 +1,21 @@
 # Salon management progress
 
+## Phases 9 and 10 verified on the independent project
+
+- The CLI confirmed linked target `fixit-leart-dev` (`zmhbnvkkrsztwseonqer`). The dry run listed only `20261222000900_smart_operations.sql`, with no seeds or roles. The migration was applied and remote history matched all ten local versions.
+- Synthetic hosted sessions verified ranked availability, ordinary customer booking, denied guest and customer owner operations, and waitlist isolation. Two concurrent requests to move the same appointment returned one success and one `PT409`. An attempted move into an occupied slot preserved the appointment and generated no extra notification. The successful move kept duration, price and status.
+- Hosted Realtime delivered the reschedule notification to the customer and owner. The second customer received no event and could not read the notification. After disconnecting one customer and moving the appointment, rejoining and refetching recovered the updated booking and inbox. A newly opened interval matched a waitlist entry. The synthetic bookings were cancelled, temporary schedule rules removed and the waitlist entry closed. Synthetic audit and notification records remain.
+- Expo still flags eight SDK 58 package mismatches. The versions remain pinned pending a physical customer-app compatibility check. See the [final audit](FINAL_AUDIT.md) for the version matrix and Expo Go steps. No physical run was performed.
+
+
+## Phases 9 and 10 local implementation and audit
+
+- Added ranked alternative availability, atomic owner rescheduling with history and in-app notifications, scoped customer and owner waitlists, and deterministic cancellation and underused-hour insights.
+- TypeScript, Expo lint, 77 Jest tests and Android export passed. Disposable PostgreSQL passed authorization, search and counts, scheduling, concurrency, catalog, analytics, notification and Phase 9 RPC regressions. Legacy suites ran at their relevant migration checkpoints. The scheduling regression now creates its own historical completion fixture. A standalone check verified salon-local time conversion on daylight-saving transition dates. Expo Doctor passed 19 of 20 checks and reported eight dependency version mismatches.
+- Read-only independent hosted Auth health returned HTTP 200 and the new alternatives RPC returned HTTP 404. Phase 9 hosted RPC and end-to-end device checks are pending. No hosted migration was applied.
+- At the local audit checkpoint, the migration awaiting hosted approval was `20261222000900_smart_operations.sql` for independent project `zmhbnvkkrsztwseonqer`. See the [final audit and rollout](FINAL_AUDIT.md) and the [Albanian presentation guide](PREZANTIMI.md).
+
+
 ## Phases 6–8 verified on the independent project
 
 - The dry run for `fixit-leart-dev` (`zmhbnvkkrsztwseonqer`) listed exactly `20261222000600_catalog_gallery.sql`, `20261222000700_customers_analytics.sql` and `20261222000800_app_notifications.sql`. All three were applied and confirmed in remote migration history. The teammate's original project was excluded.
