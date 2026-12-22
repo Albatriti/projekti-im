@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
 import { arsyejaERefuzimit, dergoVendimin, llojiIGabimit, type Vendimi } from '@/lib/salloni/terminet';
 import { useKategoriteESallonit } from '@/lib/salloni/useKategoriteESallonit';
+import { gabimiISallonit, rpcSalloni, useLeximSalloni } from '@/lib/salloni/operacionet';
 import { useTerminetESallonit } from '@/lib/salloni/useTerminetESallonit';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { hapesira, rrezja, tipografia } from '@/theme/tokenat';
@@ -35,7 +36,7 @@ export default function DetajetETerminit() {
 
 function kthehu() {
   if (router.canGoBack()) router.back();
-  else router.replace('/salloni/menaxhimi');
+  else router.replace('/salloni/kerkesat');
 }
 
 function Detajet({ id }: { id: number }) {
@@ -45,6 +46,11 @@ function Detajet({ id }: { id: number }) {
   const shfaqToast = useToast();
   const { terminet: [termini], duke, gabim, ngarko } = useTerminetESallonit(id);
   const kategorite = useKategoriteESallonit();
+  const lexoShtese = useCallback((signal: AbortSignal) => rpcSalloni<{
+    completed_at: string | null; notes: string | null; can_complete: boolean;
+  } | null>('detajet_shtese_te_terminit', { termini_id: id }, signal), [id]);
+  const shtese = useLeximSalloni(lexoShtese);
+  const [dukePerfunduar, setDukePerfunduar] = useState(false);
   const bllokimi = useRef(false);
   const [dukeVendosur, setDukeVendosur] = useState<Vendimi | null>(null);
   const [gabimi, setGabimi] = useState('');
@@ -73,10 +79,28 @@ function Detajet({ id }: { id: number }) {
         setGabimi('Termini ka ndryshuar. Vendimi yt nuk u ruajt.');
         await ngarko('rifreskim');
       } else {
-        setGabimi('Vendimi nuk u verifikua. Kontrollo lidhjen dhe provo përsëri.');
+        setGabimi('Vendimi nuk u ruajt. Kontrollo orarin dhe lidhjen, pastaj provo përsëri.');
       }
     } finally {
       setDukeVendosur(null);
+    }
+  }
+
+  async function perfundo() {
+    if (bllokimi.current) return;
+    bllokimi.current = true;
+    setDukePerfunduar(true);
+    setGabimi('');
+    try {
+      await rpcSalloni('kryej_terminin', { termini_id: id });
+      shfaqToast('Termini u përfundua.');
+      await shtese.rifresko();
+    } catch (e) {
+      if (llojiIGabimit(e) === 'qasja') provoPerseri();
+      else { setGabimi(gabimiISallonit(e)); await shtese.rifresko(); }
+    } finally {
+      bllokimi.current = false;
+      setDukePerfunduar(false);
     }
   }
 
@@ -101,7 +125,12 @@ function Detajet({ id }: { id: number }) {
       {duke && <ActivityIndicator color={n.kryesorja} accessibilityLabel="Po ngarkohet termini" />}
       {gabim && <GjendjaEGabimit titulli="Termini nuk u ngarkua"
         gabimi="Kontrollo lidhjen dhe provo përsëri." onProvo={() => void ngarko('rifreskim')} />}
-      {termini && <TerminiPamja shfaqKrijimin termini={termini} kategoria={kategorite.find((k) => k.id === termini.category_id)?.name} />}
+      {termini && <TerminiPamja completed={!!shtese.data?.completed_at} shfaqKrijimin termini={termini} kategoria={kategorite.find((k) => k.id === termini.category_id)?.name} />}
+      {!!shtese.data?.notes && <Mesazhi>{'Shënim privat · ' + shtese.data.notes}</Mesazhi>}
+      {shtese.data?.can_complete && <Butoni teksti="Shëno si të përfunduar"
+          dukeNgarkuar={dukePerfunduar} onPress={() => Alert.alert('Përfundo terminin?', undefined, [
+            { text: 'Kthehu', style: 'cancel' }, { text: 'Përfundo', onPress: () => void perfundo() },
+          ])} />}
       {!termini && !gabim && !duke && <Mesazhi>Termini nuk u gjet.</Mesazhi>}
       {!refuzimi && !!gabimi && <Mesazhi>{gabimi}</Mesazhi>}
       {veprime && <>

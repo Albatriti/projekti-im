@@ -20,7 +20,7 @@ export default function HyrjaESallonit() {
     <EkraniIQasjes pershkrimi={mesazhet[qasja]}>
       {qasja === 'paSesion' && <Butoni teksti="Hyr" onPress={() => router.push('/hyrja')} />}
       {qasja === 'pronari' && (
-        <Butoni teksti="Hap zonën e pronarit" onPress={() => router.push('/salloni/menaxhimi')} />
+        <Butoni teksti="Hap zonën e pronarit" onPress={() => router.push('/salloni/permbledhje')} />
       )}
       {(qasja === 'gabim' || qasja === 'paLeje') && (
         <Butoni teksti="Kontrollo përsëri" onPress={provoPerseri} />

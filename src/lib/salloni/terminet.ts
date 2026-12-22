@@ -1,4 +1,5 @@
 import type { Statusi } from '@/data/api';
+import { mesnataESallonit, shtoDite } from '@/lib/oraSallonit';
 import { supabase } from '@/lib/supabase';
 
 export type TerminiISallonit = {
@@ -36,10 +37,7 @@ export function dataLokale(koha: string) {
 
 export function kufijteEDites(data: string) {
   if (!data) return {};
-  const nga = new Date(data + 'T00:00:00');
-  const deri = new Date(nga);
-  deri.setDate(deri.getDate() + 1);
-  return { nga: nga.toISOString(), deri: deri.toISOString() };
+  return { nga: mesnataESallonit(data), deri: mesnataESallonit(shtoDite(data, 1)) };
 }
 
 export function bashkoFaqen(terminet: TerminiISallonit[], faqja: TerminiISallonit[], shto: boolean, id?: number) {

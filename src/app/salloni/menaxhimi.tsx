@@ -57,7 +57,7 @@ export default function MenaxhimiISallonit() {
             onPress={() => router.push({ pathname: '/salloni/termini/[id]', params: { id: String(item.id) } })} />
         )}
         ListHeaderComponent={<View style={stilet.grupi}>
-          <Butoni teksti="Profili" varianti="tekst" onPress={() => router.replace('/profili')} />
+          <Butoni teksti="Përmbledhje" varianti="tekst" onPress={() => router.navigate('/salloni/permbledhje')} />
           <Text accessibilityRole="header" style={stilet.titulli}>Terminet e sallonit</Text>
           <Text accessibilityLiveRegion="polite" style={stilet.teksti}>
             {nePritje !== undefined

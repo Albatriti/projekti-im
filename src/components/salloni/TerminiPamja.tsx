@@ -1,39 +1,44 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { pamjaEStatusit } from '@/components/terminet/statusi';
-import { dataShkurt, emriDites, kohezgjatja, ora } from '@/lib/koha';
+import { dataShkurt, emriDites, kohezgjatja } from '@/lib/koha';
+import { ditaESallonit, oraESallonit } from '@/lib/oraSallonit';
 import type { TerminiISallonit } from '@/lib/salloni/terminet';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
-export default function TerminiPamja({ termini, kategoria, onPress, shfaqKrijimin }: {
+function dita(instant: string) {
+  const d = new Date(ditaESallonit(new Date(instant)) + 'T12:00:00');
+  return `${emriDites(d)}, ${dataShkurt(d)} ${d.getFullYear()}`;
+}
+
+export default function TerminiPamja({ termini, kategoria, onPress, shfaqKrijimin, completed }: {
   termini: TerminiISallonit;
   kategoria?: string;
   onPress?: () => void;
   shfaqKrijimin?: boolean;
+  completed?: boolean;
 }) {
   const stilet = useStilet();
   const statusi = pamjaEStatusit(termini.status, useTema().tema.ngjyrat);
-  const fillimi = new Date(termini.starts_at);
-  const fundi = new Date(termini.ends_at);
-  const krijimi = new Date(termini.created_at);
-  const minuta = Math.round((fundi.getTime() - fillimi.getTime()) / 60_000);
-  const dita = (d: Date) => `${emriDites(d)}, ${dataShkurt(d)} ${d.getFullYear()}`;
-  const orari = fillimi.toDateString() === fundi.toDateString()
-    ? `${ora(fillimi)}–${ora(fundi)}`
-    : `${ora(fillimi)} – ${dita(fundi)}, ${ora(fundi)}`;
+  const minuta = Math.round((Date.parse(termini.ends_at) - Date.parse(termini.starts_at)) / 60_000);
+  const fillimi = oraESallonit(termini.starts_at);
+  const fundi = oraESallonit(termini.ends_at);
+  const ditaFillimit = dita(termini.starts_at);
+  const ditaFundit = dita(termini.ends_at);
+  const orari = ditaFillimit === ditaFundit ? `${fillimi}–${fundi}` : `${fillimi} – ${ditaFundit}, ${fundi}`;
   const permbajtja = (
     <>
       <View style={stilet.rreshti}>
         <Text style={stilet.kategoria}>{kategoria ?? `Kategoria ${termini.category_id}`}</Text>
         <Text style={[stilet.statusi, { color: statusi.ngjyra, backgroundColor: statusi.sfondi }]}>
-          {statusi.teksti}
+          {completed ? 'Përfunduar' : statusi.teksti}
         </Text>
       </View>
       <Text style={stilet.sherbimi}>{termini.service_name}</Text>
       <Text style={stilet.orari}>{termini.customer_name ?? 'Emri nuk është shënuar'}</Text>
-      {shfaqKrijimin && <Text style={stilet.kategoria}>Krijuar më {dita(krijimi)}, {ora(krijimi)}</Text>}
-      <Text style={stilet.orari}>{dita(fillimi)} · {orari}</Text>
+      {shfaqKrijimin && <Text style={stilet.kategoria}>Krijuar më {dita(termini.created_at)}, {oraESallonit(termini.created_at)}</Text>}
+      <Text style={stilet.orari}>{ditaFillimit} · {orari}</Text>
       <Text style={stilet.kategoria}>{kohezgjatja(minuta)}</Text>
     </>
   );

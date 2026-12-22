@@ -7,7 +7,10 @@ export default function NavigimiISallonit({ qasja }: { qasja: GjendjaEQasjes }) 
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
       <Stack.Protected guard={qasja === 'pronari'}>
+        <Stack.Screen name="(pronari)" />
         <Stack.Screen name="menaxhimi" />
+        <Stack.Screen name="orari" />
+        <Stack.Screen name="manual" />
         <Stack.Screen name="termini/[id]" />
       </Stack.Protected>
     </Stack>

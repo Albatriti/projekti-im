@@ -1,3 +1,4 @@
+import { ditaESallonit, oraESallonit } from '@/lib/oraSallonit';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
@@ -20,9 +21,11 @@ export default function TerminiUDergua() {
   const styles = useStilet();
   const { tema } = useTema();
   const n = tema.ngjyrat;
-  const p = useLocalSearchParams<{ emri: string; kategoria: string; fillimi: string; minuta: string; cmimi: string }>();
+  const p = useLocalSearchParams<{ emri: string; kategoria: string; fillimi: string; minuta: string; cmimi: string; zonaSallonit?: string }>();
 
   const fillimi = new Date(p.fillimi);
+  const data = p.zonaSallonit === '1' ? new Date(ditaESallonit(fillimi) + 'T12:00:00') : fillimi;
+  const oraEkranit = (d: Date) => p.zonaSallonit === '1' ? oraESallonit(d.toISOString()) : ora(d);
   const minuta = Number(p.minuta);
   const fundi = new Date(fillimi.getTime() + minuta * 60_000);
   const pamja = pamjaEKategorise(p.kategoria, tema);
@@ -57,7 +60,7 @@ export default function TerminiUDergua() {
           <View style={styles.kartaMesi}>
             <Text style={styles.emri}>{p.emri}</Text>
             <Text style={styles.koha}>
-              {emriDites(fillimi)}, {dataShkurt(fillimi)} · {ora(fillimi)} – {ora(fundi)}
+              {emriDites(data)}, {dataShkurt(data)} · {oraEkranit(fillimi)} – {oraEkranit(fundi)}
             </Text>
             <Text style={styles.koha}>
               {kohezgjatja(minuta)} · {p.cmimi} €

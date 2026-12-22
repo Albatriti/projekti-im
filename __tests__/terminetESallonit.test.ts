@@ -1,7 +1,8 @@
+import { ditaESallonit } from '@/lib/oraSallonit';
 import { afterEach, expect, jest, test } from '@jest/globals';
 
 import {
-  arsyejaERefuzimit, bashkoFaqen, dataLokale, dergoVendimin, kufijteEDites,
+  arsyejaERefuzimit, bashkoFaqen, dergoVendimin, kufijteEDites,
   llojiIGabimit, merrTerminetESallonit, merrNumrinNePritje, type TerminiISallonit,
 } from '@/lib/salloni/terminet';
 import { supabase } from '@/lib/supabase';
@@ -23,8 +24,8 @@ test('name or service search sends date bounds, status, category and creation so
     statusi: 'ne_pritje' as const, renditja: 'krijimi_desc' as const,
   };
   const kufijte = kufijteEDites(filtrat.data);
-  expect(dataLokale(kufijte.nga!)).toBe('2030-06-02');
-  expect(dataLokale(kufijte.deri!)).toBe('2030-06-03');
+  expect(ditaESallonit(new Date(kufijte.nga!))).toBe('2030-06-02');
+  expect(ditaESallonit(new Date(kufijte.deri!))).toBe('2030-06-03');
   await expect(merrTerminetESallonit(new AbortController().signal, undefined, undefined, filtrat))
     .resolves.toEqual([terminin]);
   expect(rpc).toHaveBeenCalledWith('kerko_terminet_e_sallonit', {
