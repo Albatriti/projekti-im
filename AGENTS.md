@@ -1,10 +1,10 @@
-# FixIt: gjej dhe rezervo në beauty sallon
+# Bellora (më parë FixIt): gjej dhe rezervo në beauty sallon
 
 ## Projekti (përmbledhje nga EKIPI.md, BISEDAT.md, HARTA.md)
 
 **Puna e vetme:** klientja i sheh shërbimet e sallonit dhe rezervon një termin të lirë (flokë, grim, thonj, vetulla), direkt nga telefoni, pa Instagram dhe pa thirrje.
 
-**Fokusi:** sipas këshillës së asistentit ("një zanat, një lokal i parë") aplikacioni është **ekskluzivisht për NJË beauty sallon**. Nuk ka listë salloneve dhe nuk ka mundësi për të shtuar sallone. Të dhënat e sallonit janë te `src/constants/salloni.ts` (emër prove derisa ta zgjedhim sallonin e vërtetë); shërbimet janë në tabelën `services`. Shërbimet shihen **pa llogari**; llogaria kërkohet vetëm për rezervim. Tabela `providers` nga java 5–6 nuk përdoret më nga aplikacioni.
+**Fokusi:** sipas këshillës së asistentit ("një zanat, një lokal i parë") aplikacioni është **ekskluzivisht për NJË beauty sallon**. Nuk ka listë salloneve dhe nuk ka mundësi për të shtuar sallone. Të dhënat e sallonit janë te `src/constants/salloni.ts` (Sibel Glam Studio, Istog); shërbimet janë në tabelën `services`. Shërbimet shihen **pa llogari**; llogaria kërkohet vetëm për rezervim. Tabela `providers` nga java 5–6 nuk përdoret më nga aplikacioni.
 
 - **Ekipi:** Albatrit Alushaj (ana e klientit) dhe Leart Hyseni (ana e ofruesit + admin). Asistenti: Agon Bajgora. Projekt studentor, testohet me **Expo Go**.
 - **Përdoruesit:** klientet e sallonit, dhe pronari/stafi i sallonit (roli "salloni"). Kategoritë: **Flokë, Grim, Thonj, Vetulla & qerpikë**. Klientja zgjedh shërbimin, jo punonjësen. Çdo kategori ka orarin e vet (pa mbivendosje brenda kategorisë).

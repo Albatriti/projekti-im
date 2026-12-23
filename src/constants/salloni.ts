@@ -1,29 +1,28 @@
 // KONFIGURIMI QENDROR: emri i aplikacionit dhe të dhënat e sallonit.
-// Kur ta keni sallonin e vërtetë dhe emrin përfundimtar, ndryshoni VETËM këtë file.
+// Kur ta keni sallonin e vërtetë ndryshoni VETËM këtë file.
 //
 // Rregull: mos shpikni të dhëna. Çdo fushë që ende s'e dimë mbetet null,
 // dhe ekrani e fsheh vetë (p.sh. pa telefon s'del butoni "Telefono").
 
 export const aplikacioni = {
-  emri: 'FixIt', // i përkohshëm: propozimet ishin Nur, Hijeshi, Vela, Petale, Aura
+  emri: 'Bellora', // i njëjti emër duhet edhe te app.json ("name")
   versioni: '1.0.0',
   /** Linku i faqes së privatësisë (GitHub Pages). null derisa të publikohet. */
   linkuIPrivatesise: null as string | null,
 } as const;
 
 export const salloni = {
-  // TË PËRKOHSHME: emri dhe qyteti janë për provë, derisa të zgjidhet salloni i vërtetë.
-  emri: 'Beauty Studio Elira',
-  qyteti: 'Prishtinë',
+  emri: 'Sibel Glam Studio',
+  qyteti: 'Istog',
   /** Rruga dhe numri, p.sh. "Rr. Agim Ramadani 12". */
-  adresa: null as string | null,
+  adresa: 'Rr. Lidhja e Prizrenit' as string | null,
   /** Në formatin ndërkombëtar, p.sh. "+38344123456". */
-  telefoni: null as string | null,
+  telefoni: '+38349991442' as string | null,
   email: null as string | null,
   /** Vetëm emri i llogarisë, pa @. */
-  instagram: null as string | null,
+  instagram: 'sibel_glam_studio' as string | null,
   /** Koordinatat për "Hap në hartë". */
-  lokacioni: null as { lat: number; lng: number } | null,
+  lokacioni: { lat: 42.777198, lng: 20.490841 } as { lat: number; lng: number } | null,
   /** Dy-tre fjali për sallonin, nga vetë pronari. */
   pershkrimi: null as string | null,
 
@@ -34,6 +33,7 @@ export const salloni = {
   fotoKryesore: null as number | null,
   galeria: [] as number[],
 
+  // TË PËRKOHSHME: orari më poshtë është për provë, derisa ta konfirmojë salloni.
   orari: 'E hënë – E shtunë · 09:00–19:00',
 
   // Orari që përdoret për oraret e lira (duhet të përputhet me tekstin më lart).
