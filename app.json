@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "FixIt",
+    "name": "Bellora",
     "slug": "projekti-im",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,6 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {},
     "android": {
+      "package": "com.bellora.app",
       "adaptiveIcon": {
         "backgroundColor": "#1B1423",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

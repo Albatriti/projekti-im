@@ -1,11 +1,11 @@
 // KONFIGURIMI QENDROR: emri i aplikacionit dhe të dhënat e sallonit.
-// Kur ta keni sallonin e vërtetë dhe emrin përfundimtar, ndryshoni VETËM këtë file.
+// Kur ta keni sallonin e vërtetë ndryshoni VETËM këtë file.
 //
 // Rregull: mos shpikni të dhëna. Çdo fushë që ende s'e dimë mbetet null,
 // dhe ekrani e fsheh vetë (p.sh. pa telefon s'del butoni "Telefono").
 
 export const aplikacioni = {
-  emri: 'FixIt', // i përkohshëm: propozimet ishin Nur, Hijeshi, Vela, Petale, Aura
+  emri: 'Bellora', // i njëjti emër duhet edhe te app.json ("name")
   versioni: '1.0.0',
   /** Linku i faqes së privatësisë (GitHub Pages). null derisa të publikohet. */
   linkuIPrivatesise: null as string | null,

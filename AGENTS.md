@@ -1,4 +1,4 @@
-# FixIt: gjej dhe rezervo në beauty sallon
+# Bellora (më parë FixIt): gjej dhe rezervo në beauty sallon
 
 ## Projekti (përmbledhje nga EKIPI.md, BISEDAT.md, HARTA.md)
 
