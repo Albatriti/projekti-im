@@ -12,6 +12,7 @@ import ZgjedhesiITemes from '@/components/ZgjedhesiITemes';
 import { salloni } from '@/constants/salloni';
 import { neShqip } from '@/lib/gabimet';
 import { pastroKujtesat } from '@/lib/kujtesat';
+import { useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
 import { dil, fshijLlogarine, useSesioni } from '@/lib/sesioni';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, tipografia } from '@/theme/tokenat';
@@ -40,6 +41,8 @@ export default function Profili() {
   const { tema } = useTema();
   const n = tema.ngjyrat;
   const { perdoruesi } = useSesioni();
+  const { qasja } = useQasjaESallonit();
+  const eshtePronar = qasja === 'pronari';
   const [dukeDale, setDukeDale] = useState(false);
   const [dukeFshire, setDukeFshire] = useState(false);
 
@@ -117,8 +120,12 @@ export default function Profili() {
                 <Text style={styles.avatariTeksti}>{perdoruesi.email.charAt(0).toUpperCase()}</Text>
               </View>
               <Text style={styles.emaili}>{perdoruesi.email}</Text>
-              <Text style={styles.roli}>Kliente</Text>
+              <Text style={styles.roli}>{eshtePronar ? 'Pronar i sallonit' : 'Kliente'}</Text>
             </View>
+
+            {eshtePronar && (
+              <Butoni teksti="Menaxho sallonin" onPress={() => router.navigate('/salloni/permbledhje')} />
+            )}
 
             <Text style={styles.seksioni}>Llogaria</Text>
             <View style={styles.karta}>

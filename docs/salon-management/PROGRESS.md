@@ -1,5 +1,14 @@
 # Salon management progress
 
+## Owner access fix and physical iPhone acceptance
+
+- The owner membership check previously ran only inside the owner area. Login returned all accounts to the customer interface, and the profile offered no route into owner management. The app now opens the owner dashboard after verified sign-in. **Profili → Menaxho sallonin** gives existing owner sessions a second entry. Customer navigation and protected routes remain in place.
+- The project owner reported a successful Expo Go test on a physical iPhone against independent Supabase project `zmhbnvkkrsztwseonqer`. Owner identification, access to salon management and all five owner tabs passed. All 11 steps of the customer-to-owner workflow passed, including booking creation, approval, pending-count update, customer status synchronization and notification receipt.
+- TypeScript, Expo lint, Android export and 87 Jest tests passed. Device results cover the reported iPhone scenarios. Other device workflows remain unverified. The current UI was accepted and visual improvements were deferred.
+- Dependency technical debt remains. `npm audit` reported 48 entries (1 critical, 20 high and 27 moderate). Expo reports eight SDK 58 dependency mismatches. See [FINAL_AUDIT.md](FINAL_AUDIT.md) for details. The dependency manifest and lockfile were not upgraded.
+
+
+
 ## Phases 9 and 10 verified on the independent project
 
 - The CLI confirmed linked target `fixit-leart-dev` (`zmhbnvkkrsztwseonqer`). The dry run listed only `20261222000900_smart_operations.sql`, with no seeds or roles. The migration was applied and remote history matched all ten local versions.

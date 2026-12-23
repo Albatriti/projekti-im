@@ -1,10 +1,18 @@
 # Salon management final audit
 
+## Physical iPhone results
+
+Leart reported that Expo Go on a physical iPhone verified owner identification, access to salon management and all five owner tabs. All 11 steps of the customer-to-owner booking workflow passed, including appointment creation, owner approval, pending-count update, customer status synchronization and notification receipt. The test used the independent Supabase project `zmhbnvkkrsztwseonqer`. The current UI was accepted and visual improvements were deferred.
+
+Physical verification is limited to that run. Gallery uploads, rescheduling, waitlist matching, direct-link denial, native background and reconnect behavior, device session expiry, and physical Android remain unverified. Hosted and automated evidence for those areas is recorded separately.
+
+
+
 ## Verification and limits
 
 | Area | Evidence |
 | --- | --- |
-| Owner access, revoked membership, deep links, session changes | PostgreSQL role and RLS regression and Jest route and session coverage. Physical navigation and device session expiry are pending. |
+| Owner access, revoked membership, deep links, session changes | PostgreSQL role and RLS regression and Jest route and session coverage. Physical owner identification and access passed on iPhone. Deep-link denial and device session expiry remain pending. |
 | Dashboard, decisions, calendar, working hours and manual bookings | Previously verified on the independent hosted project with synthetic accounts. Local scheduling regression covers blocked slots and overlap protection. |
 | Services, gallery and historical snapshots | Previously verified on independent hosted PostgREST and Storage. Local regression covers price preservation and gallery permissions. |
 | Customer analytics, notifications and Realtime | Previously verified recipient isolation and Realtime reconnection on the independent project. Local tests cover cleanup and catch-up. Physical background and foreground behavior is pending. |
@@ -13,9 +21,13 @@
 
 The new private tables enable RLS and grant no direct client access. New privileged functions pin an empty search path and scope reads and writes by salon membership or customer identity. The public alternatives API returns slot times. Appointment moves share the schedule lock with booking operations and preserve the original duration and price. The waitlist never creates a booking and does not send automatic alerts. Availability suggestions can become stale, so the final write validates the slot again.
 
-Authenticated synthetic sessions on independent project `zmhbnvkkrsztwseonqer` verified online owner and customer notifications, recipient isolation, and reconnect catch-up by refetching the updated booking and inbox. Physical Expo Go and native background behavior remain pending. The original hosted schema has never been compared to this rollout.
+Authenticated synthetic sessions on independent project `zmhbnvkkrsztwseonqer` verified online owner and customer notifications, recipient isolation, and reconnect catch-up by refetching the updated booking and inbox. Physical iPhone notification receipt passed during the booking workflow. Native background behavior remains pending. The original hosted schema has never been compared to this rollout.
 
-Expo Doctor passed 19 of 20 checks. Both Doctor and `expo install --check` flagged eight version mismatches in the existing SDK 58 dependency set. Android export passed with the existing lockfile. The credential scan covered all 21 changed or new files and found zero matches against credential patterns and local secret values. The environment files are Git-ignored.
+## Dependency technical debt
+
+A fresh `npm audit --json` on the existing dependency tree reported **48 entries** (1 critical, 20 high, 27 moderate). The critical entry was `cross-spawn`. High entries include `expo`, `expo-splash-screen`, `jest-expo`, `jsdom`, `plist`, `terser`, and `ws`. The total includes dependency-chain entries and does not establish reachability in the mobile runtime. Expo Doctor passed 19 of 20 checks. Doctor and `expo install --check` flagged the eight SDK 58 mismatches below. The dependency versions were kept pinned.
+
+
 
 | Package | Installed | Expected by Expo |
 | --- | --- | --- |
@@ -41,7 +53,7 @@ Hosted checks used existing synthetic accounts. Test bookings were cancelled, te
 
 From the repository root run "npm ci" and "npx expo start --go --clear". Use only the owner and two customer credentials in the ignored repository-root file .env.synthetic-test.local. Expo loads .env.local for the independent project connection.
 
-1. Verify that the ignored mobile environment points to `zmhbnvkkrsztwseonqer`. On a physical Android phone with a compatible Expo Go build, use the same network as Metro, run `npx expo start --go`, and scan its QR code.
+1. Verify that the ignored mobile environment points to `zmhbnvkkrsztwseonqer`. On a phone with a compatible Expo Go build, use the same network as Metro, run `npx expo start --go`, and scan its QR code.
 2. Open an owner deep link while signed out, then as a synthetic customer. Confirm denial. Sign in as the synthetic owner and check dashboard, calendar, manual bookings, catalog and gallery. Sign out and repeat the deep-link check.
 3. Book as one synthetic customer. Verify pending count and run confirmation, rejection, cancellation and completion on separate eligible appointments. Check customer status and inbox after each change. Verify another customer cannot see the appointment or inbox item.
 4. After Phase 9 rollout, open a fully booked date and request alternatives and waitlist. Open a matching slot as owner. Check waitlist visibility, then reschedule a future appointment and verify the original duration, customer notification and updated date.
@@ -55,4 +67,4 @@ From the repository root run "npm ci" and "npx expo start --go --clear". Use onl
 
 Draft PR title — Complete salon management with smart scheduling and final verification
 
-Draft PR body — Adds ranked availability, atomic owner rescheduling, scoped waitlists and deterministic scheduling insights. Includes the Phase 9 migration, PostgreSQL assertions, verification evidence and the Expo Go and presentation guides. Phase 9 was verified on the independent project. Physical Expo Go confirmation and the SDK 58 dependency compatibility check remain open.
+Draft PR body — Adds ranked availability, atomic owner rescheduling, scoped waitlists and deterministic scheduling insights. Includes the Phase 9 migration, PostgreSQL assertions, verification evidence and the Expo Go and presentation guides. Phase 9 was verified on the independent project. The reported iPhone booking workflow passed. Broader physical coverage and SDK 58 dependency alignment remain open.

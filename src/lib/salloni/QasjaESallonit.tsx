@@ -15,26 +15,16 @@ export function useQasjaESallonit() {
 
 export function QasjaESallonit({ children }: { children: ReactNode }) {
   const { perdoruesi, dukeLexuar } = useSesioni();
-  return (
-    <QasjaPerSesion
-      key={perdoruesi?.id ?? 'paSesion'}
-      id={perdoruesi?.id}
-      dukeLexuar={dukeLexuar}
-    >
-      {children}
-    </QasjaPerSesion>
-  );
-}
+  const id = perdoruesi?.id;
+  const [rezultati, setRezultati] = useState<{ id: string | undefined; qasja: GjendjaEQasjes }>({
+    id, qasja: 'dukeKontrolluar',
+  });
 
-function QasjaPerSesion({ children, id, dukeLexuar }: {
-  children: ReactNode;
-  id: string | undefined;
-  dukeLexuar: boolean;
-}) {
-  const [rezultati, setRezultati] = useState<GjendjaEQasjes>('dukeKontrolluar');
+  // Ndryshimi i llogarisë çaktivizon qasjen pa rimontuar navigimin ose rezervimin në vazhdim.
+  if (rezultati.id !== id) setRezultati({ id, qasja: 'dukeKontrolluar' });
   const [prova, setProva] = useState(0);
   const provoPerseri = useCallback(() => {
-    setRezultati('dukeKontrolluar');
+    setRezultati((aktual) => ({ ...aktual, qasja: 'dukeKontrolluar' }));
     setProva((e) => e + 1);
   }, []);
 
@@ -44,6 +34,14 @@ function QasjaPerSesion({ children, id, dukeLexuar }: {
     let aktiv = true;
     let kerkesa: AbortController | null = null;
 
+    function ruajQasjen(qasja: GjendjaEQasjes) {
+      if (aktiv) {
+        setRezultati((aktual) => aktual.id === perdoruesiId && aktual.qasja !== qasja
+          ? { id: perdoruesiId, qasja }
+          : aktual);
+      }
+    }
+
     async function kontrollo() {
       if (kerkesa) return;
       const aktualja = new AbortController();
@@ -52,15 +50,15 @@ function QasjaPerSesion({ children, id, dukeLexuar }: {
         aktualja.abort();
         if (aktiv && kerkesa === aktualja) {
           kerkesa = null;
-          setRezultati('gabim');
+          ruajQasjen('gabim');
         }
       }, 10_000);
 
       try {
         const qasja = await verifikoQasjenEPronarit(perdoruesiId, aktualja.signal);
-        if (aktiv && kerkesa === aktualja) setRezultati(qasja);
+        if (kerkesa === aktualja) ruajQasjen(qasja);
       } catch {
-        if (aktiv && kerkesa === aktualja) setRezultati('gabim');
+        if (kerkesa === aktualja) ruajQasjen('gabim');
       } finally {
         clearTimeout(afati);
         if (kerkesa === aktualja) kerkesa = null;
@@ -73,7 +71,7 @@ function QasjaPerSesion({ children, id, dukeLexuar }: {
       } else {
         kerkesa?.abort();
         kerkesa = null;
-        setRezultati('dukeKontrolluar');
+        ruajQasjen('dukeKontrolluar');
       }
     });
     if (AppState.currentState !== 'background' && AppState.currentState !== 'inactive') {
@@ -93,6 +91,6 @@ function QasjaPerSesion({ children, id, dukeLexuar }: {
     };
   }, [dukeLexuar, id, prova]);
 
-  const qasja = dukeLexuar ? 'dukeKontrolluar' : id ? rezultati : 'paSesion';
+  const qasja = dukeLexuar || rezultati.id !== id ? 'dukeKontrolluar' : id ? rezultati.qasja : 'paSesion';
   return <QasjaContext.Provider value={{ qasja, provoPerseri }}>{children}</QasjaContext.Provider>;
 }

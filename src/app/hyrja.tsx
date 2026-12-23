@@ -23,8 +23,7 @@ import { krijoStilet, useTema } from "@/theme/Tema";
 import { fontet, hapesira, rrezja, tipografia } from "@/theme/tokenat";
 
 type Menyra = "hyr" | "krijo";
-// Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e mbyll vetë këtë ekran
-// dhe kthehesh aty ku ishe (p.sh. te rezervimi, me ditën dhe orën e zgjedhur).
+// Roja e mbyll ekranin e hyrjes. Klientja kthehet aty ku ishte, përfshirë rezervimin e nisur.
 export default function Hyrja() {
   const styles = useStilet();
   const n = useTema().tema.ngjyrat;

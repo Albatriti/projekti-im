@@ -10,12 +10,14 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import HyrjaEAnimuar from '@/components/HyrjaEAnimuar';
+import HyrjaAutomatikeEPronarit from '@/components/salloni/HyrjaAutomatikeEPronarit';
 import ShiritiPaInternet from '@/components/ShiritiPaInternet';
 import { ToastProvider } from '@/components/ui/Toast';
 import { MireseerdhjaProvider, useMireseerdhja } from '@/lib/mireseerdhja';
 import { NjoftimetProvider } from '@/lib/njoftimet';
 import { TePreferuaritProvider } from '@/lib/tePreferuarit';
 import { SesioniProvider, useSesioni } from '@/lib/sesioni';
+import { QasjaESallonit } from '@/lib/salloni/QasjaESallonit';
 import { TemaProvider, useTema } from '@/theme/Tema';
 import { fontet } from '@/theme/tokenat';
 
@@ -40,7 +42,9 @@ export default function RootLayout() {
           <ToastProvider>
             <TePreferuaritProvider>
               <NjoftimetProvider>
-                <Harta fontetGati={fontetGati || gabimFontesh !== null} />
+                <QasjaESallonit>
+                  <Harta fontetGati={fontetGati || gabimFontesh !== null} />
+                </QasjaESallonit>
               </NjoftimetProvider>
             </TePreferuaritProvider>
           </ToastProvider>
@@ -53,7 +57,7 @@ export default function RootLayout() {
 // Roja: herën e parë del vetëm prezantimi (mireseerdhje); pastaj aplikacioni.
 // Shiriti (Kreu, Shërbimet, Rezervo, Terminet, Profili) shihet edhe pa llogari.
 // Rezervimi kërkon llogari vetëm kur dërgohet; "Hyrja" shihet vetëm pa llogari.
-// Kur sesioni ndryshon (hyrje / dalje), ekrani ndryshon vetë, pa router.push.
+// Roja e mbyll ekranin e hyrjes. Pas verifikimit, pronari kalon te përmbledhja e sallonit.
 // Roja është vetëm për përdoruesin: të dhënat i mbron RLS-i në server.
 function Harta({ fontetGati }: { fontetGati: boolean }) {
   const { perdoruesi, dukeLexuar } = useSesioni();
@@ -101,6 +105,7 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
           </Stack.Protected>
         </Stack.Protected>
       </Stack>
+      <HyrjaAutomatikeEPronarit ePare={ePare} />
       <ShiritiPaInternet />
       <HyrjaEAnimuar />
     </>
