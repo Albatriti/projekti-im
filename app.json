@@ -44,6 +44,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "6b6e3ef7-8e74-498a-b673-1e4e08936c04"
+      }
+    },
+    "owner": "albatriti"
   }
 }
