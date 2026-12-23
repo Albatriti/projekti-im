@@ -15,7 +15,7 @@ Asistenti na këshilloi: *"Ngushtoje: një zanat, një lokal i parë."* Prandaj 
 
 **Lokali i parë:** ende nuk është zgjedhur. Synimi është një sallon i vërtetë që e provon aplikacionin me klientet e veta.
 
-**Aplikacioni është për një sallon të vetëm.** FixIt nuk është listë salloneve: është aplikacioni i **një** beauty salloni, me shërbimet e tij. Nuk ka mundësi për të shtuar sallone të tjera. Deri sa ta zgjedhim sallonin e vërtetë, përdorim emrin prove "Beauty Studio Elira" (`src/constants/salloni.ts`).
+**Aplikacioni është për një sallon të vetëm.** Bellora nuk është listë salloneve: është aplikacioni i **një** beauty salloni, me shërbimet e tij. Nuk ka mundësi për të shtuar sallone të tjera. Salloni i parë është Sibel Glam Studio në Istog (`src/constants/salloni.ts`).
 
 **Shërbimet shihen pa llogari.** Kushdo që e instalon aplikacionin i sheh shërbimet, çmimet dhe kohëzgjatjet. Llogaria kërkohet vetëm kur klientja do të rezervojë një termin.
 
