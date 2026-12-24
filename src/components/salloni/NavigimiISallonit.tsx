@@ -11,6 +11,7 @@ export default function NavigimiISallonit({ qasja }: { qasja: GjendjaEQasjes }) 
         <Stack.Screen name="menaxhimi" />
         <Stack.Screen name="sherbimet" />
         <Stack.Screen name="orari" />
+        <Stack.Screen name="rregullat" />
         <Stack.Screen name="manual" />
         <Stack.Screen name="galeria" />
         <Stack.Screen name="informacioni" />

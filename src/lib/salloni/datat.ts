@@ -57,3 +57,9 @@ export function pasSaKohe(fillimi: string, tani: number): string | null {
   const ore = Math.floor(minuta / 60);
   return minuta % 60 ? `pas ${ore} orë ${minuta % 60} min` : `pas ${ore} orë`;
 }
+
+/** "+3 nga 12", "−2 nga 12" ose "njësoj": ndryshimi në numër, sepse përqindja gënjen kur numrat janë të vegjël. */
+export function krahasimi(tani: number, para: number): string {
+  if (tani === para) return `njësoj si më parë (${para})`;
+  return `${tani > para ? '+' : '−'}${Math.abs(tani - para)} nga ${para}`;
+}

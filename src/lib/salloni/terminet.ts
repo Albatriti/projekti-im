@@ -13,6 +13,8 @@ export type TerminiISallonit = {
   customer_name: string | null;
   created_at: string;
   sort_at: string;
+  completed_at?: string | null;
+  booked_price?: number | null;
 };
 
 export type Vendimi = 'konfirmuar' | 'refuzuar';
@@ -20,7 +22,8 @@ export type Filtrat = {
   kerkimi: string;
   data: string;
   kategoria: number | null;
-  statusi: Statusi | null;
+  /** 'kryer' nuk është status në databazë: është termin i konfirmuar me completed_at. */
+  statusi: Statusi | 'kryer' | null;
   renditja: Renditja;
 };
 

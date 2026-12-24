@@ -1,8 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Keyboard, ScrollView, Text, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import PaneliPoshte from '@/components/ui/PaneliPoshte';
 import { useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
+import { useTastiera } from '@/lib/salloni/useTastiera';
 import { krijoStilet } from '@/theme/Tema';
 import { hapesira, tipografia } from '@/theme/tokenat';
 
@@ -17,13 +19,10 @@ export default function PaneliSallonit({ dukshem, onMbyll, titulli, pershkrimi, 
 }) {
   const s = useStilet();
   const { qasja } = useQasjaESallonit();
-  const [tastiera, setTastiera] = useState(0);
-
-  useEffect(() => {
-    const hapet = Keyboard.addListener('keyboardDidShow', (e) => setTastiera(e.endCoordinates.height));
-    const mbyllet = Keyboard.addListener('keyboardDidHide', () => setTastiera(0));
-    return () => { hapet.remove(); mbyllet.remove(); };
-  }, []);
+  const tastiera = useTastiera();
+  const { bottom } = useSafeAreaInsets();
+  // PaneliPoshte e shton vetë zonën e sigurt. Nëse Android e ka futur tastierën në të, ajo pjesë nuk shtohet dy herë.
+  const eShtuar = Math.max(0, bottom - (initialWindowMetrics?.insets.bottom ?? bottom));
 
   return (
     <PaneliPoshte dukshem={dukshem && qasja === 'pronari'} onMbyll={onMbyll}>
@@ -37,7 +36,7 @@ export default function PaneliSallonit({ dukshem, onMbyll, titulli, pershkrimi, 
             </View>
             {children(mbyll)}
           </ScrollView>
-          <View style={{ height: tastiera }} />
+          <View style={{ height: Math.max(0, tastiera - eShtuar) }} />
         </>
       )}
     </PaneliPoshte>
