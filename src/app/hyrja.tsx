@@ -1,3 +1,4 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import * as WebBrowser from "expo-web-browser";
 import { router } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
@@ -15,7 +16,7 @@ import { Simboli } from "@/components/Logo";
 import Butoni from "@/components/ui/Butoni";
 import Fusha, { type InstancaEFushes } from "@/components/ui/Fusha";
 import { useToast } from "@/components/ui/Toast";
-import { aplikacioni, salloni } from "@/constants/salloni";
+import { aplikacioni } from "@/constants/salloni";
 import { neShqip } from "@/lib/gabimet";
 import { FJALEKALIMI_MIN, gabimIEmailit, gabimIFjalekalimit } from "@/lib/kontrolli";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
@@ -23,10 +24,10 @@ import { krijoStilet, useTema } from "@/theme/Tema";
 import { fontet, hapesira, rrezja, tipografia } from "@/theme/tokenat";
 
 type Menyra = "hyr" | "krijo";
-// Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e mbyll vetë këtë ekran
-// dhe kthehesh aty ku ishe (p.sh. te rezervimi, me ditën dhe orën e zgjedhur).
+// Roja e mbyll ekranin e hyrjes. Klientja kthehet aty ku ishte, përfshirë rezervimin e nisur.
 export default function Hyrja() {
   const styles = useStilet();
+  const { emri: emriSallonit } = useInformacioninPublik();
   const n = useTema().tema.ngjyrat;
   const [menyra, setMenyra] = useState<Menyra>("hyr");
   const [email, setEmail] = useState("");
@@ -115,7 +116,7 @@ export default function Hyrja() {
             </Text>
             <Text style={styles.nentitulli}>
               {menyra === "hyr"
-                ? `Hyr për të rezervuar te ${salloni.emri}.`
+                ? `Hyr për të rezervuar te ${emriSallonit}.`
                 : "Një llogari, që terminet e tua të jenë gjithmonë me ty."}
             </Text>
           </View>

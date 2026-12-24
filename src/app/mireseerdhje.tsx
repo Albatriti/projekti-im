@@ -8,7 +8,7 @@ import Gradienti from '@/components/ui/Gradienti';
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import { Simboli } from '@/components/Logo';
 import Butoni from '@/components/ui/Butoni';
-import { salloni } from '@/constants/salloni';
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import { useMireseerdhja } from '@/lib/mireseerdhja';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
@@ -18,7 +18,7 @@ type Faqja = { ikona: EmriIkones | 'simboli'; titulli: string; teksti: string };
 const FAQET: Faqja[] = [
   {
     ikona: 'simboli',
-    titulli: `Mirë se erdhe te ${salloni.emri}`,
+    titulli: 'Mirë se erdhe',
     teksti: 'Shërbimet, çmimet dhe oraret e lira, të gjitha në një vend.',
   },
   {
@@ -36,6 +36,7 @@ const FAQET: Faqja[] = [
 // Prezantimi: 3 faqe që dalin vetëm herën e parë. Pas "Fillo" ose "Kalo",
 // roja në _layout.tsx e mbyll vetë këtë ekran dhe hap Kreun.
 export default function Mireseerdhje() {
+  const { emri } = useInformacioninPublik();
   const styles = useStilet();
   const n = useTema().tema.ngjyrat;
   const { width } = useWindowDimensions();
@@ -82,7 +83,7 @@ export default function Mireseerdhje() {
               )}
             </View>
             <Text style={styles.titulli} accessibilityRole="header">
-              {f.titulli}
+              {i === 0 ? `${f.titulli} te ${emri}` : f.titulli}
             </Text>
             <Text style={styles.teksti}>{f.teksti}</Text>
           </View>

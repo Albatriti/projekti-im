@@ -1,3 +1,4 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Switch, Text, View } from 'react-native';
 
@@ -11,6 +12,7 @@ import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
 // Çelësi "Më kujto para terminit". Leja e telefonit kërkohet vetëm kur klientja e ndez.
 export default function CelesiIKujtesave() {
   const styles = useStilet();
+  const { emri: emriSallonit } = useInformacioninPublik();
   const n = useTema().tema.ngjyrat;
   const shfaqToast = useToast();
   const [ndezur, setNdezur] = useState(false);
@@ -38,7 +40,7 @@ export default function CelesiIKujtesave() {
         }
         setNdezur(true);
         // Planifikon menjëherë kujtesat për terminet që ke tashmë
-        sinkronizoKujtesat(await merrTerminetEMia());
+        sinkronizoKujtesat(await merrTerminetEMia(), emriSallonit);
         shfaqToast('Kujtesat u ndezën');
       } else {
         await fikKujtesat();

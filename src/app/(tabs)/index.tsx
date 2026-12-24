@@ -1,6 +1,7 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import { Image } from 'expo-image';
 import { Link, router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,9 +27,12 @@ import {
   type Sherbimi,
   type Termini,
 } from '@/data/api';
+import { merrFotot, type FotoSalloni } from '@/data/saloniPublik';
 import { neShqip } from '@/lib/gabimet';
-import { pershendetja, statusiISallonit } from '@/lib/koha';
+import { statusiOraritPublik } from '@/lib/orariPublik';
+import { pershendetja } from '@/lib/koha';
 import { sinkronizoKujtesat } from '@/lib/kujtesat';
+import { useSinjaliITermineve } from '@/lib/njoftimet';
 import { useSesioni } from '@/lib/sesioni';
 import { useTePreferuarit } from '@/lib/tePreferuarit';
 import { pamjaEKategorise } from '@/theme/kategorite';
@@ -42,61 +46,85 @@ export default function Kreu() {
   const styles = useStilet();
   const { tema } = useTema();
   const n = tema.ngjyrat;
+  const ndryshimi = useSinjaliITermineve();
   const { perdoruesi } = useSesioni();
+  const uid = perdoruesi?.id;
 
   const [kategorite, setKategorite] = useState<Kategoria[]>([]);
   const [sherbimet, setSherbimet] = useState<Sherbimi[]>([]);
-  const [terminiIArdhshem, setTerminiIArdhshem] = useState<Termini | null>(null);
+  const [termini, setTermini] = useState<{ uid: string; vlera: Termini | null }>();
+  const terminiIArdhshem = termini?.uid === uid ? termini?.vlera ?? null : null;
+  const kerkesaETerminit = useRef<AbortController | null>(null);
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [dukeRifreskuar, setDukeRifreskuar] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
   // Ora ruhet kur ngarkohet ekrani, për statusin "Hapur tani" dhe përshëndetjen.
   const [tani, setTani] = useState(() => new Date());
   // Emri nga profili, për përshëndetjen ("Mirëdita, Arta")
-  const [emri, setEmri] = useState<string | null>(null);
+  const [profili, setEmri] = useState<{ uid: string; vlera: string | null }>();
+  const emri = profili?.uid === uid ? profili?.vlera ?? null : null;
   const { ids: tePreferuarit } = useTePreferuarit();
+  const { info, emri: emriSallonit, orari, pershkrimiOrarit, rifresko: rifreskoSallonin } = useInformacioninPublik();
+  const [foto, setFoto] = useState<FotoSalloni[]>([]);
 
-  const ngarko = useCallback(async () => {
+  const ngarko = useCallback(async (rifreskim = false) => {
+    void rifreskoSallonin(rifreskim);
+    void merrFotot().then(setFoto).catch(() => {});
     try {
       setGabimi(null);
       const [k, s] = await Promise.all([merrKategorite(), merrSherbimet()]);
       setKategorite(k);
       setSherbimet(s);
-      const ora = new Date();
-      setTani(ora);
-      if (perdoruesi) {
-        // Termini më i afërt që pret konfirmim ose është konfirmuar
-        const terminet = await merrTerminetEMia();
-        sinkronizoKujtesat(terminet);
-        // Profili është opsional: pa të, përshëndetja del pa emër.
-        merrProfilin()
-          .then((p) => setEmri(p?.emri.trim().split(/\s+/)[0] ?? null))
-          .catch(() => setEmri(null));
-        const iArdhshmi = terminet
-          .filter(
-            (t) => (t.status === 'ne_pritje' || t.status === 'konfirmuar') && Date.parse(t.starts_at) > ora.getTime(),
-          )
-          .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
-        setTerminiIArdhshem(iArdhshmi ?? null);
-      } else {
-        setTerminiIArdhshem(null);
-        setEmri(null);
-      }
+      setTani(new Date());
     } catch (e) {
       setGabimi(neShqip(e));
     } finally {
       setDukeNgarkuar(false);
       setDukeRifreskuar(false);
     }
-  }, [perdoruesi]);
+  }, [rifreskoSallonin]);
 
-  useFocusEffect(
-    useCallback(() => {
-      ngarko();
-    }, [ngarko]),
-  );
+  const ngarkoTerminin = useCallback(async () => {
+    kerkesaETerminit.current?.abort();
+    if (!uid) return;
+    const abort = new AbortController();
+    kerkesaETerminit.current = abort;
+    try {
+      const terminet = await merrTerminetEMia(abort.signal);
+      if (abort.signal.aborted) return;
+      const ora = Date.now();
+      const iArdhshmi = terminet
+        .filter((t) => (t.status === 'ne_pritje' || t.status === 'konfirmuar') && Date.parse(t.starts_at) > ora)
+        .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
+      setTermini({ uid, vlera: iArdhshmi ?? null });
+      void sinkronizoKujtesat(terminet, emriSallonit);
+    } catch {
+      if (!abort.signal.aborted) setTermini({ uid, vlera: null });
+    }
+  }, [uid, emriSallonit]);
 
-  const statusi = statusiISallonit(tani);
+  useFocusEffect(useCallback(() => {
+    void ngarko();
+    return undefined;
+  }, [ngarko]));
+
+  useFocusEffect(useCallback(() => {
+    if (!uid) return;
+    let aktiv = true;
+    void merrProfilin()
+      .then((p) => { if (aktiv) setEmri({ uid, vlera: p?.emri.trim().split(/\s+/)[0] ?? null }); })
+      .catch(() => { if (aktiv) setEmri({ uid, vlera: null }); });
+    return () => { aktiv = false; };
+  }, [uid]));
+
+  useFocusEffect(useCallback(() => {
+    // An appointment event only invalidates the signed-in appointment preview.
+    void ndryshimi;
+    void ngarkoTerminin();
+    return () => kerkesaETerminit.current?.abort();
+  }, [ngarkoTerminin, ndryshimi]));
+
+  const statusi = statusiOraritPublik(orari, tani);
   const numriNeKategori = (id: number) => sherbimet.filter((s) => s.category_id === id).length;
   const emriKategorise = (id: number) => kategorite.find((k) => k.id === id)?.name;
   // Disa shërbime për zbulim: i pari i secilës kategori (sipas renditjes së sallonit).
@@ -119,7 +147,8 @@ export default function Kreu() {
             progressBackgroundColor={n.siperfaqja}
             onRefresh={() => {
               setDukeRifreskuar(true);
-              ngarko();
+              void ngarko(true);
+              void ngarkoTerminin();
             }}
           />
         }
@@ -129,7 +158,7 @@ export default function Kreu() {
           <View style={styles.marka}>
             <Simboli madhesia={30} />
             <Text style={styles.markaEmri} numberOfLines={1}>
-              {salloni.emri}
+              {emriSallonit}
             </Text>
           </View>
           {perdoruesi ? (
@@ -301,11 +330,11 @@ export default function Kreu() {
         )}
 
         {/* Galeria: vetëm kur salloni na jep fotot e veta */}
-        {salloni.galeria.length > 0 && (
+        {(foto.length > 0 || salloni.galeria.length > 0) && (
           <>
             <TitulliSeksionit titulli="Nga puna jonë" />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.galeria}>
-              {salloni.galeria.map((foto, i) => (
+              {(foto.length ? foto.map((f) => ({ uri: f.url })) : salloni.galeria).map((foto, i) => (
                 <Image
                   key={i}
                   source={foto}
@@ -321,7 +350,7 @@ export default function Kreu() {
 
         {/* Salloni */}
         <TitulliSeksionit titulli="Salloni" />
-        <InfoESallonit />
+        <InfoESallonit info={info} orari={pershkrimiOrarit} />
       </ScrollView>
     </SafeAreaView>
   );

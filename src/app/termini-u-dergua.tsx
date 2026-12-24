@@ -1,3 +1,6 @@
+import { formatoEuro } from '@/lib/cmimiTerminit';
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
+import { ditaESallonit, oraESallonit } from '@/lib/oraSallonit';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
@@ -8,7 +11,6 @@ import Aura from '@/components/ui/Aura';
 import { Ikona } from '@/components/Ikona';
 import Butoni from '@/components/ui/Butoni';
 import Gradienti from '@/components/ui/Gradienti';
-import { salloni } from '@/constants/salloni';
 import { dataShkurt, emriDites, kohezgjatja, ora } from '@/lib/koha';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
@@ -18,11 +20,14 @@ import { hapesira, rrezja, tipografia } from '@/theme/tokenat';
 // Animacionet (entering) respektojnë "Zvogëlo lëvizjet" të telefonit.
 export default function TerminiUDergua() {
   const styles = useStilet();
+  const { emri } = useInformacioninPublik();
   const { tema } = useTema();
   const n = tema.ngjyrat;
-  const p = useLocalSearchParams<{ emri: string; kategoria: string; fillimi: string; minuta: string; cmimi: string }>();
+  const p = useLocalSearchParams<{ emri: string; kategoria: string; fillimi: string; minuta: string; cmimi: string; zonaSallonit?: string }>();
 
   const fillimi = new Date(p.fillimi);
+  const data = p.zonaSallonit === '1' ? new Date(ditaESallonit(fillimi) + 'T12:00:00') : fillimi;
+  const oraEkranit = (d: Date) => p.zonaSallonit === '1' ? oraESallonit(d.toISOString()) : ora(d);
   const minuta = Number(p.minuta);
   const fundi = new Date(fillimi.getTime() + minuta * 60_000);
   const pamja = pamjaEKategorise(p.kategoria, tema);
@@ -46,7 +51,7 @@ export default function TerminiUDergua() {
             Kërkesa u dërgua
           </Text>
           <Text style={styles.pershkrimi}>
-            {salloni.emri} do ta konfirmojë terminin së shpejti. Statusin e sheh te Terminet.
+            {emri} do ta konfirmojë terminin së shpejti. Statusin e sheh te Terminet.
           </Text>
         </Animated.View>
 
@@ -57,10 +62,10 @@ export default function TerminiUDergua() {
           <View style={styles.kartaMesi}>
             <Text style={styles.emri}>{p.emri}</Text>
             <Text style={styles.koha}>
-              {emriDites(fillimi)}, {dataShkurt(fillimi)} · {ora(fillimi)} – {ora(fundi)}
+              {emriDites(data)}, {dataShkurt(data)} · {oraEkranit(fillimi)} – {oraEkranit(fundi)}
             </Text>
             <Text style={styles.koha}>
-              {kohezgjatja(minuta)} · {p.cmimi} €
+              {kohezgjatja(minuta)} · {formatoEuro(Number(p.cmimi))}
             </Text>
           </View>
         </Animated.View>

@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Ikona } from '@/components/Ikona';
 import type { Termini } from '@/data/api';
+import { cmimiTerminit } from '@/lib/cmimiTerminit';
 import { ditaShkurt, ora } from '@/lib/koha';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
@@ -20,6 +21,7 @@ export default function KartaTerminit({ t, onPress }: { t: Termini; onPress: () 
   const fundi = new Date(t.ends_at);
   const s = pamjaEStatusit(t.status, n);
   const pamja = pamjaEKategorise(t.services?.categories?.name, tema);
+  const cmimi = cmimiTerminit(t.booked_price, t.services?.price);
   const iZbehte = t.status === 'anuluar' || t.status === 'refuzuar';
 
   return (
@@ -44,8 +46,8 @@ export default function KartaTerminit({ t, onPress }: { t: Termini; onPress: () 
           <Text style={styles.koha}>
             {ora(fillimi)} – {ora(fundi)}
           </Text>
-          {t.services && <Text style={styles.koha}>· {t.services.price} €</Text>}
         </View>
+        <Text style={styles.koha}>{cmimi.etiketa}{cmimi.vlera && ` · ${cmimi.vlera}`}</Text>
         <View style={[styles.statusi, { backgroundColor: s.sfondi }]}>
           <Ikona emri={s.ikona} ngjyra={s.ngjyra} madhesia={12} />
           <Text style={[styles.statusiTeksti, { color: s.ngjyra }]}>{s.teksti}</Text>

@@ -1,6 +1,8 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { cmimiTerminit } from '@/lib/cmimiTerminit';
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import Butoni from '@/components/ui/Butoni';
 import { salloni } from '@/constants/salloni';
@@ -39,6 +41,8 @@ export default function DetajetETerminit({
   const minuta = Math.round((fundi.getTime() - fillimi.getTime()) / 60_000);
   const s = pamjaEStatusit(t.status, n);
   const pamja = pamjaEKategorise(t.services?.categories?.name, tema);
+  const { emri } = useInformacioninPublik();
+  const cmimi = cmimiTerminit(t.booked_price, t.services?.price);
   const anulohet = mundTeAnulohet(t.status, t.starts_at, tani);
 
   if (poPyet) {
@@ -90,8 +94,8 @@ export default function DetajetETerminit({
         <Rreshti ikona="kalendari" titulli="Dita" vlera={`${emriDites(fillimi)}, ${dataShkurt(fillimi)}`} />
         <Rreshti ikona="ora" titulli="Ora" vlera={`${ora(fillimi)} – ${ora(fundi)}`} />
         <Rreshti ikona="shkendija" titulli="Kohëzgjatja" vlera={kohezgjatja(minuta)} />
-        {t.services && <Rreshti ikona="salloni" titulli="Çmimi" vlera={`${t.services.price} €`} />}
-        <Rreshti ikona="vendi" titulli="Vendi" vlera={`${salloni.emri}, ${salloni.qyteti}`} />
+        <Rreshti ikona="salloni" titulli={cmimi.etiketa} vlera={cmimi.vlera ?? '—'} />
+        <Rreshti ikona="vendi" titulli="Vendi" vlera={`${emri}, ${salloni.qyteti}`} />
       </View>
 
       <View style={styles.butonat}>

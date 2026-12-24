@@ -44,3 +44,6 @@ example
 
 # Çelësat e Supabase (asnjëherë në git)
 .env
+
+# Local Supabase CLI link metadata
+/supabase/.temp/

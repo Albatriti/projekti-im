@@ -77,7 +77,7 @@ async function anuloTeGjitha() {
  * nga një për çdo termin aktiv në të ardhmen. Thirret sa herë lexohen terminet,
  * prandaj një termin i anuluar humb kujtesën vetë.
  */
-export async function sinkronizoKujtesat(terminet: Termini[]): Promise<void> {
+export async function sinkronizoKujtesat(terminet: Termini[], emriSallonit: string = salloni.emri): Promise<void> {
   try {
     if (!(await kujtesatJaneNdezur())) return;
     await anuloTeGjitha();
@@ -92,7 +92,7 @@ export async function sinkronizoKujtesat(terminet: Termini[]): Promise<void> {
         identifier: `${PARASHTESA}${t.id}`,
         content: {
           title: koha.neser ? 'Nesër ke termin' : 'Termini yt është pas pak',
-          body: `${t.services?.name ?? 'Termini'} në ${ora(fillimi)} te ${salloni.emri}.`,
+          body: `${t.services?.name ?? 'Termini'} në ${ora(fillimi)} te ${emriSallonit}.`,
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,

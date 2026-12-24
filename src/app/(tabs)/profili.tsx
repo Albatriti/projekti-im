@@ -1,3 +1,6 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
+import Butoni from '@/components/ui/Butoni';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,6 +13,7 @@ import ZgjedhesiITemes from '@/components/ZgjedhesiITemes';
 import { salloni } from '@/constants/salloni';
 import { neShqip } from '@/lib/gabimet';
 import { pastroKujtesat } from '@/lib/kujtesat';
+import { useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
 import { dil, fshijLlogarine, useSesioni } from '@/lib/sesioni';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, tipografia } from '@/theme/tokenat';
@@ -38,6 +42,9 @@ export default function Profili() {
   const { tema } = useTema();
   const n = tema.ngjyrat;
   const { perdoruesi } = useSesioni();
+  const { qasja } = useQasjaESallonit();
+  const { emri, pershkrimiOrarit } = useInformacioninPublik();
+  const eshtePronar = qasja === 'pronari';
   const [dukeDale, setDukeDale] = useState(false);
   const [dukeFshire, setDukeFshire] = useState(false);
 
@@ -115,8 +122,12 @@ export default function Profili() {
                 <Text style={styles.avatariTeksti}>{perdoruesi.email.charAt(0).toUpperCase()}</Text>
               </View>
               <Text style={styles.emaili}>{perdoruesi.email}</Text>
-              <Text style={styles.roli}>Kliente</Text>
+              <Text style={styles.roli}>{eshtePronar ? 'Pronar i sallonit' : 'Kliente'}</Text>
             </View>
+
+            {eshtePronar && (
+              <Butoni teksti="Menaxho sallonin" onPress={() => router.navigate('/salloni/permbledhje')} />
+            )}
 
             <Text style={styles.seksioni}>Llogaria</Text>
             <View style={styles.karta}>
@@ -127,15 +138,17 @@ export default function Profili() {
             <TeDhenatEMia perdoruesiId={perdoruesi.id} />
 
             <Text style={styles.seksioni}>Njoftimet</Text>
+            <Butoni teksti="Lista ime e pritjes" varianti="dytesor" onPress={() => router.push('/pritja')} />
+            <Butoni teksti="Hap njoftimet" varianti="dytesor" onPress={() => router.push('/njoftimet')} />
             <CelesiIKujtesave />
 
             <Text style={styles.seksioni}>Salloni</Text>
             <View style={styles.karta}>
-              <Rreshti ikona="salloni" etiketa="Emri" vlera={salloni.emri} />
+              <Rreshti ikona="salloni" etiketa="Emri" vlera={emri} />
               <View style={styles.vija} />
               <Rreshti ikona="vendi" etiketa="Qyteti" vlera={salloni.qyteti} />
               <View style={styles.vija} />
-              <Rreshti ikona="ora" etiketa="Orari" vlera={salloni.orari} />
+              <Rreshti ikona="ora" etiketa="Orari" vlera={pershkrimiOrarit} />
             </View>
 
             <Text style={styles.seksioni}>Pamja</Text>

@@ -1,17 +1,18 @@
 import { Linking, Platform, Pressable, Text, View } from 'react-native';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
+import type { InfoSalloni } from '@/data/saloniPublik';
 import { salloni } from '@/constants/salloni';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
 // Informacionet e sallonit në Kreu. Çdo buton del vetëm kur e dimë të dhënën
 // (konfigurimi qendror): pa telefon s'ka "Telefono", pa lokacion s'ka "Harta".
-export default function InfoESallonit() {
+export default function InfoESallonit({ info, orari }: { info?: InfoSalloni | null; orari: string }) {
   const styles = useStilet();
   const n = useTema().tema.ngjyrat;
 
-  const vendi = [salloni.adresa, salloni.qyteti].filter(Boolean).join(', ');
+  const vendi = [info?.address ?? salloni.adresa, salloni.qyteti].filter(Boolean).join(', ');
 
   const veprimet: { ikona: EmriIkones; teksti: string; url: string }[] = [];
   if (salloni.telefoni) veprimet.push({ ikona: 'telefono', teksti: 'Telefono', url: `tel:${salloni.telefoni}` });
@@ -26,9 +27,9 @@ export default function InfoESallonit() {
 
   return (
     <View style={styles.karta}>
-      {salloni.pershkrimi && <Text style={styles.pershkrimi}>{salloni.pershkrimi}</Text>}
+      {(info?.description ?? salloni.pershkrimi) && <Text style={styles.pershkrimi}>{info?.description ?? salloni.pershkrimi}</Text>}
       <Rreshti ikona="vendi" teksti={vendi} />
-      <Rreshti ikona="ora" teksti={salloni.orari} />
+      <Rreshti ikona="ora" teksti={orari} />
       {salloni.email && <Rreshti ikona="emaili" teksti={salloni.email} />}
 
       {veprimet.length > 0 && (
