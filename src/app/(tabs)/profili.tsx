@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import KerkoHyrjen from '@/components/KerkoHyrjen';
 import CelesiIKujtesave from '@/components/profili/CelesiIKujtesave';
+import LidhjaEPrivatesise from '@/components/profili/LidhjaEPrivatesise';
 import TeDhenatEMia from '@/components/profili/TeDhenatEMia';
 import ZgjedhesiITemes from '@/components/ZgjedhesiITemes';
 import { salloni } from '@/constants/salloni';
@@ -111,6 +112,7 @@ export default function Profili() {
           <View style={styles.pamjaVizitori}>
             <Text style={styles.seksioni}>Pamja</Text>
             <ZgjedhesiITemes />
+            <LidhjaEPrivatesise />
           </View>
         </View>
       ) : (
@@ -183,6 +185,7 @@ export default function Profili() {
               )}
             </Pressable>
             <Text style={styles.fshijShenim}>Fshihen llogaria dhe të gjitha terminet e tua.</Text>
+            <LidhjaEPrivatesise />
           </ScrollView>
         </KeyboardAvoidingView>
       )}
