@@ -5,6 +5,7 @@ import { isValidElement, useEffect, useRef, type ReactNode } from 'react';
 import Profili from '@/app/(tabs)/profili';
 import MeShume from '@/app/salloni/(pronari)/me-shume';
 import HyrjaAutomatikeEPronarit from '@/components/salloni/HyrjaAutomatikeEPronarit';
+import { Rreshti } from '@/components/salloni/Pjeset';
 import Butoni from '@/components/ui/Butoni';
 import { useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
 import type { GjendjaEQasjes } from '@/lib/salloni/qasja';
@@ -24,10 +25,8 @@ jest.mock('react', () => ({
 jest.mock('@/lib/InformacioniPublik', () => ({ useInformacioninPublik: () => ({ emri: 'Emri i përditësuar', pershkrimiOrarit: 'Orari i përditësuar' }) }));
 jest.mock('@/lib/sesioni', () => ({ useSesioni: jest.fn() }));
 jest.mock('@/lib/salloni/QasjaESallonit', () => ({ useQasjaESallonit: jest.fn() }));
-jest.mock('@/components/salloni/FaqjaESallonit', () => ({
-  __esModule: true, default: () => null, KarteSalloni: () => null,
-  TekstSalloni: () => null, TitullSalloni: () => null,
-}));
+jest.mock('@/components/salloni/KornizaSallonit', () => ({ __esModule: true, default: () => null }));
+jest.mock('@/components/salloni/Pjeset', () => ({ ListaNeKarte: () => null, Rreshti: () => null, Seksioni: () => null }));
 jest.mock('@/components/ui/Butoni', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/Ikona', () => ({ Ikona: () => null }));
 jest.mock('@/components/KerkoHyrjen', () => () => null);
@@ -107,7 +106,7 @@ test('a role result arriving after logout cannot open the owner dashboard', () =
 function butonat(node: ReactNode): { teksti?: string; onPress?: () => void }[] {
   if (Array.isArray(node)) return node.flatMap(butonat);
   if (!isValidElement<{ children?: ReactNode; teksti?: string; onPress?: () => void }>(node)) return [];
-  return node.type === Butoni ? [node.props] : butonat(node.props.children);
+  return node.type === Butoni || node.type === Rreshti ? [node.props] : butonat(node.props.children);
 }
 
 test('a verified owner can reopen the dashboard from Profile', () => {
@@ -129,13 +128,14 @@ test.each<GjendjaEQasjes>(['paLeje', 'dukeKontrolluar', 'gabim'])(
   },
 );
 
-test('owner More screen links to scheduling, gallery, salon info, customers, analytics, waitlist and inbox', () => {
+test('owner More screen links to services, scheduling, gallery, salon info, customers, analytics, waitlist and inbox', () => {
   const links = butonat(MeShume());
   for (const [label, route] of [
+    ['Shërbimet', '/salloni/sherbimet'],
     ['Orari i punës', '/salloni/orari'],
     ['Galeria', '/salloni/galeria'],
     ['Informacioni i sallonit', '/salloni/informacioni'],
-    ['Klientët', '/salloni/klientet'],
+    ['Klientet', '/salloni/klientet'],
     ['Statistikat', '/salloni/statistikat'],
     ['Lista e pritjes', '/salloni/pritja'],
     ['Njoftimet', '/salloni/njoftimet'],

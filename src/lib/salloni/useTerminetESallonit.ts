@@ -25,6 +25,7 @@ export function useTerminetESallonit(id?: number, filtrat?: Filtrat) {
   const { provoPerseri } = useQasjaESallonit();
   const kerkesa = useRef<AbortController | null>(null);
   const [gjendja, setGjendja] = useState(fillimi);
+  const leximiIFundit = useRef<unknown>(null);
 
   const ngarko = useCallback(async (duke: NonNullable<Gjendja['duke']>, para?: Kursori) => {
     if (duke === 'faqja' && (kerkesa.current || para === undefined)) return;
@@ -64,7 +65,9 @@ export function useTerminetESallonit(id?: number, filtrat?: Filtrat) {
   useFocusEffect(useCallback(() => {
     // Each notification revision invalidates the focused query.
     void ndryshimi;
-    void ngarko('fillimi');
+    // Të njëjtët filtra: lista mbetet në ekran derisa të vijë e reja, pa u zbrazur.
+    void ngarko(leximiIFundit.current === ngarko ? 'rifreskim' : 'fillimi');
+    leximiIFundit.current = ngarko;
     return () => {
       kerkesa.current?.abort();
       kerkesa.current = null;

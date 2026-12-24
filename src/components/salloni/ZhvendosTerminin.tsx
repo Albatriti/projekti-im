@@ -1,40 +1,68 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
-import { TekstSalloni } from '@/components/salloni/FaqjaESallonit';
+import { Text, View } from 'react-native';
+
+import { Mesazhi } from '@/components/salloni/Pjeset';
+import { FushaDates, FushaOres } from '@/components/salloni/ZgjedhesitEKohes';
+import Zgjedhja from '@/components/salloni/Zgjedhja';
 import Butoni from '@/components/ui/Butoni';
-import Fusha from '@/components/ui/Fusha';
-import { ditaESallonit, kohaESallonit, oraESallonit } from '@/lib/oraSallonit';
+import { useToast } from '@/components/ui/Toast';
+import { ditaESallonit, kohaESallonit, oraESallonit, shtoDite } from '@/lib/oraSallonit';
+import { ditaMeFjale } from '@/lib/salloni/datat';
 import { rpcSalloni } from '@/lib/salloni/operacionet';
 import type { TerminiISallonit } from '@/lib/salloni/terminet';
 import { useRuaj } from '@/lib/salloni/useRuaj';
+import { krijoStilet } from '@/theme/Tema';
+import { hapesira, tipografia } from '@/theme/tokenat';
 
-export default function ZhvendosTerminin({ termini, refresh }: { termini:TerminiISallonit;refresh:()=>Promise<void> }) {
-  const [dita,setDita]=useState(()=>ditaESallonit(new Date(termini.starts_at)));
-  const [ora,setOra]=useState(()=>oraESallonit(termini.starts_at));
-  const [rezultatet,setRezultatet]=useState<{starts_at:string}[]>();
-  const ruaj=useRuaj();
+const siTekst = (koha: string) => `${ditaMeFjale(ditaESallonit(new Date(koha)))} · ${oraESallonit(koha)}`;
+
+/** Dita dhe ora e dëshiruar → deri në 8 orë të lira afër saj → një prekje për të zgjedhur, një për të ruajtur. */
+export default function ZhvendosTerminin({ termini, refresh }: { termini: TerminiISallonit; refresh: () => Promise<void> }) {
+  const s = useStilet();
+  const toast = useToast();
+  const sot = ditaESallonit();
+  const [dita, setDita] = useState(() => ditaESallonit(new Date(termini.starts_at)));
+  const [ora, setOra] = useState(() => oraESallonit(termini.starts_at));
+  const [oret, setOret] = useState<{ starts_at: string }[]>();
+  const [zgjedhur, setZgjedhur] = useState<string>();
+  const { duke, mesazhi, ruaj } = useRuaj();
+
+  function ndrysho(veprimi: () => void) { veprimi(); setOret(undefined); setZgjedhur(undefined); }
   function kerko() {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dita) || !Number.isFinite(Date.parse(dita)) ||
-      !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(ora)) {ruaj.setMesazhi('Kontrollo datën dhe orën.');return;}
-    void ruaj.ruaj(async()=>{
-      const preferuar = kohaESallonit(dita, ora);
-      setRezultatet(await rpcSalloni('alternativa_termini',{sherbimi:termini.service_id,preferuar,termini:termini.id}));
-    },'');
+    void ruaj(async () => {
+      setZgjedhur(undefined);
+      setOret(await rpcSalloni('alternativa_termini', {
+        sherbimi: termini.service_id, preferuar: kohaESallonit(dita, ora), termini: termini.id,
+      }));
+    }, '');
   }
-  return <>
-    <Fusha etiketa="Data e re (VVVV-MM-DD)" value={dita} onChangeText={setDita}/>
-    <Fusha etiketa="Ora e preferuar (OO:MM)" value={ora} onChangeText={setOra}/>
-    <Butoni teksti="Gjej orare për zhvendosje" dukeNgarkuar={ruaj.duke} onPress={kerko}/>
-    {rezultatet?.length===0 && <TekstSalloni>Nuk ka alternativa në këtë periudhë.</TekstSalloni>}
-    {rezultatet?.map(x=>{
-      const koha=ditaESallonit(new Date(x.starts_at))+' · '+oraESallonit(x.starts_at);
-      return <Butoni key={x.starts_at} teksti={koha} varianti="dytesor" joAktiv={ruaj.duke} onPress={()=>Alert.alert('Zhvendos terminin?',koha,[
-        {text:'Kthehu',style:'cancel'},{text:'Zhvendos',onPress:()=>void ruaj.ruaj(async()=>{
-          await rpcSalloni('zhvendos_terminin',{termini:termini.id,fillimi_i_pare:termini.starts_at,fillimi_i_ri:x.starts_at});
-          setRezultatet(undefined); await refresh();
-        },'Termini u zhvendos.')},
-      ])}/>;
-    })}
-    {!!ruaj.mesazhi && <TekstSalloni>{ruaj.mesazhi}</TekstSalloni>}
-  </>;
+  async function zhvendos() {
+    if (!zgjedhur) return;
+    const ok = await ruaj(async () => {
+      await rpcSalloni('zhvendos_terminin', { termini: termini.id, fillimi_i_pare: termini.starts_at, fillimi_i_ri: zgjedhur });
+    }, '');
+    if (ok) { toast('Termini u zhvendos'); await refresh(); }
+  }
+
+  return (
+    <>
+      <FushaDates etiketa="Dita" vlera={dita} min={sot} max={shtoDite(sot, 60)} onZgjidh={(d) => ndrysho(() => setDita(d))} />
+      <FushaOres etiketa="Rreth orës" vlera={ora} onZgjidh={(o) => ndrysho(() => setOra(o))} />
+      {!oret && <Butoni teksti="Gjej orë të lira" iPlote dukeNgarkuar={duke} onPress={kerko} />}
+      {oret && (oret.length ? <>
+        <Text style={s.etiketa}>Orët e lira më afër</Text>
+        <View style={s.oret}>
+          {oret.map((o) => <Zgjedhja key={o.starts_at} teksti={siTekst(o.starts_at)} zgjedhur={zgjedhur === o.starts_at}
+            ndalur={duke} onPress={() => setZgjedhur(o.starts_at)} />)}
+        </View>
+        <Butoni teksti="Zhvendos terminin" iPlote joAktiv={!zgjedhur} dukeNgarkuar={duke} onPress={() => void zhvendos()} />
+      </> : <Mesazhi>Nuk ka orë të lira në këtë ditë dhe gjashtë ditët pas saj. Provo një datë tjetër.</Mesazhi>)}
+      {!!mesazhi && <Mesazhi gabim>{mesazhi}</Mesazhi>}
+    </>
+  );
 }
+
+const useStilet = krijoStilet((n) => ({
+  oret: { flexDirection: 'row', flexWrap: 'wrap', gap: hapesira.xs },
+  etiketa: { ...tipografia.etiketa, color: n.tekstiDyte },
+}));

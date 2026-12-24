@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import * as Picker from 'expo-image-picker';
-import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
-import Faqja, { GrupSalloni, KarteSalloni, TekstSalloni } from '@/components/salloni/FaqjaESallonit';
+import Faqja, { ButonIkone, GrupSalloni, KarteSalloni, TekstSalloni } from '@/components/salloni/KornizaSallonit';
+import { Bosh, Mesazhi } from '@/components/salloni/Pjeset';
 import Butoni from '@/components/ui/Butoni';
 import { GALERIA, merrFotot } from '@/data/saloniPublik';
 import { supabase } from '@/lib/supabase';
@@ -74,33 +75,49 @@ export default function Galeria() {
           if (result.error) throw result.error;
         }
       } finally { await lista.rifresko(); }
-    });
+    }, '');
   }
-  return <Faqja title="Galeria" duke={lista.duke} gabim={lista.gabim} rifresko={lista.rifresko}>
-    <Butoni teksti="Kthehu" varianti="tekst" onPress={() => router.replace('/salloni/me-shume')} />
-    <Butoni teksti="Zgjidh foto" dukeNgarkuar={duke} onPress={() => void fotoERe()} />
-    {zgjedhur && <KarteSalloni>
-      <Image source={{ uri: zgjedhur.uri }} contentFit="contain" accessibilityLabel="Fotoja e zgjedhur"
-        style={{ width: '100%', aspectRatio: 1.6 }} />
-      <Butoni teksti="Publiko foton" joAktiv={duke} onPress={() => ngarkoZgjedhjen(zgjedhur)} />
-      <Butoni teksti="Anulo zgjedhjen" varianti="tekst" joAktiv={duke} onPress={() => setZgjedhur(null)} />
-    </KarteSalloni>}
-    <TekstSalloni>JPG, PNG ose WebP · deri në 5 MB.</TekstSalloni>
-    {!!faza && <TekstSalloni>{faza}</TekstSalloni>}
-    {!!mesazhi && <TekstSalloni>{mesazhi}</TekstSalloni>}
-    {lista.data?.foto.map((r,i,all) => <KarteSalloni key={r.path}>
-      <Image source={{uri:r.url}} contentFit="cover" accessibilityLabel={'Fotoja ' + (i+1)}
-        style={{width:'100%',aspectRatio:1.6,borderRadius:rrezja.mesatare}} />
-      <GrupSalloni>
-        <Butoni teksti="Lart" varianti="tekst" joAktiv={duke || i===0} onPress={() => vepro(r.path,'up')} />
-        <Butoni teksti="Poshtë" varianti="tekst" joAktiv={duke || i===all.length-1} onPress={() => vepro(r.path,'down')} />
-        <Butoni teksti="Hiq foton" varianti="rrezik" joAktiv={duke} onPress={() => vepro(r.path,'remove')} />
-      </GrupSalloni>
-    </KarteSalloni>)}
-    {lista.data?.foto.length===0 && <TekstSalloni>Ende nuk ka foto të publikuara.</TekstSalloni>}
-    {lista.data?.jetim.map((path,i) => <KarteSalloni key={path}>
-      <TekstSalloni>Skedar i papublikuar {i+1}</TekstSalloni>
-      <Butoni teksti="Pastro skedarin" joAktiv={duke} varianti="rrezik" onPress={() => vepro(path,'cleanup')} />
-    </KarteSalloni>)}
-  </Faqja>;
+  function pyetPerHeqje(path: string) {
+    Alert.alert('Ta heq këtë foto?', 'Klientet nuk do ta shohin më.', [
+      { text: 'Kthehu', style: 'cancel' }, { text: 'Hiqe', style: 'destructive', onPress: () => vepro(path, 'remove') },
+    ]);
+  }
+
+  const foto = lista.data?.foto;
+  return (
+    <Faqja title="Galeria" nentitulli="Fotot e punës që i shohin klientet" mbrapa="/salloni/me-shume"
+      duke={lista.duke} gabim={lista.gabim} rifresko={lista.rifresko}>
+      {zgjedhur ? <KarteSalloni>
+        <Image source={{ uri: zgjedhur.uri }} contentFit="contain" accessibilityLabel="Fotoja e zgjedhur" style={{ width: '100%', aspectRatio: 1.2 }} />
+        <TekstSalloni>Kështu do të duket. Publikohet vetëm kur e shtyp butonin.</TekstSalloni>
+        <Butoni teksti="Publiko foton" ikona="ok" dukeNgarkuar={duke} onPress={() => ngarkoZgjedhjen(zgjedhur)} />
+        <Butoni teksti="Zgjidh foto" varianti="dytesor" joAktiv={duke} onPress={() => void fotoERe()} />
+        <Butoni teksti="Anulo" varianti="tekst" joAktiv={duke} onPress={() => setZgjedhur(null)} />
+      </KarteSalloni> : <>
+        <Butoni teksti="Zgjidh foto" ikona="foto" dukeNgarkuar={duke} onPress={() => void fotoERe()} />
+        <TekstSalloni>JPG, PNG ose WebP, deri në 5 MB.</TekstSalloni>
+      </>}
+      {!!faza && <Mesazhi>{faza}</Mesazhi>}
+      {!!mesazhi && <Mesazhi gabim>{mesazhi}</Mesazhi>}
+      {foto?.map((r, i) => (
+        <KarteSalloni key={r.path}>
+          <Image source={{ uri: r.url }} contentFit="cover" accessibilityLabel={`Fotoja ${i + 1} nga ${foto.length}`}
+            style={{ width: '100%', aspectRatio: 1.4, borderRadius: rrezja.e_madhe }} />
+          <GrupSalloni>
+            {i > 0 && <ButonIkone ikona="lart" etiketa={`Zhvendos foton ${i + 1} më lart`} onPress={() => vepro(r.path, 'up')} />}
+            {i < foto.length - 1 && <ButonIkone ikona="poshte" etiketa={`Zhvendos foton ${i + 1} më poshtë`} onPress={() => vepro(r.path, 'down')} />}
+            <ButonIkone ikona="koshi" etiketa={`Hiq foton ${i + 1}`} onPress={() => pyetPerHeqje(r.path)} />
+          </GrupSalloni>
+        </KarteSalloni>
+      ))}
+      {foto?.length === 0 && !zgjedhur && <Bosh ikona="foto" titulli="Ende nuk ka foto"
+        teksti="Fotot e punës janë gjëja e parë që shikon një klientje e re." />}
+      {lista.data?.jetim.map((path, i) => (
+        <KarteSalloni key={path}>
+          <TekstSalloni>Ngarkimi {i + 1} mbeti pa u publikuar dhe zë vend kot.</TekstSalloni>
+          <Butoni teksti="Fshije" joAktiv={duke} varianti="rrezik" onPress={() => vepro(path, 'cleanup')} />
+        </KarteSalloni>
+      ))}
+    </Faqja>
+  );
 }

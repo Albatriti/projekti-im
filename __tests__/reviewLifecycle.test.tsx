@@ -21,9 +21,10 @@ jest.mock('@/lib/salloni/ngarkoFoton', () => ({ ngarkoFoton: jest.fn() }));
 jest.mock('@/lib/salloni/operacionet', () => ({
   rpcSalloni: jest.fn(), useLeximSalloni: () => ({ data: { foto: [], jetim: [] } }),
 }));
-jest.mock('@/components/salloni/FaqjaESallonit', () => {
+jest.mock('@/components/salloni/Pjeset', () => ({ Bosh: () => null, Mesazhi: () => null }));
+jest.mock('@/components/salloni/KornizaSallonit', () => {
   const container = ({ children }: { children: ReactNode }) => <section>{children}</section>;
-  return { __esModule: true, default: container, GrupSalloni: container, KarteSalloni: container, TekstSalloni: container };
+  return { __esModule: true, default: container, GrupSalloni: container, KarteSalloni: container, TekstSalloni: container, ButonIkone: () => null };
 });
 jest.mock('react-native', () => {
   const react = jest.requireActual<typeof import('react')>('react');

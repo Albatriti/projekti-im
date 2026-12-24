@@ -1,58 +1,88 @@
+import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Ikona } from '@/components/Ikona';
 import { pamjaEStatusit } from '@/components/terminet/statusi';
-import { dataShkurt, emriDites, kohezgjatja } from '@/lib/koha';
+import { dataShkurt, ditaShkurt, kohezgjatja } from '@/lib/koha';
 import { ditaESallonit, oraESallonit } from '@/lib/oraSallonit';
+import { ditaMeFjale, ditaRelative, siData } from '@/lib/salloni/datat';
 import type { TerminiISallonit } from '@/lib/salloni/terminet';
+import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
+import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
 
-function dita(instant: string) {
-  const d = new Date(ditaESallonit(new Date(instant)) + 'T12:00:00');
-  return `${emriDites(d)}, ${dataShkurt(d)} ${d.getFullYear()}`;
+export function EtiketaEStatusit({ status, completed }: { status: TerminiISallonit['status']; completed?: boolean }) {
+  const s = useStilet();
+  const n = useTema().tema.ngjyrat;
+  const p = completed
+    ? { teksti: 'I kryer', ikona: 'ok' as const, ngjyra: n.kryesorja, sfondi: n.kryesorjaEButë }
+    : pamjaEStatusit(status, n);
+  return (
+    <View style={[s.statusi, { backgroundColor: p.sfondi }]}>
+      <Ikona emri={p.ikona} ngjyra={p.ngjyra} madhesia={12} />
+      <Text style={[s.statusiTeksti, { color: p.ngjyra }]}>{p.teksti}</Text>
+    </View>
+  );
 }
 
-export default function TerminiPamja({ termini, kategoria, onPress, shfaqKrijimin, completed }: {
+// Një termin në sytë e sallonit: kur, kush, çfarë. Ora majtas, klientja e para, shërbimi nën të.
+export default function TerminiPamja({ termini: t, kategoria, onPress, completed, meDite, shfaqKrijimin, children }: {
   termini: TerminiISallonit;
   kategoria?: string;
   onPress?: () => void;
-  shfaqKrijimin?: boolean;
   completed?: boolean;
+  /** Tregon ditën mbi orë (në listat me ditë të përziera). */
+  meDite?: boolean;
+  shfaqKrijimin?: boolean;
+  /** Veprimet e shpejta brenda kartës. */
+  children?: ReactNode;
 }) {
-  const stilet = useStilet();
-  const statusi = pamjaEStatusit(termini.status, useTema().tema.ngjyrat);
-  const minuta = Math.round((Date.parse(termini.ends_at) - Date.parse(termini.starts_at)) / 60_000);
-  const fillimi = oraESallonit(termini.starts_at);
-  const fundi = oraESallonit(termini.ends_at);
-  const ditaFillimit = dita(termini.starts_at);
-  const ditaFundit = dita(termini.ends_at);
-  const orari = ditaFillimit === ditaFundit ? `${fillimi}–${fundi}` : `${fillimi} – ${ditaFundit}, ${fundi}`;
-  const permbajtja = (
-    <>
-      <View style={stilet.rreshti}>
-        <Text style={stilet.kategoria}>{kategoria ?? `Kategoria ${termini.category_id}`}</Text>
-        <Text style={[stilet.statusi, { color: statusi.ngjyra, backgroundColor: statusi.sfondi }]}>
-          {completed ? 'Përfunduar' : statusi.teksti}
-        </Text>
-      </View>
-      <Text style={stilet.sherbimi}>{termini.service_name}</Text>
-      <Text style={stilet.orari}>{termini.customer_name ?? 'Emri nuk është shënuar'}</Text>
-      {shfaqKrijimin && <Text style={stilet.kategoria}>Krijuar më {dita(termini.created_at)}, {oraESallonit(termini.created_at)}</Text>}
-      <Text style={stilet.orari}>{ditaFillimit} · {orari}</Text>
-      <Text style={stilet.kategoria}>{kohezgjatja(minuta)}</Text>
-    </>
+  const s = useStilet();
+  const { tema } = useTema();
+  const pamja = pamjaEKategorise(kategoria, tema);
+  const dita = ditaESallonit(new Date(t.starts_at));
+  const d = siData(dita);
+  const minuta = Math.round((Date.parse(t.ends_at) - Date.parse(t.starts_at)) / 60_000);
+  const emri = t.customer_name ?? 'Pa emër';
+  const iZbehte = t.status === 'anuluar' || t.status === 'refuzuar';
+  const statusi = completed ? 'i kryer' : pamjaEStatusit(t.status, tema.ngjyrat).teksti;
+
+  return (
+    <View style={[s.karta, iZbehte && s.zbehte]}>
+      <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined}
+        accessibilityLabel={`${emri}, ${t.service_name}, ${ditaMeFjale(dita)} në ${oraESallonit(t.starts_at)}, ${statusi}`}
+        style={({ pressed }) => [s.rreshti, pressed && s.shtypur]}>
+        <View style={[s.koha, { backgroundColor: pamja.sfondi }]}>
+          {meDite && <Text style={[s.dita, { color: pamja.ngjyra }]}>{ditaRelative(dita) ?? ditaShkurt(d)}</Text>}
+          <Text style={s.ora}>{oraESallonit(t.starts_at)}</Text>
+          <Text style={[s.dita, { color: pamja.ngjyra }]}>{meDite ? dataShkurt(d) : oraESallonit(t.ends_at)}</Text>
+        </View>
+        <View style={s.mesi}>
+          <Text style={s.emri} numberOfLines={1}>{emri}</Text>
+          <Text style={s.teksti} numberOfLines={2}>{t.service_name} · {kohezgjatja(minuta)}</Text>
+          {shfaqKrijimin && <Text style={s.teksti}>Kërkuar: {ditaMeFjale(ditaESallonit(new Date(t.created_at)))}</Text>}
+          <EtiketaEStatusit status={t.status} completed={completed} />
+        </View>
+        {onPress && <Ikona emri="djathtas" ngjyra={tema.ngjyrat.tekstiZbehte} madhesia={18} />}
+      </Pressable>
+      {children && <View style={s.veprimet}>{children}</View>}
+    </View>
   );
-  return onPress
-    ? <Pressable style={stilet.karta} accessibilityRole="button" onPress={onPress}>{permbajtja}</Pressable>
-    : <View style={stilet.karta}>{permbajtja}</View>;
 }
 
 const useStilet = krijoStilet((n) => ({
-  karta: { minHeight: prekjaMin, padding: hapesira.m, gap: hapesira.xs, borderRadius: rrezja.mesatare,
-    backgroundColor: n.siperfaqja, borderWidth: 1, borderColor: n.kufiri },
-  rreshti: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: hapesira.xs },
-  sherbimi: { ...tipografia.emriSherbimit, color: n.teksti },
-  orari: { ...tipografia.teksti, color: n.teksti },
-  kategoria: { ...tipografia.pershkrimi, color: n.tekstiDyte },
-  statusi: { ...tipografia.statusi, paddingHorizontal: hapesira.s, paddingVertical: hapesira.xs, borderRadius: rrezja.mesatare },
+  karta: { padding: hapesira.s, borderRadius: rrezja.shume_e_madhe, backgroundColor: n.siperfaqja, borderWidth: 1, borderColor: n.kufiri },
+  zbehte: { opacity: 0.6 },
+  shtypur: { opacity: 0.7 },
+  rreshti: { flexDirection: 'row', alignItems: 'center', gap: hapesira.s },
+  koha: { width: 68, minHeight: 64, paddingVertical: hapesira.xs, borderRadius: rrezja.e_madhe, alignItems: 'center', justifyContent: 'center' },
+  dita: { ...tipografia.etiketa },
+  ora: { fontFamily: fontet.iTrashe, fontSize: 18, lineHeight: 24, color: n.teksti },
+  mesi: { flex: 1, gap: 3 },
+  emri: { ...tipografia.emriSherbimit, color: n.teksti },
+  teksti: { ...tipografia.pershkrimi, color: n.tekstiDyte },
+  statusi: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: hapesira.xs,
+    paddingVertical: 3, borderRadius: rrezja.plote, marginTop: 2 },
+  statusiTeksti: { ...tipografia.statusi },
+  veprimet: { flexDirection: 'row', gap: hapesira.xs, marginTop: hapesira.s },
 }));

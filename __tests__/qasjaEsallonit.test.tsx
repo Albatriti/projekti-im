@@ -68,7 +68,7 @@ test.each<GjendjaEQasjes>(['paSesion', 'paLeje', 'gabim', 'dukeKontrolluar', 'pr
 
     expect(hyrja.props.name).toBe('index');
     expect(mbrojtja.type).toBe(Stack.Protected);
-    expect(mbrojtja.props.children.map((ekrani) => ekrani.props.name)).toEqual(['(pronari)', 'menaxhimi', 'orari', 'manual', 'galeria', 'informacioni', 'klientet', 'statistikat', 'njoftimet', 'pritja', 'termini/[id]']);
+    expect(mbrojtja.props.children.map((ekrani) => ekrani.props.name)).toEqual(['(pronari)', 'menaxhimi', 'sherbimet', 'orari', 'manual', 'galeria', 'informacioni', 'klientet', 'statistikat', 'njoftimet', 'pritja', 'termini/[id]']);
     expect(mbrojtja.props.guard).toBe(qasja === 'pronari');
   },
 );
