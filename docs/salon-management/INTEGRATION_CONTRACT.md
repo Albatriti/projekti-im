@@ -73,3 +73,7 @@ Status: proposed boundaries for discussion with Albatriti. Coordination has not 
 - **Customer-owned:** `src/app/(tabs)/**`, `src/app/sherbimi/[id].tsx`, `src/app/rezervo/[id].tsx`, `src/app/termini-u-dergua.tsx`, `src/app/mireseerdhje.tsx`, `src/components/{kreu,profili,rezervo,terminet}/**`, favorites/onboarding helpers and customer catalog/marketing copy. Leave these untouched during owner work unless Albatriti agrees to a narrowly scoped integration change. Existing dependencies on those screens are recorded above.
 
 Each shared change needs a versioned schema/API diff, safe rollout order and regression checks for guest browsing, sign-in, customer booking/cancellation, profile/favorites and reminder refresh. Keep personal test data synthetic.
+
+## Shtesat e migrimit 20261224001100
+
+Shih [PANELI_I_PLOTE.md](PANELI_I_PLOTE.md). Për anën e klientes ndryshojnë vetëm dy gjëra: rezervimi mund të kthejë `PT429` me mesazh në shqip (kufiri i kërkesave ose i ditëve), dhe një kërkesë e skaduar bëhet `anuluar`.
