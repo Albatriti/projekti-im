@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 
 import { Mesazhi } from '@/components/salloni/Pjeset';
 import { FushaDates, FushaOres } from '@/components/salloni/ZgjedhesitEKohes';
@@ -36,6 +36,14 @@ export default function ZhvendosTerminin({ termini, refresh }: { termini: Termin
       }));
     }, '');
   }
+  // Klientja nuk e pranon dot orën e re në aplikacion, prandaj marrëveshja bëhet para ndryshimit.
+  function pyet() {
+    if (!zgjedhur) return;
+    Alert.alert('A e ke dakorduar me klienten?', `Ora e re: ${siTekst(zgjedhur)}\nNdryshimi vlen menjëherë dhe ajo njoftohet.`, [
+      { text: 'Ende jo', style: 'cancel' },
+      { text: 'Po, zhvendose', onPress: () => void zhvendos() },
+    ]);
+  }
   async function zhvendos() {
     if (!zgjedhur) return;
     const ok = await ruaj(async () => {
@@ -55,7 +63,7 @@ export default function ZhvendosTerminin({ termini, refresh }: { termini: Termin
           {oret.map((o) => <Zgjedhja key={o.starts_at} teksti={siTekst(o.starts_at)} zgjedhur={zgjedhur === o.starts_at}
             ndalur={duke} onPress={() => setZgjedhur(o.starts_at)} />)}
         </View>
-        <Butoni teksti="Zhvendos terminin" iPlote joAktiv={!zgjedhur} dukeNgarkuar={duke} onPress={() => void zhvendos()} />
+        <Butoni teksti="Zhvendos terminin" iPlote joAktiv={!zgjedhur} dukeNgarkuar={duke} onPress={pyet} />
       </> : <Mesazhi>Nuk ka orë të lira në këtë ditë dhe gjashtë ditët pas saj. Provo një datë tjetër.</Mesazhi>)}
       {!!mesazhi && <Mesazhi gabim>{mesazhi}</Mesazhi>}
     </>

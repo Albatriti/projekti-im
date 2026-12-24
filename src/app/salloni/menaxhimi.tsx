@@ -11,17 +11,18 @@ import Zgjedhja, { RreshtZgjedhjesh } from '@/components/salloni/Zgjedhja';
 import Butoni from '@/components/ui/Butoni';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { SkeletonKarta } from '@/components/ui/Skeleton';
-import type { Statusi } from '@/data/api';
 import { ditaMeFjale } from '@/lib/salloni/datat';
 import type { Filtrat, Renditja } from '@/lib/salloni/terminet';
 import { useKategoriteESallonit } from '@/lib/salloni/useKategoriteESallonit';
+import { useTani } from '@/lib/salloni/useTani';
 import { useTerminetESallonit } from '@/lib/salloni/useTerminetESallonit';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, tipografia } from '@/theme/tokenat';
 
-const statuset: { vlera: Statusi | null; etiketa: string }[] = [
+const statuset: { vlera: Filtrat['statusi']; etiketa: string }[] = [
   { vlera: 'ne_pritje', etiketa: 'Në pritje' },
   { vlera: 'konfirmuar', etiketa: 'Të konfirmuara' },
+  { vlera: 'kryer', etiketa: 'Të përfunduara' },
   { vlera: null, etiketa: 'Të gjitha' },
   { vlera: 'anuluar', etiketa: 'Të anuluara' },
   { vlera: 'refuzuar', etiketa: 'Të refuzuara' },
@@ -39,6 +40,7 @@ export default function MenaxhimiISallonit() {
   const stilet = useStilet();
   const n = useTema().tema.ngjyrat;
   const kategorite = useKategoriteESallonit();
+  const tani = useTani();
   const [filtrat, setFiltrat] = useState(filtratFillestare);
   const [shfaqFiltrat, setShfaqFiltrat] = useState(false);
   const [terheq, setTerheq] = useState(false);
@@ -57,7 +59,8 @@ export default function MenaxhimiISallonit() {
         refreshControl={<RefreshControl refreshing={terheq && duke === 'rifreskim'} tintColor={n.kryesorja} colors={[n.kryesorja]}
           onRefresh={() => { setTerheq(true); void ngarko('rifreskim').finally(() => setTerheq(false)); }} />}
         renderItem={({ item }) => (
-          <KartaMeVeprime termini={item} meDite shfaqKrijimin={filtrat.renditja.startsWith('krijimi')}
+          <KartaMeVeprime termini={item} meDite completed={!!item.completed_at} tani={tani}
+            shfaqKrijimin={filtrat.renditja.startsWith('krijimi')}
             kategoria={emriIKategorise(item.category_id)} rifresko={() => ngarko('rifreskim')} />
         )}
         ListHeaderComponent={<View style={stilet.grupi}>

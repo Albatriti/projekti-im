@@ -23,7 +23,8 @@ export default function KartaMeVeprime({ termini: t, kategoria, meDite, shfaqKri
   rifresko: () => Promise<void> | void;
 }) {
   const { pyet, duke, gabimi } = useVeprimetETerminit(rifresko);
-  const nePritje = t.status === 'ne_pritje';
+  // Pasi kalon ora, kërkesa nuk pranohet më: databaza e mbyll si të skaduar.
+  const nePritje = t.status === 'ne_pritje' && (!tani || Date.parse(t.starts_at) > tani);
   const perTuMbyllur = !!tani && t.status === 'konfirmuar' && !completed && Date.parse(t.ends_at) <= tani;
   return (
     <View style={{ gap: hapesira.xs }}>

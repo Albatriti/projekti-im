@@ -8,12 +8,13 @@ import { ditaESallonit, gabimiISallonit, oraESallonit, rpcSalloni } from './oper
 import { ditaMeFjale } from './datat';
 import { dergoVendimin, llojiIGabimit, type TerminiISallonit } from './terminet';
 
-export type Veprimi = 'konfirmuar' | 'refuzuar' | 'kryer';
+export type Veprimi = 'konfirmuar' | 'refuzuar' | 'kryer' | 'anuluar';
 
 const SUKSESI: Record<Veprimi, string> = {
   konfirmuar: 'Termini u pranua',
   refuzuar: 'Termini u refuzua',
   kryer: 'Termini u shënua si i kryer',
+  anuluar: 'Termini u anulua',
 };
 
 /**
@@ -37,7 +38,9 @@ export function useVeprimetETerminit(rifresko: () => Promise<void> | void) {
         if (!await dergoVendimin(bllokimi, id, veprimi, arsyeja)) return false;
       } else {
         bllokimi.current = true;
-        await rpcSalloni('kryej_terminin', { termini_id: id });
+        await (veprimi === 'anuluar'
+          ? rpcSalloni('anulo_nga_salloni', { termini_id: id, arsyeja })
+          : rpcSalloni('kryej_terminin', { termini_id: id }));
       }
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       toast(SUKSESI[veprimi]);

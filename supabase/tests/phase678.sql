@@ -61,8 +61,9 @@ begin
   where audience='owner' and kind='request' and appointment_id=a),true);
  perform public.ruaj_rregullin_e_orarit('break',s.category_id,null,
   date_trunc('week',now() at time zone 'Europe/Belgrade')::date+8,'12:00','13:00');
- if not exists(select from public.salon_notifications where audience='owner' and kind='schedule' and appointment_id is null)
- then raise exception 'Schedule notification missing'; end if;
+ -- Since 20261224001100 an owner is not notified about their own change; paneli_i_plote.sql covers the other owners.
+ if exists(select from public.salon_notifications where audience='owner' and kind='schedule')
+ then raise exception 'Owner was notified about their own schedule change'; end if;
  if jsonb_array_length(public.klientet_e_sallonit('kliente prove'))<>1
  or jsonb_array_length(public.historia_e_klientit(a))<>1 then raise exception 'Customer directory or history failed'; end if;
 end;

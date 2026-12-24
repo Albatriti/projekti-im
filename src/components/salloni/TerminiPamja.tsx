@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Ikona } from '@/components/Ikona';
 import { pamjaEStatusit } from '@/components/terminet/statusi';
+import { formatoEuro } from '@/lib/cmimiTerminit';
 import { dataShkurt, ditaShkurt, kohezgjatja } from '@/lib/koha';
 import { ditaESallonit, oraESallonit } from '@/lib/oraSallonit';
 import { ditaMeFjale, ditaRelative, siData } from '@/lib/salloni/datat';
@@ -59,7 +60,7 @@ export default function TerminiPamja({ termini: t, kategoria, onPress, completed
         </View>
         <View style={s.mesi}>
           <Text style={s.emri} numberOfLines={1}>{emri}</Text>
-          <Text style={s.teksti} numberOfLines={2}>{t.service_name} · {kohezgjatja(minuta)}</Text>
+          <Text style={s.teksti} numberOfLines={2}>{t.service_name} · {kohezgjatja(minuta)}{t.booked_price != null && ` · ${formatoEuro(t.booked_price)}`}</Text>
           {shfaqKrijimin && <Text style={s.teksti}>Kërkuar: {ditaMeFjale(ditaESallonit(new Date(t.created_at)))}</Text>}
           <EtiketaEStatusit status={t.status} completed={completed} />
         </View>

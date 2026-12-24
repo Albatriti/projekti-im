@@ -26,6 +26,7 @@ jest.mock('@/theme/Tema', () => ({
 }));
 jest.mock('@/lib/salloni/useTerminetESallonit', () => ({ useTerminetESallonit: jest.fn() }));
 jest.mock('@/lib/salloni/useKategoriteESallonit', () => ({ useKategoriteESallonit: () => [] }));
+jest.mock('@/lib/salloni/useTani', () => ({ useTani: () => 0 }));
 
 afterEach(() => { jest.resetAllMocks(); });
 

@@ -10,7 +10,7 @@ export { ditaESallonit, oraESallonit, shtoDite } from '@/lib/oraSallonit';
 
 export type TerminiOperacional = TerminiISallonit & { completed_at: string | null };
 export type Permbledhja = {
-  day: string; pending: number;
+  day: string; pending: number; free_hours: number;
   counts: { total: number; confirmed: number; completed: number; cancelled: number; rejected: number };
   next: TerminiOperacional | null; timeline: TerminiOperacional[]; recent: TerminiOperacional[];
 };

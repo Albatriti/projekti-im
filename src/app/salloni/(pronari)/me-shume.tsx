@@ -22,6 +22,7 @@ export default function MeShume() {
       <ListaNeKarte>
         <Rreshti ikona="shkendija" teksti="Shërbimet" pershkrimi="Çmimet, kohëzgjatja, kategoritë" onPress={() => router.push('/salloni/sherbimet')} />
         <Rreshti ikona="ora" teksti="Orari i punës" pershkrimi="Orari javor, pushimet, festat" onPress={() => router.push('/salloni/orari')} />
+        <Rreshti ikona="filtri" teksti="Rregullat e rezervimit" pershkrimi="Sa kërkesa dhe sa ditë përpara" onPress={() => router.push('/salloni/rregullat')} />
         <Rreshti ikona="njerez" teksti="Klientet" pershkrimi="Vizitat dhe historia" onPress={() => router.push('/salloni/klientet')} />
         <Rreshti ikona="pritje" teksti="Lista e pritjes" pershkrimi="Kush pret një orë të lirë" onPress={() => router.push('/salloni/pritja')} />
         <Rreshti ikona="statistika" teksti="Statistikat" pershkrimi="Ditët, shërbimet dhe orët" onPress={() => router.push('/salloni/statistikat')} />

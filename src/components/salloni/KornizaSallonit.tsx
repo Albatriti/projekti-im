@@ -1,11 +1,12 @@
 import { router, type Href } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { SkeletonKarta } from '@/components/ui/Skeleton';
+import { useTastiera } from '@/lib/salloni/useTastiera';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
@@ -52,6 +53,8 @@ type Props = {
   children: ReactNode;
   /** Ku kthehet shigjeta kur s'ka histori. Pa të, faqja është skedë dhe s'ka shigjetë. */
   mbrapa?: Href;
+  /** Element majtas titullit, p.sh. logoja. */
+  para?: ReactNode;
   /** Butonat djathtas titullit. */
   veprimet?: ReactNode;
   /** Shirit i ngjitur poshtë, me veprimin kryesor. */
@@ -65,7 +68,7 @@ type Props = {
 
 // Korniza e çdo ekrani të sallonit: koka, përmbajtja me rifreskim dhe shiriti poshtë.
 export default function FaqjaESallonit({
-  title, nentitulli, children, mbrapa, veprimet, poshte, duke, gabim, skelet, rifresko,
+  title, nentitulli, children, mbrapa, para, veprimet, poshte, duke, gabim, skelet, rifresko,
 }: Props) {
   const s = useStilet();
   const n = useTema().tema.ngjyrat;
@@ -77,10 +80,30 @@ export default function FaqjaESallonit({
     if (!duke) setTerheq(false);
   }
 
+  // Kur hapet tastiera, fusha ku po shkruhet del mbi tastierë dhe mbi shiritin poshtë.
+  const lista = useRef<ComponentRef<typeof ScrollView>>(null);
+  const dritarja = useRef<ComponentRef<typeof View>>(null);
+  const zhvendosja = useRef(0);
+  const tregoFushen = useCallback(() => {
+    setTimeout(() => {
+      const fusha = TextInput.State.currentlyFocusedInput();
+      if (!fusha || !dritarja.current) return;
+      dritarja.current.measureInWindow((_x, y, _gj, lartesia) => {
+        fusha.measureInWindow((_fx, fy, _fgj, fLartesia) => {
+          const mbuluar = fy + fLartesia + hapesira.l - (y + lartesia);
+          if (mbuluar > 0) lista.current?.scrollTo({ y: zhvendosja.current + mbuluar, animated: true });
+        });
+      });
+    }, 150);
+  }, []);
+  const tastieraHapur = useTastiera(tregoFushen) > 0;
+
   return (
     <SafeAreaView style={s.ekran} edges={mbrapa && !poshte ? ['top', 'bottom'] : ['top']}>
       <KeyboardAvoidingView style={s.mbushe} behavior="padding">
-        <ScrollView contentContainerStyle={s.permbajtja} keyboardShouldPersistTaps="handled"
+        <View ref={dritarja} collapsable={false} style={s.mbushe}>
+        <ScrollView ref={lista} contentContainerStyle={s.permbajtja} keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={32} onScroll={(e) => { zhvendosja.current = e.nativeEvent.contentOffset.y; }}
           refreshControl={rifresko && (
             <RefreshControl refreshing={terheq && !!duke} tintColor={n.kryesorja} colors={[n.kryesorja]}
               progressBackgroundColor={n.siperfaqja} onRefresh={() => { setTerheq(true); rifresko(); }} />
@@ -92,6 +115,7 @@ export default function FaqjaESallonit({
             </View>
           )}
           <View style={s.koka}>
+            {para}
             <View style={s.mbushe}>
               {!!nentitulli && <Text style={s.nentitulli}>{nentitulli}</Text>}
               <Text style={s.titull} accessibilityRole="header">{title}</Text>
@@ -108,7 +132,9 @@ export default function FaqjaESallonit({
             </View>
           ) : children}
         </ScrollView>
-        {poshte && <SafeAreaView edges={['bottom']} style={s.poshteJashte}><View style={s.poshte}>{poshte}</View></SafeAreaView>}
+        </View>
+        {/* Me tastierën hapur zona e sigurt poshtë hiqet: Android e llogarit tastierën brenda saj dhe shiriti do të mbulonte fushat. */}
+        {poshte && <SafeAreaView edges={tastieraHapur ? [] : ['bottom']} style={s.poshteJashte}><View style={s.poshte}>{poshte}</View></SafeAreaView>}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

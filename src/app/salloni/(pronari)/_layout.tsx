@@ -9,7 +9,11 @@ import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hija } from '@/theme/tokenat';
 
 export const unstable_settings = { initialRouteName: 'permbledhje' };
-const lexoNumrin = (signal: AbortSignal) => rpcSalloni<number>('numri_i_termineve_ne_pritje', {}, signal);
+// Paneli mbyll vetë kërkesat që u kaloi ora pa përgjigje. Nëse mbyllja dështon, numri lexohet prapë saktë.
+const lexoNumrin = async (signal: AbortSignal) => {
+  await rpcSalloni('mbyll_kerkesat_e_skaduara', {}, signal).catch(() => {});
+  return rpcSalloni<number>('numri_i_termineve_ne_pritje', {}, signal);
+};
 const tabs: { name: string; title: string; ikona: EmriIkones }[] = [
   { name: 'permbledhje', title: 'Sot', ikona: 'shtepia' },
   { name: 'kalendari', title: 'Kalendari', ikona: 'kalendari' },
