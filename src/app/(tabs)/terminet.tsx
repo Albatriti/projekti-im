@@ -1,3 +1,4 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
@@ -81,6 +82,7 @@ function ListaETermineve() {
   const styles = useStilet();
   const { tema } = useTema();
   const n = tema.ngjyrat;
+  const { emri: emriSallonit } = useInformacioninPublik();
   const [terminet, setTerminet] = useState<Termini[]>([]);
   const [skeda, setSkeda] = useState<Skeda>('ardhshme');
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
@@ -111,14 +113,14 @@ function ListaETermineve() {
         setZgjedhur((e) => e ? lista.find(t => t.id === e.id) ?? null : null);
       }
       // Kujtesat ndjekin terminet: i anuluari humb kujtesën, i riu e merr.
-      sinkronizoKujtesat(lista);
+      sinkronizoKujtesat(lista, emriSallonit);
       setTani(Date.now());
     } catch (e) {
       if (!kontrolli.signal.aborted) setGabimi(neShqip(e));
     } finally {
       if (!kontrolli.signal.aborted) { setDukeNgarkuar(false); setDukeRifreskuar(false); }
     }
-  }, [termini, njoftimi]);
+  }, [termini, njoftimi, emriSallonit]);
 
   useFocusEffect(
     useCallback(() => {

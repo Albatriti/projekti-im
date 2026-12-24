@@ -1,16 +1,17 @@
 import { useRef, useState } from 'react';
 
-import { useQasjaESallonit } from './QasjaESallonit';
+import { useMundTeVeproje, useQasjaESallonit } from './QasjaESallonit';
 import { gabimiISallonit } from './operacionet';
 import { llojiIGabimit } from './terminet';
 
 export function useRuaj() {
   const { provoPerseri } = useQasjaESallonit();
+  const mundTeVeproje = useMundTeVeproje();
   const lock = useRef(false);
   const [duke, setDuke] = useState(false);
   const [mesazhi, setMesazhi] = useState('');
   async function ruaj(veprimi: () => Promise<void>, suksesi = 'U ruajt.') {
-    if (lock.current) return;
+    if (!mundTeVeproje() || lock.current) return;
     lock.current = true;
     setDuke(true);
     setMesazhi('');

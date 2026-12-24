@@ -54,3 +54,22 @@ test('signed-out appointment reads do not query the table', async () => {
   await expect(merrTerminetEMia()).rejects.toThrow('Hyr përsëri');
   expect(nga).not.toHaveBeenCalled();
 });
+
+
+test('legacy schemas retry the customer projection and continue to include current service price', async () => {
+  const session = { user: { id: 'customer-a' } };
+  auth.getSession.mockResolvedValue({
+    data: { session: session as NonNullable<Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']> },
+    error: null,
+  });
+  const row = { id: 4, services: { name: 'Test', price: 0, categories: null } };
+  const order = jest.fn()
+    .mockReturnValueOnce(Promise.resolve({ data: null, error: { code: '42703' } }))
+    .mockReturnValueOnce(Promise.resolve({ data: [row], error: null }));
+  const select = jest.fn().mockReturnValue({ eq: () => ({ order }) });
+  nga.mockReturnValue({ select } as unknown as ReturnType<typeof supabase.from>);
+  await expect(merrTerminetEMia()).resolves.toEqual([row]);
+  expect(select).toHaveBeenNthCalledWith(1, expect.stringContaining('booked_price'));
+  expect(select).toHaveBeenNthCalledWith(2, expect.stringContaining('services(name, price, categories(name))'));
+  expect(select.mock.calls[1][0]).not.toContain('booked_price');
+});

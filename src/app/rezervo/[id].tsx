@@ -1,3 +1,4 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import OraretAlternative from '@/components/rezervo/OraretAlternative';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -11,6 +12,7 @@ import Butoni from '@/components/ui/Butoni';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import Gradienti from '@/components/ui/Gradienti';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { formatoEuro } from '@/lib/cmimiTerminit';
 import { salloni } from '@/constants/salloni';
 import { merrOraretEZena, merrSherbimin, rezervo, type SherbimiMeKategori } from '@/data/api';
 import { oraretNgaServeri } from '@/data/oraret';
@@ -48,6 +50,7 @@ const PJESET: { emri: PjesaEDites; ikona: EmriIkones }[] = [
 // mbetet i hapur poshtë hyrjes, prandaj dita dhe ora e zgjedhur nuk humbin.
 export default function Rezervo() {
   const styles = useStilet();
+  const { emri: emriSallonit } = useInformacioninPublik();
   const { tema } = useTema();
   const n = tema.ngjyrat;
   const { perdoruesi } = useSesioni();
@@ -215,7 +218,7 @@ export default function Rezervo() {
             <View style={styles.mesi}>
               <Text style={styles.sherbimiEmri}>{sherbimi.name}</Text>
               <Text style={styles.sherbimiInfo}>
-                {kohezgjatja(sherbimi.duration_min)} · {sherbimi.price} €
+                {kohezgjatja(sherbimi.duration_min)} · {formatoEuro(sherbimi.price)}
               </Text>
             </View>
           </View>
@@ -340,10 +343,10 @@ export default function Rezervo() {
               />
               <Rreshti ikona="ora" titulli="Ora" vlera={`${oraEkranit(oraZgjedhur)} – ${oraEkranit(fundi)}`} />
               <Rreshti ikona="shkendija" titulli="Kohëzgjatja" vlera={kohezgjatja(sherbimi.duration_min)} />
-              <Rreshti ikona="vendi" titulli="Vendi" vlera={`${salloni.emri}, ${salloni.qyteti}`} />
+              <Rreshti ikona="vendi" titulli="Vendi" vlera={`${emriSallonit}, ${salloni.qyteti}`} />
               <View style={styles.totali}>
                 <Text style={styles.totaliTitulli}>Çmimi</Text>
-                <Text style={styles.totaliVlera}>{sherbimi.price} €</Text>
+                <Text style={styles.totaliVlera}>{formatoEuro(sherbimi.price)}</Text>
               </View>
             </View>
             <View style={styles.shenim}>

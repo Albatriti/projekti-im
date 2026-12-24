@@ -1,3 +1,4 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import Butoni from '@/components/ui/Butoni';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -42,6 +43,7 @@ export default function Profili() {
   const n = tema.ngjyrat;
   const { perdoruesi } = useSesioni();
   const { qasja } = useQasjaESallonit();
+  const { emri, pershkrimiOrarit } = useInformacioninPublik();
   const eshtePronar = qasja === 'pronari';
   const [dukeDale, setDukeDale] = useState(false);
   const [dukeFshire, setDukeFshire] = useState(false);
@@ -142,11 +144,11 @@ export default function Profili() {
 
             <Text style={styles.seksioni}>Salloni</Text>
             <View style={styles.karta}>
-              <Rreshti ikona="salloni" etiketa="Emri" vlera={salloni.emri} />
+              <Rreshti ikona="salloni" etiketa="Emri" vlera={emri} />
               <View style={styles.vija} />
               <Rreshti ikona="vendi" etiketa="Qyteti" vlera={salloni.qyteti} />
               <View style={styles.vija} />
-              <Rreshti ikona="ora" etiketa="Orari" vlera={salloni.orari} />
+              <Rreshti ikona="ora" etiketa="Orari" vlera={pershkrimiOrarit} />
             </View>
 
             <Text style={styles.seksioni}>Pamja</Text>

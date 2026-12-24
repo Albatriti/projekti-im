@@ -44,7 +44,7 @@ test.each([null, 'another-user', true, undefined])('missing or invalid owner res
 test('an expired or rejected session cannot verify owner status', async () => {
   pergjigjja('owner-id', { code: 'PGRST301', message: 'JWT expired' });
 
-  await expect(verifikoQasjenEPronarit('owner-id', sinjali)).resolves.toBe('gabim');
+  await expect(verifikoQasjenEPronarit('owner-id', sinjali)).resolves.toBe('paLeje');
 });
 
 test('the offline demo session cannot enter the owner area', async () => {

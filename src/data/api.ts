@@ -70,7 +70,7 @@ export type Termini = {
   ends_at: string;
   status: Statusi;
   booked_price?: number | null;
-  services: { name: string; categories: { name: string } | null } | null;
+  services: { name: string; price?: number | null; categories: { name: string } | null } | null;
 };
 
 /**
@@ -115,7 +115,7 @@ export async function merrTerminetEMia(signal?: AbortSignal): Promise<Termini[]>
   if (!session) throw new Error('Hyr përsëri për t’i parë terminet.');
 
 
-  const projection = 'id, service_id, starts_at, ends_at, status, services(name, categories(name))';
+  const projection = 'id, service_id, starts_at, ends_at, status, services(name, price, categories(name))';
   const lexo = (kolonat: string) => {
     const query = supabase.from('appointments').select(kolonat)
       .eq('klienti_id', session.user.id)

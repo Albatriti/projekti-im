@@ -17,6 +17,7 @@ import { MireseerdhjaProvider, useMireseerdhja } from '@/lib/mireseerdhja';
 import { NjoftimetProvider } from '@/lib/njoftimet';
 import { TePreferuaritProvider } from '@/lib/tePreferuarit';
 import { SesioniProvider, useSesioni } from '@/lib/sesioni';
+import { InformacioniPublik } from '@/lib/InformacioniPublik';
 import { QasjaESallonit } from '@/lib/salloni/QasjaESallonit';
 import { TemaProvider, useTema } from '@/theme/Tema';
 import { fontet } from '@/theme/tokenat';
@@ -43,7 +44,9 @@ export default function RootLayout() {
             <TePreferuaritProvider>
               <NjoftimetProvider>
                 <QasjaESallonit>
-                  <Harta fontetGati={fontetGati || gabimFontesh !== null} />
+                  <InformacioniPublik>
+                    <Harta fontetGati={fontetGati || gabimFontesh !== null} />
+                  </InformacioniPublik>
                 </QasjaESallonit>
               </NjoftimetProvider>
             </TePreferuaritProvider>

@@ -1,3 +1,4 @@
+import type { OrariPublik } from '@/lib/orariPublik';
 import { supabase } from '@/lib/supabase';
 
 export type InfoSalloni = { name: string; description: string; address: string };
@@ -7,6 +8,13 @@ export async function merrInfoSalloni(signal?: AbortSignal): Promise<InfoSalloni
   const query = supabase.from('salon_information').select('name,description,address');
   const { data, error } = await (signal ? query.abortSignal(signal) : query).maybeSingle();
   if (error?.code === 'PGRST205') return null;
+  if (error) throw error;
+  return data;
+}
+
+export async function merrOrarinPublik(signal: AbortSignal): Promise<OrariPublik | null> {
+  const { data, error } = await supabase.rpc('orari_publik_i_sallonit').abortSignal(signal);
+  if (error?.code === 'PGRST202') return null;
   if (error) throw error;
   return data;
 }

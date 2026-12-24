@@ -21,6 +21,7 @@ jest.mock('react', () => ({
   useRef: jest.fn(),
   useState: (initial: unknown) => [initial, jest.fn()],
 }));
+jest.mock('@/lib/InformacioniPublik', () => ({ useInformacioninPublik: () => ({ emri: 'Emri i përditësuar', pershkrimiOrarit: 'Orari i përditësuar' }) }));
 jest.mock('@/lib/sesioni', () => ({ useSesioni: jest.fn() }));
 jest.mock('@/lib/salloni/QasjaESallonit', () => ({ useQasjaESallonit: jest.fn() }));
 jest.mock('@/components/salloni/FaqjaESallonit', () => ({
@@ -54,7 +55,7 @@ function session(id: string | null, qasja: GjendjaEQasjes) {
     perdoruesi: id ? { id, email: id + '@example.com' } : null,
     dukeLexuar: false,
   });
-  jest.mocked(useQasjaESallonit).mockReturnValue({ qasja, provoPerseri: jest.fn() });
+  jest.mocked(useQasjaESallonit).mockReturnValue({ qasja, ruajNavigimin: qasja === 'pronari', provoPerseri: jest.fn() });
 }
 
 function renderNavigation(id: string | null, qasja: GjendjaEQasjes, shtegu: string, gati = true) {

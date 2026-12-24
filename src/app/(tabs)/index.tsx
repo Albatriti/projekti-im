@@ -1,3 +1,4 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import { Image } from 'expo-image';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
@@ -26,9 +27,10 @@ import {
   type Sherbimi,
   type Termini,
 } from '@/data/api';
-import { merrFotot, merrInfoSalloni, type FotoSalloni, type InfoSalloni } from '@/data/saloniPublik';
+import { merrFotot, type FotoSalloni } from '@/data/saloniPublik';
 import { neShqip } from '@/lib/gabimet';
-import { pershendetja, statusiISallonit } from '@/lib/koha';
+import { statusiOraritPublik } from '@/lib/orariPublik';
+import { pershendetja } from '@/lib/koha';
 import { sinkronizoKujtesat } from '@/lib/kujtesat';
 import { useSinjaliITermineve } from '@/lib/njoftimet';
 import { useSesioni } from '@/lib/sesioni';
@@ -62,11 +64,11 @@ export default function Kreu() {
   const [profili, setEmri] = useState<{ uid: string; vlera: string | null }>();
   const emri = profili?.uid === uid ? profili?.vlera ?? null : null;
   const { ids: tePreferuarit } = useTePreferuarit();
-  const [info, setInfo] = useState<InfoSalloni | null>(null);
+  const { info, emri: emriSallonit, orari, pershkrimiOrarit, rifresko: rifreskoSallonin } = useInformacioninPublik();
   const [foto, setFoto] = useState<FotoSalloni[]>([]);
 
-  const ngarko = useCallback(async () => {
-    void merrInfoSalloni().then(setInfo).catch(() => {});
+  const ngarko = useCallback(async (rifreskim = false) => {
+    void rifreskoSallonin(rifreskim);
     void merrFotot().then(setFoto).catch(() => {});
     try {
       setGabimi(null);
@@ -80,7 +82,7 @@ export default function Kreu() {
       setDukeNgarkuar(false);
       setDukeRifreskuar(false);
     }
-  }, []);
+  }, [rifreskoSallonin]);
 
   const ngarkoTerminin = useCallback(async () => {
     kerkesaETerminit.current?.abort();
@@ -95,11 +97,11 @@ export default function Kreu() {
         .filter((t) => (t.status === 'ne_pritje' || t.status === 'konfirmuar') && Date.parse(t.starts_at) > ora)
         .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
       setTermini({ uid, vlera: iArdhshmi ?? null });
-      void sinkronizoKujtesat(terminet);
+      void sinkronizoKujtesat(terminet, emriSallonit);
     } catch {
       if (!abort.signal.aborted) setTermini({ uid, vlera: null });
     }
-  }, [uid]);
+  }, [uid, emriSallonit]);
 
   useFocusEffect(useCallback(() => {
     void ngarko();
@@ -122,7 +124,7 @@ export default function Kreu() {
     return () => kerkesaETerminit.current?.abort();
   }, [ngarkoTerminin, ndryshimi]));
 
-  const statusi = statusiISallonit(tani);
+  const statusi = statusiOraritPublik(orari, tani);
   const numriNeKategori = (id: number) => sherbimet.filter((s) => s.category_id === id).length;
   const emriKategorise = (id: number) => kategorite.find((k) => k.id === id)?.name;
   // Disa shërbime për zbulim: i pari i secilës kategori (sipas renditjes së sallonit).
@@ -145,7 +147,7 @@ export default function Kreu() {
             progressBackgroundColor={n.siperfaqja}
             onRefresh={() => {
               setDukeRifreskuar(true);
-              void ngarko();
+              void ngarko(true);
               void ngarkoTerminin();
             }}
           />
@@ -156,7 +158,7 @@ export default function Kreu() {
           <View style={styles.marka}>
             <Simboli madhesia={30} />
             <Text style={styles.markaEmri} numberOfLines={1}>
-              {info?.name ?? salloni.emri}
+              {emriSallonit}
             </Text>
           </View>
           {perdoruesi ? (
@@ -348,7 +350,7 @@ export default function Kreu() {
 
         {/* Salloni */}
         <TitulliSeksionit titulli="Salloni" />
-        <InfoESallonit info={info} />
+        <InfoESallonit info={info} orari={pershkrimiOrarit} />
       </ScrollView>
     </SafeAreaView>
   );

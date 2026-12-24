@@ -1,3 +1,4 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
@@ -10,6 +11,7 @@ import { rpcSalloni, useLeximSalloni } from '@/lib/salloni/operacionet';
 import { useRuaj } from '@/lib/salloni/useRuaj';
 
 export default function Informacioni() {
+  const { rifresko } = useInformacioninPublik();
   const info = useLeximSalloni(merrInfoSalloni);
   const [edited, setEdited] = useState<Partial<InfoSalloni>>({});
   const values = { name:salloni.emri, description:salloni.pershkrimi ?? '', address:salloni.adresa ?? '', ...info.data, ...edited };
@@ -22,7 +24,7 @@ export default function Informacioni() {
     <Fusha etiketa="Adresa" value={values.address} maxLength={160} onChangeText={(address) => setEdited({...edited,address})} />
     <Butoni teksti="Ruaj" dukeNgarkuar={duke} joAktiv={values.name.trim().length<2 || info.duke} onPress={() => void ruaj(async () => {
       await rpcSalloni('ruaj_informacionin',{emri:values.name,pershkrimi:values.description,adresa:values.address});
-      await info.rifresko();setEdited({});
+      await Promise.all([info.rifresko(), rifresko(true)]);setEdited({});
     })} />
     {!!mesazhi && <TekstSalloni>{mesazhi}</TekstSalloni>}
   </Faqja>;

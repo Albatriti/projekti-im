@@ -1,16 +1,18 @@
+import { cmimiTerminit } from '@/lib/cmimiTerminit';
 import ZhvendosTerminin from '@/components/salloni/ZhvendosTerminin';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { TekstSalloni } from '@/components/salloni/FaqjaESallonit';
 import TerminiPamja from '@/components/salloni/TerminiPamja';
 import Zgjedhja from '@/components/salloni/Zgjedhja';
 import Butoni from '@/components/ui/Butoni';
 import Fusha from '@/components/ui/Fusha';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { useToast } from '@/components/ui/Toast';
-import { useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
+import { useMundTeVeproje, useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
 import { arsyejaERefuzimit, dergoVendimin, llojiIGabimit, type Vendimi } from '@/lib/salloni/terminet';
 import { useKategoriteESallonit } from '@/lib/salloni/useKategoriteESallonit';
 import { gabimiISallonit, rpcSalloni, useLeximSalloni } from '@/lib/salloni/operacionet';
@@ -24,6 +26,11 @@ const arsyet = [
   'Shërbimi nuk është i disponueshëm.',
   'Arsye tjetër.',
 ];
+
+function etiketaECmimit(detajet: { booked_price?: number | null; current_price?: number | null }) {
+  const cmimi = cmimiTerminit(detajet.booked_price, detajet.current_price);
+  return cmimi.vlera ? `${cmimi.etiketa} · ${cmimi.vlera}` : cmimi.etiketa;
+}
 
 export default function DetajetETerminit() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -43,15 +50,16 @@ function kthehu() {
 function Detajet({ id }: { id: number }) {
   const stilet = useStilet();
   const n = useTema().tema.ngjyrat;
-  const { provoPerseri } = useQasjaESallonit();
+  const { qasja, provoPerseri } = useQasjaESallonit();
   const shfaqToast = useToast();
   const { terminet: [termini], duke, gabim, ngarko } = useTerminetESallonit(id);
   const kategorite = useKategoriteESallonit();
   const lexoShtese = useCallback((signal: AbortSignal) => rpcSalloni<{
-    completed_at: string | null; notes: string | null; can_complete: boolean;
+    completed_at: string | null; notes: string | null; can_complete: boolean; booked_price?: number | null; current_price?: number | null;
   } | null>('detajet_shtese_te_terminit', { termini_id: id }, signal), [id]);
   const shtese = useLeximSalloni(lexoShtese, true);
   const [dukePerfunduar, setDukePerfunduar] = useState(false);
+  const mundTeVeproje = useMundTeVeproje();
   const bllokimi = useRef(false);
   const [dukeVendosur, setDukeVendosur] = useState<Vendimi | null>(null);
   const [gabimi, setGabimi] = useState('');
@@ -63,7 +71,7 @@ function Detajet({ id }: { id: number }) {
   const veprime = termini?.status === 'ne_pritje' && !duke && !gabim;
 
   async function vendos(vendimi: Vendimi) {
-    if (!veprime || bllokimi.current || (vendimi === 'refuzuar' && (!arsyeja || arsyejaPlote.length > 300))) return;
+    if (!mundTeVeproje() || !veprime || bllokimi.current || (vendimi === 'refuzuar' && (!arsyeja || arsyejaPlote.length > 300))) return;
     setDukeVendosur(vendimi);
     setGabimi('');
     try {
@@ -89,7 +97,7 @@ function Detajet({ id }: { id: number }) {
   }
 
   async function perfundo() {
-    if (bllokimi.current) return;
+    if (!mundTeVeproje() || bllokimi.current) return;
     bllokimi.current = true;
     setDukePerfunduar(true);
     setGabimi('');
@@ -129,6 +137,7 @@ function Detajet({ id }: { id: number }) {
         gabimi="Kontrollo lidhjen dhe provo përsëri." onProvo={() => void ngarko('rifreskim')} />}
       {termini && <TerminiPamja completed={!!shtese.data?.completed_at} shfaqKrijimin termini={termini} kategoria={kategorite.find((k) => k.id === termini.category_id)?.name} />}
       {!!shtese.data?.notes && <Mesazhi>{'Shënim privat · ' + shtese.data.notes}</Mesazhi>}
+      {shtese.data && <TekstSalloni>{etiketaECmimit(shtese.data)}</TekstSalloni>}
       {shtese.data?.can_complete && <Butoni teksti="Shëno si të përfunduar"
           dukeNgarkuar={dukePerfunduar} onPress={() => Alert.alert('Përfundo terminin?', undefined, [
             { text: 'Kthehu', style: 'cancel' }, { text: 'Përfundo', onPress: () => void perfundo() },
@@ -146,7 +155,7 @@ function Detajet({ id }: { id: number }) {
         <Butoni teksti="Refuzo terminin" varianti="rrezik" joAktiv={dukeVendosur !== null}
           onPress={() => { setGabimi(''); setRefuzimi(true); }} />
       </>}
-      <Modal visible={refuzimi} transparent animationType="slide" onRequestClose={mbyllRefuzimin}>
+      <Modal visible={refuzimi && qasja === 'pronari'} transparent animationType="slide" onRequestClose={mbyllRefuzimin}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={stilet.mbulesa}>
           <SafeAreaView edges={['bottom']} style={stilet.paneli} accessibilityViewIsModal>
             <ScrollView contentContainerStyle={stilet.permbajtja} keyboardShouldPersistTaps="handled">

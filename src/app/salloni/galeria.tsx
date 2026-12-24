@@ -25,6 +25,7 @@ async function lexo(signal: AbortSignal) {
 export default function Galeria() {
   const lista = useLeximSalloni(lexo);
   const { duke, mesazhi, setMesazhi, ruaj } = useRuaj();
+  const [zgjedhur, setZgjedhur] = useState<Picker.ImagePickerAsset | null>(null);
   const [faza, setFaza] = useState('');
   const upload = useRef<AbortController | null>(null);
   useEffect(() => () => upload.current?.abort(), []);
@@ -33,8 +34,12 @@ export default function Galeria() {
     await ruaj(async () => {
       const picked = await Picker.launchImageLibraryAsync({ mediaTypes:['images'], base64:true, quality:1 });
       if (picked.canceled) return;
-      const foto = picked.assets[0];
+      setZgjedhur(picked.assets[0] ?? null);
+    }, '');
+  }
 
+  function ngarkoZgjedhjen(foto: Picker.ImagePickerAsset) {
+    void ruaj(async () => {
       if (!foto.base64 || foto.base64.length > 7_000_000) {
         setMesazhi('Zgjidh një foto JPG, PNG ose WebP deri në 5 MB.');
         throw new Error('invalid_image');
@@ -51,7 +56,9 @@ export default function Galeria() {
       try {
         await ngarkoFoton(path, bytes.buffer, mime, kerkesa.signal, (p) => setFaza('Po ngarkohet fotoja · ' + p + '%'));
         setFaza('Po publikohet fotoja…');
-        await rpcSalloni('menaxho_foton',{skedari:path,veprimi:'add'});
+        if (kerkesa.signal.aborted) return;
+        await rpcSalloni('menaxho_foton',{skedari:path,veprimi:'add'}, kerkesa.signal);
+        setZgjedhur(null);
       } finally {
         upload.current = null;
         if (!kerkesa.signal.aborted) { setFaza(''); await lista.rifresko(); }
@@ -71,7 +78,13 @@ export default function Galeria() {
   }
   return <Faqja title="Galeria" duke={lista.duke} gabim={lista.gabim} rifresko={lista.rifresko}>
     <Butoni teksti="Kthehu" varianti="tekst" onPress={() => router.replace('/salloni/me-shume')} />
-    <Butoni teksti="Ngarko foto" dukeNgarkuar={duke} onPress={() => void fotoERe()} />
+    <Butoni teksti="Zgjidh foto" dukeNgarkuar={duke} onPress={() => void fotoERe()} />
+    {zgjedhur && <KarteSalloni>
+      <Image source={{ uri: zgjedhur.uri }} contentFit="contain" accessibilityLabel="Fotoja e zgjedhur"
+        style={{ width: '100%', aspectRatio: 1.6 }} />
+      <Butoni teksti="Publiko foton" joAktiv={duke} onPress={() => ngarkoZgjedhjen(zgjedhur)} />
+      <Butoni teksti="Anulo zgjedhjen" varianti="tekst" joAktiv={duke} onPress={() => setZgjedhur(null)} />
+    </KarteSalloni>}
     <TekstSalloni>JPG, PNG ose WebP · deri në 5 MB.</TekstSalloni>
     {!!faza && <TekstSalloni>{faza}</TekstSalloni>}
     {!!mesazhi && <TekstSalloni>{mesazhi}</TekstSalloni>}

@@ -1,3 +1,4 @@
+import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
@@ -21,7 +22,8 @@ function model(kind: string): Omit<Rregulli, 'id'> {
 export default function Orari() {
   const { pamja } = useLocalSearchParams<{ pamja?: string }>();
   const { data, duke, gabim, rifresko } = useLeximSalloni(lexo, true);
-  const { provoPerseri } = useQasjaESallonit();
+  const { rifresko: rifreskoPublik } = useInformacioninPublik();
+  const { qasja, provoPerseri } = useQasjaESallonit();
   const kategorite = useKategoriteESallonit();
   const [f, setF] = useState<Omit<Rregulli, 'id'>>(() => model(pamja === 'bllokime' ? 'block' : 'weekly'));
   const [id, setId] = useState<number>();
@@ -30,7 +32,7 @@ export default function Orari() {
   const lock = useRef(false);
 
   async function ruaj(hiq?: number) {
-    if (lock.current) return;
+    if (qasja !== 'pronari' || lock.current) return;
     lock.current = true;
     setRuajtja(true);
     setMesazhi('');
@@ -44,7 +46,7 @@ export default function Orari() {
       });
       setMesazhi(hiq ? 'Rregulli u hoq.' : 'Orari u ruajt.');
       setId(undefined);
-      await rifresko();
+      await Promise.all([rifresko(), rifreskoPublik(true)]);
     } catch (e) {
       if (llojiIGabimit(e) === 'qasja') provoPerseri();
       else setMesazhi(gabimiISallonit(e));

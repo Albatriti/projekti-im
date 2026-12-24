@@ -8,7 +8,7 @@ import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat
 
 // Informacionet e sallonit në Kreu. Çdo buton del vetëm kur e dimë të dhënën
 // (konfigurimi qendror): pa telefon s'ka "Telefono", pa lokacion s'ka "Harta".
-export default function InfoESallonit({ info }: { info?: InfoSalloni | null }) {
+export default function InfoESallonit({ info, orari }: { info?: InfoSalloni | null; orari: string }) {
   const styles = useStilet();
   const n = useTema().tema.ngjyrat;
 
@@ -29,7 +29,7 @@ export default function InfoESallonit({ info }: { info?: InfoSalloni | null }) {
     <View style={styles.karta}>
       {(info?.description ?? salloni.pershkrimi) && <Text style={styles.pershkrimi}>{info?.description ?? salloni.pershkrimi}</Text>}
       <Rreshti ikona="vendi" teksti={vendi} />
-      <Rreshti ikona="ora" teksti={salloni.orari} />
+      <Rreshti ikona="ora" teksti={orari} />
       {salloni.email && <Rreshti ikona="emaili" teksti={salloni.email} />}
 
       {veprimet.length > 0 && (

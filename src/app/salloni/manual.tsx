@@ -9,7 +9,7 @@ import Fusha from '@/components/ui/Fusha';
 import { useToast } from '@/components/ui/Toast';
 import { merrSherbimet } from '@/data/api';
 import { kohezgjatja } from '@/lib/koha';
-import { useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
+import { useMundTeVeproje, useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
 import { ditaESallonit, gabimiISallonit, oraESallonit, rpcSalloni, shtoDite, useLeximSalloni, type OraELire } from '@/lib/salloni/operacionet';
 import { llojiIGabimit } from '@/lib/salloni/terminet';
 import { useKategoriteESallonit } from '@/lib/salloni/useKategoriteESallonit';
@@ -24,6 +24,7 @@ export default function TerminManual() {
   const [shenime, setShenime] = useState('');
   const [ruajtja, setRuajtja] = useState(false);
   const [gabimi, setGabimi] = useState('');
+  const mundTeVeproje = useMundTeVeproje();
   const lock = useRef(false);
   const { provoPerseri } = useQasjaESallonit();
   const toast = useToast();
@@ -37,7 +38,7 @@ export default function TerminManual() {
   const zgjedhur = oraret.data?.some((r) => r.starts_at === ora);
 
   async function ruaj() {
-    if (!sherbimi || !ora || !zgjedhur || lock.current || emri.trim().length < 2) return;
+    if (!mundTeVeproje() || !sherbimi || !ora || !zgjedhur || lock.current || emri.trim().length < 2) return;
     lock.current = true; setRuajtja(true); setGabimi('');
     try {
       const krijuar = await rpcSalloni<number>('shto_termin_manual', { sherbimi: sherbimi.id, fillimi: ora, emri, shenime });

@@ -1,3 +1,4 @@
+import { cmimiTerminit } from '@/lib/cmimiTerminit';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 
@@ -8,7 +9,7 @@ import { ditaESallonit, rpcSalloni, useLeximSalloni } from '@/lib/salloni/operac
 
 type Klienti = { handle:number; name:string|null; appointments:number; visits:number;
   last_visit:string|null; next_appointment:string|null; manual:boolean };
-type Vizita = { id:number; starts_at:string; service_name:string; status:string; completed_at:string|null; booked_price:number|null };
+type Vizita = { id:number; starts_at:string; service_name:string; status:string; completed_at:string|null; booked_price:number|null; current_price?:number|null };
 
 function data(t: string|null) { return t ? ditaESallonit(new Date(t)) : '—'; }
 export default function Klientet() {
@@ -51,11 +52,14 @@ function Historia({ klienti,mbyll }:{klienti:Klienti;mbyll:()=>void}) {
     {lista.duke && <TekstSalloni>Po ngarkohet historia…</TekstSalloni>}
     {lista.gabim && <Butoni teksti="Provo përsëri" onPress={() => void lista.rifresko()} />}
     {lista.data?.length===0 && <TekstSalloni>Nuk ka termine në këtë faqe.</TekstSalloni>}
-    {lista.data?.map(v => <KarteSalloni key={v.id}>
+    {lista.data?.map(v => {
+      const cmimi = cmimiTerminit(v.booked_price, v.current_price);
+      return <KarteSalloni key={v.id}>
       <TekstSalloni>{data(v.starts_at)} · {v.service_name} · {v.completed_at?'Përfunduar':statuset[v.status]}</TekstSalloni>
-      {v.booked_price != null && <TekstSalloni>Çmimi i rezervuar · {v.booked_price} €</TekstSalloni>}
+      <TekstSalloni>{[cmimi.etiketa, cmimi.vlera].filter(Boolean).join(' · ')}</TekstSalloni>
       <Butoni teksti="Shiko terminin" varianti="tekst" onPress={() => router.push({pathname:'/salloni/termini/[id]',params:{id:String(v.id)}})} />
-    </KarteSalloni>)}
+      </KarteSalloni>;
+    })}
     <GrupSalloni>
       {pas && <Butoni teksti="Faqja e parë" varianti="tekst" onPress={()=>setPas(undefined)} />}
       {lista.data?.length===50 && <Butoni teksti="Faqja tjetër" varianti="dytesor" onPress={()=>setPas(lista.data?.at(-1))} />}
