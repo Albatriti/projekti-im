@@ -1,5 +1,13 @@
 # Salon management progress
 
+## PR #2 review stabilization
+
+- Background and inactive events previously replaced the owner navigator with the role-check screen. Verified owners now retain mounted routes and drafts in memory. Revalidation hides the branch from view, touch and accessibility, and clears it on confirmed denial, invalid session, logout or account change. Temporary failures offer retry. Gallery selection previews the asset and requires a separate publish action.
+- Older appointment screens omitted null snapshot prices. They now distinguish booked price, current service price and unavailable price. The old-schema customer fallback remains available. Financial totals still use recorded snapshots.
+- Customer screens and new local reminders use shared public salon information. Home and Profile share regular hours and today's exceptions. The public hours endpoint reuses the database scheduling engine and exposes per-category opening intervals.
+- TypeScript, Expo lint, 102 Jest tests, Android bundle export, and disposable PostgreSQL authorization, scheduling, concurrency, catalog, Phase 9 and review assertions passed. Lifecycle and picker tests use mocks with mounted React components. See [the final audit and physical retest checklist](FINAL_AUDIT.md).
+- Migration `20261222001000_public_hours_and_appointment_display.sql` was tested locally only. Neither hosted project was changed. Deploy the migration only after separate approval and a compatibility review.
+
 ## Owner access fix and physical iPhone acceptance
 
 - The owner membership check previously ran only inside the owner area. Login returned all accounts to the customer interface, and the profile offered no route into owner management. The app now opens the owner dashboard after verified sign-in. **Profili → Menaxho sallonin** gives existing owner sessions a second entry. Customer navigation and protected routes remain in place.

@@ -1,5 +1,26 @@
 # Salon management final audit
 
+## PR #2 review stabilization
+
+On backgrounding, the previous role check unmounted the owner routes. The owner stack now stays mounted for a previously verified owner while an opaque gate blocks the retained content and actions. Foregrounding revalidates membership. Explicit denial and invalid sessions discard the protected state, and abandoned requests cannot authorize a different account. Drafts live in memory and are lost if the operating system ends the process.
+
+Older bookings now display a clearly labeled current price when the snapshot is absent and the authorized service price is visible. Zero prices count as valid. Analytics continue to use snapshots. Gallery selection and publishing are separate, and dismissing the picker has no upload side effect. The shared salon-information reader deduplicates refreshes and uses the current name across booking, profiles, sign-in and new reminders.
+
+`20261222001000_public_hours_and_appointment_display.sql` adds a read-only public hours projection using the existing schedule engine and extends owner-only appointment price projections. No private schedule rows, customer data, or booking occupancy are added to the public response. RLS and owner RPC checks remain in force. Until this migration is approved and deployed, public hours show an unavailable state and owner price views can only display fields returned by the older contract. The shared project still requires a compatibility review. Migration `000000` is for a fresh database.
+
+TypeScript, Expo lint, Android export and **102 Jest tests** passed, including mounted React lifecycle and gallery tests with mocked native inputs and Auth. Disposable PostgreSQL passed authorization, search, schedule, concurrency, catalog, Phase 9 and review checks. Those checks do not establish physical-device behavior for these fixes. The prior iPhone acceptance below predates them.
+
+### Ritestim në iPhone të Leartit dhe Samsung të Albatritit
+
+Përdorni `npx expo start --go --clear` dhe një mjedis prove të autorizuar. Testet e orarit publik dhe çmimit aktual në anën e pronarit kërkojnë migrimin `001000` në atë mjedis, me miratim të veçantë.
+
+1. Te **Termin manual**, plotësoni emrin, datën dhe orën. Kaloni në një aplikacion tjetër dhe kthehuni. Duhet të hapet i njëjti formular me të njëjtat vlera pas verifikimit. Pa internet, formulari mbetet i fshehur deri sa **Provo përsëri** të verifikojë qasjen.
+2. Te **Galeria**, hapni zgjedhësin e fotove me dhe pa leje të mëparshme. Anulimi kthen te Galeria pa ngarkuar asgjë. Zgjedhja shfaq parapamjen. Vetëm **Publiko foton** ngarkon një kopje.
+3. Hapni një termin të vjetër dhe një të ri. I vjetri tregon **Çmimi aktual** nëse është i dukshëm. I riu tregon **Çmimi i rezervuar** edhe kur ndryshon çmimi i shërbimit. Kur mungojnë të dy, del **Çmimi i padisponueshëm**.
+4. Ndryshoni emrin e sallonit në mjedisin e provës. Rihapni **Kreu**, **Profili**, rezervimin, detajet dhe konfirmimin. Emri i ri duhet të jetë i njëjtë. Ndryshoni një ditë javore dhe shtoni pushim ose mbyllje. Kreu dhe Profili duhet të dallojnë orarin javor nga përjashtimi i sotëm dhe kategoritë.
+5. Me një llogari prove të autorizuar, hiqni rolin e pronarit ndërsa aplikacioni është në sfond. Pas kthimit, paneli dhe drafti nuk duhet të jenë të arritshëm. Provojeni edhe pas daljes nga llogaria dhe hyrjes si kliente.
+6. Si kliente, krijoni një termin dhe kontrolloni pritjen. Si pronar, miratojeni. Numri në pritje duhet të ulet, ndërsa klientja duhet të shohë statusin e ri dhe njoftimin.
+
 ## Physical iPhone results
 
 Leart reported that Expo Go on a physical iPhone verified owner identification, access to salon management and all five owner tabs. All 11 steps of the customer-to-owner booking workflow passed, including appointment creation, owner approval, pending-count update, customer status synchronization and notification receipt. The test used the independent Supabase project `zmhbnvkkrsztwseonqer`. The current UI was accepted and visual improvements were deferred.
