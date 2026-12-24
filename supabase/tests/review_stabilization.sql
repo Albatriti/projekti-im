@@ -38,6 +38,7 @@ end $$;
 reset role;
 -- Create one synthetic legacy booking after the snapshot migration, within this rollback-only fixture.
 alter table public.appointments disable trigger appointments_snapshot_service;
+alter table public.appointments disable trigger appointments_limit_customer;
 insert into public.appointments(service_id,klienti_id,starts_at,ends_at,status)
 select id,'00000000-0000-0000-0000-000000000002',
        (d+time '10:00') at time zone 'Europe/Belgrade',
@@ -46,6 +47,7 @@ from public.services cross join (select date_trunc('week',now() at time zone 'Eu
 where name='Prerje flokësh'
 returning id \gset
 alter table public.appointments enable trigger appointments_snapshot_service;
+alter table public.appointments enable trigger appointments_limit_customer;
 select set_config('fixit.review.legacy',:'id',true);
 set local role authenticated;
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
