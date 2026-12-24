@@ -1,68 +1,80 @@
-import { cmimiTerminit } from '@/lib/cmimiTerminit';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import Faqja, { GrupSalloni, KarteSalloni, TekstSalloni, TitullSalloni } from '@/components/salloni/FaqjaESallonit';
+import Faqja from '@/components/salloni/KornizaSallonit';
+import PaneliSallonit from '@/components/salloni/PaneliSallonit';
+import { Avatari, Bosh, Kerkimi, ListaNeKarte, Mesazhi, Rreshti } from '@/components/salloni/Pjeset';
+import { pamjaEStatusit } from '@/components/terminet/statusi';
 import Butoni from '@/components/ui/Butoni';
-import Fusha from '@/components/ui/Fusha';
-import { ditaESallonit, rpcSalloni, useLeximSalloni } from '@/lib/salloni/operacionet';
+import { SkeletonLista } from '@/components/ui/Skeleton';
+import type { Statusi } from '@/data/api';
+import { cmimiTerminit } from '@/lib/cmimiTerminit';
+import { ditaMeFjale } from '@/lib/salloni/datat';
+import { ditaESallonit, oraESallonit, rpcSalloni, useLeximSalloni } from '@/lib/salloni/operacionet';
+import { useTema } from '@/theme/Tema';
 
-type Klienti = { handle:number; name:string|null; appointments:number; visits:number;
-  last_visit:string|null; next_appointment:string|null; manual:boolean };
-type Vizita = { id:number; starts_at:string; service_name:string; status:string; completed_at:string|null; booked_price:number|null; current_price?:number|null };
+type Klienti = { handle: number; name: string | null; appointments: number; visits: number;
+  last_visit: string | null; next_appointment: string | null; manual: boolean };
+type Vizita = { id: number; starts_at: string; service_name: string; status: Statusi; completed_at: string | null;
+  booked_price: number | null; current_price?: number | null };
 
-function data(t: string|null) { return t ? ditaESallonit(new Date(t)) : '—'; }
-export default function Klientet() {
-  const [teksti,setTeksti]=useState('');
-  const [kerkimi,setKerkimi]=useState('');
-  const [pas,setPas]=useState<number|null>(null);
-  const [klienti,setKlienti]=useState<Klienti>();
-  const lexo=useCallback((s:AbortSignal)=>rpcSalloni<Klienti[]>('klientet_e_sallonit',{kerkimi,pas},s),[kerkimi,pas]);
-  const lista=useLeximSalloni(lexo, true);
-  return <Faqja title="Klientët" duke={lista.duke} gabim={lista.gabim} rifresko={lista.rifresko}>
-    <Butoni teksti="Kthehu" varianti="tekst" onPress={() => router.replace('/salloni/me-shume')} />
-    {klienti ? <Historia key={klienti.handle} klienti={klienti} mbyll={() => setKlienti(undefined)} /> : <>
-      <Fusha etiketa="Kërko sipas emrit" value={teksti} maxLength={100} onChangeText={setTeksti}
-        onSubmitEditing={() => {setKerkimi(teksti);setPas(null);}} />
-      <Butoni teksti="Kërko" varianti="dytesor" onPress={() => {setKerkimi(teksti);setPas(null);}} />
-      {lista.data?.map(k => <KarteSalloni key={k.handle}>
-        <TitullSalloni>{k.name ?? 'Emër i paplotësuar'}{k.manual ? ' · Manual' : ''}</TitullSalloni>
-        <TekstSalloni>{k.visits} vizita të kryera · {k.appointments} termine gjithsej</TekstSalloni>
-        <TekstSalloni>E fundit · {data(k.last_visit)} · E ardhshmja · {data(k.next_appointment)}</TekstSalloni>
-        <Butoni teksti="Historia e termineve" varianti="tekst" onPress={() => setKlienti(k)} />
-      </KarteSalloni>)}
-      {lista.data?.length===0 && <TekstSalloni>Nuk ka klientë për këtë kërkim.</TekstSalloni>}
-      <GrupSalloni>
-        {pas!==null && <Butoni teksti="Faqja e parë" varianti="tekst" onPress={() => setPas(null)} />}
-        {lista.data?.length===50 && <Butoni teksti="Faqja tjetër" varianti="dytesor" onPress={() => setPas(lista.data?.at(-1)?.handle ?? null)} />}
-      </GrupSalloni>
-    </>}
-  </Faqja>;
+const MADHESIA = 50;
+const dita = (t: string) => ditaMeFjale(ditaESallonit(new Date(t)));
+
+function pershkrimi(k: Klienti) {
+  const vizita = k.visits === 1 ? '1 vizitë' : `${k.visits} vizita`;
+  if (k.next_appointment) return `${vizita} · vjen ${dita(k.next_appointment).toLowerCase()}`;
+  if (k.last_visit) return `${vizita} · e fundit ${dita(k.last_visit).toLowerCase()}`;
+  return `${vizita} · ${k.appointments} ${k.appointments === 1 ? 'rezervim' : 'rezervime'}`;
 }
-const statuset: Record<string,string> = {ne_pritje:'Në pritje', konfirmuar:'Konfirmuar', refuzuar:'Refuzuar', anuluar:'Anuluar'};
-function Historia({ klienti,mbyll }:{klienti:Klienti;mbyll:()=>void}) {
-  const [pas,setPas]=useState<Vizita>();
-  const lexo=useCallback((s:AbortSignal)=>rpcSalloni<Vizita[]>('historia_e_klientit',{
-    termini:klienti.handle,pas_koha:pas?.starts_at ?? null,pas_id:pas?.id ?? null,
-  },s),[klienti.handle,pas]);
-  const lista=useLeximSalloni(lexo, true);
+
+export default function Klientet() {
+  const [kerkimi, setKerkimi] = useState('');
+  const [pas, setPas] = useState<number | null>(null);
+  const [klienti, setKlienti] = useState<Klienti | null>(null);
+  const lexo = useCallback((s: AbortSignal) => rpcSalloni<Klienti[]>('klientet_e_sallonit', { kerkimi, pas }, s), [kerkimi, pas]);
+  const lista = useLeximSalloni(lexo, true);
+
+  return (
+    <Faqja title="Klientet" mbrapa="/salloni/me-shume" duke={lista.duke} gabim={lista.gabim} rifresko={lista.rifresko}>
+      <Kerkimi etiketa="Kërko sipas emrit" onKerko={(t) => { setKerkimi(t); setPas(null); }} />
+      {!lista.data && lista.duke && <SkeletonLista />}
+      {!!lista.data?.length && <ListaNeKarte>
+        {lista.data.map((k) => <Rreshti key={k.handle} para={<Avatari emri={k.name} />} teksti={k.name ?? 'Pa emër'}
+          pershkrimi={pershkrimi(k)} onPress={() => setKlienti(k)} />)}
+      </ListaNeKarte>}
+      {lista.data?.length === 0 && (kerkimi
+        ? <Bosh ikona="kerko" titulli="Asnjë klientë me këtë emër" />
+        : <Bosh ikona="njerez" titulli="Ende nuk ka klientë" teksti="Shfaqen këtu pas rezervimit të parë." />)}
+      {lista.data?.length === MADHESIA && <Butoni teksti="Faqja tjetër" varianti="dytesor" iPlote onPress={() => setPas(lista.data?.at(-1)?.handle ?? null)} />}
+      {pas !== null && <Butoni teksti="Kthehu te fillimi" varianti="tekst" onPress={() => setPas(null)} />}
+
+      <PaneliSallonit dukshem={!!klienti} onMbyll={() => setKlienti(null)} titulli={klienti?.name ?? 'Pa emër'}
+        pershkrimi={klienti ? `${pershkrimi(klienti)}${klienti.manual ? ' · shtuar nga salloni' : ''}` : undefined}>
+        {(mbyll) => klienti && <Historia key={klienti.handle} klienti={klienti}
+          hap={(id) => mbyll(() => router.push({ pathname: '/salloni/termini/[id]', params: { id: String(id) } }))} />}
+      </PaneliSallonit>
+    </Faqja>
+  );
+}
+
+function Historia({ klienti, hap }: { klienti: Klienti; hap: (id: number) => void }) {
+  const n = useTema().tema.ngjyrat;
+  const [pas, setPas] = useState<Vizita>();
+  const lexo = useCallback((s: AbortSignal) => rpcSalloni<Vizita[]>('historia_e_klientit', {
+    termini: klienti.handle, pas_koha: pas?.starts_at ?? null, pas_id: pas?.id ?? null,
+  }, s), [klienti.handle, pas]);
+  const { data, duke, gabim, rifresko } = useLeximSalloni(lexo, true);
   return <>
-    <Butoni teksti="Lista e klientëve" varianti="tekst" onPress={mbyll} />
-    <TitullSalloni>{klienti.name ?? 'Emër i paplotësuar'}</TitullSalloni>
-    {lista.duke && <TekstSalloni>Po ngarkohet historia…</TekstSalloni>}
-    {lista.gabim && <Butoni teksti="Provo përsëri" onPress={() => void lista.rifresko()} />}
-    {lista.data?.length===0 && <TekstSalloni>Nuk ka termine në këtë faqe.</TekstSalloni>}
-    {lista.data?.map(v => {
-      const cmimi = cmimiTerminit(v.booked_price, v.current_price);
-      return <KarteSalloni key={v.id}>
-      <TekstSalloni>{data(v.starts_at)} · {v.service_name} · {v.completed_at?'Përfunduar':statuset[v.status]}</TekstSalloni>
-      <TekstSalloni>{[cmimi.etiketa, cmimi.vlera].filter(Boolean).join(' · ')}</TekstSalloni>
-      <Butoni teksti="Shiko terminin" varianti="tekst" onPress={() => router.push({pathname:'/salloni/termini/[id]',params:{id:String(v.id)}})} />
-      </KarteSalloni>;
-    })}
-    <GrupSalloni>
-      {pas && <Butoni teksti="Faqja e parë" varianti="tekst" onPress={()=>setPas(undefined)} />}
-      {lista.data?.length===50 && <Butoni teksti="Faqja tjetër" varianti="dytesor" onPress={()=>setPas(lista.data?.at(-1))} />}
-    </GrupSalloni>
+    {!data && duke && <SkeletonLista />}
+    {gabim && <><Mesazhi gabim>Historia nuk u ngarkua.</Mesazhi><Butoni teksti="Provo përsëri" varianti="dytesor" iPlote onPress={() => void rifresko()} /></>}
+    {!!data?.length && <ListaNeKarte>
+      {data.map((v) => <Rreshti key={v.id} teksti={v.service_name} vlera={cmimiTerminit(v.booked_price, v.current_price).vlera ?? undefined}
+        pershkrimi={`${dita(v.starts_at)} · ${oraESallonit(v.starts_at)}\n${v.completed_at ? 'I kryer' : pamjaEStatusit(v.status, n).teksti}`}
+        zbehte={v.status === 'anuluar' || v.status === 'refuzuar'} onPress={() => hap(v.id)} />)}
+    </ListaNeKarte>}
+    {data?.length === 0 && <Mesazhi>Nuk ka më termine.</Mesazhi>}
+    {data?.length === MADHESIA && <Butoni teksti="Më të vjetrat" varianti="dytesor" iPlote onPress={() => setPas(data.at(-1))} />}
+    {pas && <Butoni teksti="Kthehu te më të rejat" varianti="tekst" iPlote onPress={() => setPas(undefined)} />}
   </>;
 }

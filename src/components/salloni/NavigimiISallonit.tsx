@@ -9,6 +9,7 @@ export default function NavigimiISallonit({ qasja }: { qasja: GjendjaEQasjes }) 
       <Stack.Protected guard={qasja === 'pronari'}>
         <Stack.Screen name="(pronari)" />
         <Stack.Screen name="menaxhimi" />
+        <Stack.Screen name="sherbimet" />
         <Stack.Screen name="orari" />
         <Stack.Screen name="manual" />
         <Stack.Screen name="galeria" />

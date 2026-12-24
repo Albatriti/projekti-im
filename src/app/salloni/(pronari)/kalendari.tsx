@@ -1,72 +1,93 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Text, View } from 'react-native';
 
-import Faqja, { GrupSalloni, KarteSalloni, TekstSalloni, TitullSalloni } from '@/components/salloni/FaqjaESallonit';
-import TerminiPamja from '@/components/salloni/TerminiPamja';
-import Zgjedhja from '@/components/salloni/Zgjedhja';
-import Butoni from '@/components/ui/Butoni';
-import { merrSherbimet } from '@/data/api';
-import { ditaESallonit, oraESallonit, rpcSalloni, shtoDite, useLeximSalloni, type Kalendari } from '@/lib/salloni/operacionet';
+import Faqja, { ButonIkone } from '@/components/salloni/KornizaSallonit';
+import KartaMeVeprime from '@/components/salloni/KartaMeVeprime';
+import PaneliSallonit from '@/components/salloni/PaneliSallonit';
+import { Bosh, ListaNeKarte, Rreshti, Seksioni } from '@/components/salloni/Pjeset';
+import { JavaEPlote, KalendariMujor, Shigjeta } from '@/components/salloni/ZgjedhesitEKohes';
+import Zgjedhja, { RreshtZgjedhjesh } from '@/components/salloni/Zgjedhja';
+import { dataShkurt } from '@/lib/koha';
+import { ditaMeFjale, fillimiIJaves, siData } from '@/lib/salloni/datat';
+import { ditaESallonit, oraESallonit, rpcSalloni, shtoDite, useLeximSalloni, type Kalendari, type Perioda } from '@/lib/salloni/operacionet';
 import { useKategoriteESallonit } from '@/lib/salloni/useKategoriteESallonit';
+import { useTani } from '@/lib/salloni/useTani';
+import { krijoStilet } from '@/theme/Tema';
+import { tipografia } from '@/theme/tokenat';
 
-const llojet: Record<string, string> = { block: 'Bllokim', break: 'Pushim', holiday: 'Festë' };
-function intervalet(vlera: [string, string][]) {
-  return vlera.map(([a, b]) => oraESallonit(a) + '–' + oraESallonit(b)).join(' · ') || 'Asnjë';
+const llojet: Record<string, string> = { block: 'Bllokuar', break: 'Pushim', holiday: 'Festë' };
+const intervalet = (vlera: [string, string][]) => vlera.map(([a, b]) => `${oraESallonit(a)}–${oraESallonit(b)}`).join(', ');
+
+function pershkrimiIPeriudhes(p: Perioda) {
+  if (!p.open.length) return p.blocked.length ? `Mbyllur · ${llojet[p.blocked[0].kind]}` : 'Mbyllur';
+  const lira = p.available.length ? `Të lira: ${intervalet(p.available)}` : 'Plot';
+  const bllokuar = p.blocked.map((b) => `${llojet[b.kind]} ${b.opens.slice(0, 5)}–${b.closes.slice(0, 5)}`);
+  return [lira, ...bllokuar].join('\n');
 }
 
+// Java lart, dita poshtë. Java lexohet e tëra një herë, prandaj ndërrimi i ditës është i menjëhershëm.
 export default function KalendariESallonit() {
+  const s = useStilet();
   const [dita, setDita] = useState(() => ditaESallonit());
-  const [dite, setDite] = useState(1);
   const [kategoria, setKategoria] = useState<number | null>(null);
-  const [sherbimi, setSherbimi] = useState<number | null>(null);
+  const [zgjedhDaten, setZgjedhDaten] = useState(false);
   const kategorite = useKategoriteESallonit();
-  const { data: sherbimet } = useLeximSalloni(merrSherbimet);
+  const tani = useTani();
+  const sot = ditaESallonit(new Date(tani));
+  const java = fillimiIJaves(dita);
   const lexo = useCallback((signal: AbortSignal) => rpcSalloni<Kalendari>(
-    'kalendari_i_sallonit', { nga: dita, dite, kategoria, sherbimi }, signal,
-  ), [dita, dite, kategoria, sherbimi]);
+    'kalendari_i_sallonit', { nga: java, dite: 7, kategoria, sherbimi: null }, signal,
+  ), [java, kategoria]);
   const { data, duke, gabim, rifresko } = useLeximSalloni(lexo, true);
-  const ditet = Array.from({ length: dite }, (_, i) => shtoDite(dita, i));
 
-  return <Faqja title="Kalendari" duke={duke} gabim={gabim} rifresko={rifresko}>
-    <TekstSalloni>{dita}{dite > 1 ? ' – ' + ditet.at(-1) : ''} · Ora e sallonit</TekstSalloni>
-    <GrupSalloni>
-      <Butoni teksti="Mbrapa" varianti="dytesor" onPress={() => setDita(shtoDite(dita, -dite))} />
-      <Butoni teksti="Sot" varianti="dytesor" onPress={() => setDita(ditaESallonit())} />
-      <Butoni teksti="Para" varianti="dytesor" onPress={() => setDita(shtoDite(dita, dite))} />
-    </GrupSalloni>
-    <GrupSalloni>
-      <Zgjedhja teksti="Ditë" zgjedhur={dite === 1} onPress={() => setDite(1)} />
-      <Zgjedhja teksti="Javë" zgjedhur={dite === 7} onPress={() => setDite(7)} />
-      <Butoni teksti="Termin manual" varianti="tekst" onPress={() => router.push({ pathname: '/salloni/manual', params: { dita } })} />
-    </GrupSalloni>
-    <TitullSalloni>Kategoria</TitullSalloni>
-    <GrupSalloni>
-      <Zgjedhja teksti="Të gjitha" zgjedhur={kategoria === null} onPress={() => { setKategoria(null); setSherbimi(null); }} />
-      {kategorite.map((k) => <Zgjedhja key={k.id} teksti={k.name} zgjedhur={kategoria === k.id}
-        onPress={() => { setKategoria(k.id); setSherbimi(null); }} />)}
-    </GrupSalloni>
-    <TitullSalloni>Shërbimi</TitullSalloni>
-    <GrupSalloni>
-      <Zgjedhja teksti="Të gjitha shërbimet" zgjedhur={sherbimi === null} onPress={() => setSherbimi(null)} />
-      {sherbimet?.filter((s) => kategoria === null || s.category_id === kategoria).map((s) =>
-        <Zgjedhja key={s.id} teksti={s.name} zgjedhur={sherbimi === s.id} onPress={() => setSherbimi(s.id)} />)}
-    </GrupSalloni>
-    {data && ditet.map((day) => {
-      const terminet = data.appointments.filter((t) =>
-        ditaESallonit(new Date(t.starts_at)) <= day && ditaESallonit(new Date(Date.parse(t.ends_at)-1)) >= day);
-      return <KarteSalloni key={day}>
-        <TitullSalloni>{day}</TitullSalloni>
-        {data.periods.filter((p) => p.day === day).map((p) => <KarteSalloni key={p.category_id}>
-          <TitullSalloni>{p.category_name}</TitullSalloni>
-          <TekstSalloni>Orari i punës · {intervalet(p.open)}</TekstSalloni>
-          <TekstSalloni>Periudhat e lira · {intervalet(p.available)}</TekstSalloni>
-          {p.blocked.map((b, i) => <TekstSalloni key={i}>{llojet[b.kind]} · {b.opens.slice(0,5)}–{b.closes.slice(0,5)}</TekstSalloni>)}
-        </KarteSalloni>)}
-        {!terminet.length && <TekstSalloni>Nuk ka termine për këtë ditë.</TekstSalloni>}
-        {terminet.map((t) => <TerminiPamja key={t.id} termini={t} completed={!!t.completed_at}
-          kategoria={kategorite.find((k) => k.id === t.category_id)?.name}
-          onPress={() => router.push({ pathname: '/salloni/termini/[id]', params: { id: String(t.id) } })} />)}
-      </KarteSalloni>;
-    })}
-  </Faqja>;
+  const terminet = (d: string) => data?.appointments.filter((t) =>
+    (t.status === 'konfirmuar' || t.status === 'ne_pritje') && ditaESallonit(new Date(t.starts_at)) === d) ?? [];
+  const eDites = terminet(dita);
+  const periudhat = data?.periods.filter((p) => p.day === dita) ?? [];
+  const mbyllur = !!periudhat.length && periudhat.every((p) => !p.open.length);
+  const shto = () => router.push({ pathname: '/salloni/manual', params: { dita } });
+
+  return (
+    <Faqja title="Kalendari" duke={duke} gabim={gabim} rifresko={rifresko}
+      veprimet={<ButonIkone ikona="kalendari" etiketa="Zgjidh një datë" onPress={() => setZgjedhDaten(true)} />}>
+      <View style={s.java}>
+        <Shigjeta ikona="majtas" etiketa="Java e kaluar" onPress={() => setDita(shtoDite(dita, -7))} />
+        <Text style={s.javaTeksti} accessibilityLiveRegion="polite">
+          {dataShkurt(siData(java))} – {dataShkurt(siData(shtoDite(java, 6)))}
+        </Text>
+        <Shigjeta ikona="djathtas" etiketa="Java tjetër" onPress={() => setDita(shtoDite(dita, 7))} />
+      </View>
+      <JavaEPlote nga={java} vlera={dita} onZgjidh={setDita} sa={(d) => terminet(d).length} />
+      <RreshtZgjedhjesh>
+        {dita !== sot && <Zgjedhja teksti="Kthehu te sot" ikona="kalendari" zgjedhur={false} onPress={() => setDita(sot)} />}
+        <Zgjedhja teksti="Të gjitha" zgjedhur={kategoria === null} onPress={() => setKategoria(null)} />
+        {kategorite.map((k) => <Zgjedhja key={k.id} teksti={k.name} zgjedhur={kategoria === k.id} onPress={() => setKategoria(k.id)} />)}
+      </RreshtZgjedhjesh>
+
+      <Seksioni titulli={ditaMeFjale(dita, sot)} veprimi={dita >= sot && !mbyllur ? 'Shto termin' : undefined} onVeprimi={shto} />
+      {eDites.map((t) => <KartaMeVeprime key={t.id} termini={t} completed={!!t.completed_at} tani={tani} rifresko={rifresko}
+        kategoria={kategorite.find((k) => k.id === t.category_id)?.name} />)}
+      {data && !eDites.length && <Bosh ikona={mbyllur ? 'bllokuar' : 'kalendari'}
+        titulli={mbyllur ? 'Salloni është i mbyllur' : 'Asnjë termin'}
+        teksti={mbyllur ? 'Këtë ditë klientet nuk mund të rezervojnë.' : undefined} />}
+
+      {!!periudhat.length && !mbyllur && <>
+        <Seksioni titulli="Orët e lira" veprimi="Ndrysho orarin" onVeprimi={() => router.push('/salloni/orari')} />
+        <ListaNeKarte>
+          {periudhat.map((p) => <Rreshti key={p.category_id} kategoria={p.category_name} teksti={p.category_name}
+            pershkrimi={pershkrimiIPeriudhes(p)} />)}
+        </ListaNeKarte>
+      </>}
+
+      <PaneliSallonit dukshem={zgjedhDaten} onMbyll={() => setZgjedhDaten(false)} titulli="Shko te data">
+        {(mbyll) => <KalendariMujor vlera={dita} onZgjidh={(d) => { setDita(d); mbyll(); }} />}
+      </PaneliSallonit>
+    </Faqja>
+  );
 }
+
+const useStilet = krijoStilet((n) => ({
+  java: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  javaTeksti: { ...tipografia.emriSherbimit, color: n.teksti },
+}));
