@@ -23,7 +23,7 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      ["expo-image-picker", { "photosPermission": "Lejo FixIt të zgjedhë foto për galerinë.", "cameraPermission": false, "microphonePermission": false }],
+      ["expo-image-picker", { "photosPermission": "Lejo Bellora-n të zgjedhë foto për galerinë.", "cameraPermission": false, "microphonePermission": false }],
       "expo-router",
       [
         "expo-splash-screen",

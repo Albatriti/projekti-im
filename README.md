@@ -1,56 +1,80 @@
-# Welcome to your Expo app 👋
+# Bellora
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikacion mobil për një beauty sallon: **Sibel Glam Studio, Istog**. Klientja sheh shërbimet dhe çmimet, zgjedh një orë të lirë dhe rezervon direkt nga telefoni. Salloni i pranon ose i refuzon kërkesat nga paneli i vet.
 
-## Get started
+**Problemi:** sot termini lihet me Instagram, me telefon ose duke shkuar vetë. Çmimet dhe orët e lira nuk janë publike dhe përgjigjja vonon ([bisedat tona](BISEDAT.md)).
 
-1. Install dependencies
+> Shërbimet, çmimet dhe orari në aplikacion janë ende për provë, derisa t'i konfirmojë salloni.
 
-   ```bash
-   npm install
-   ```
+## Provoje
 
-2. Start the app
+- **APK për Android:** linku vendoset këtu pas ndërtimit të radhës.
+- **Politika e privatësisë:** https://albatriti.github.io/projekti-im/privatesia.html
 
-   ```bash
-   npx expo start
-   ```
+## Çfarë bën
 
-In the output, you'll find options to open the app in a
+**Klientja**
+- sheh shërbimet pa llogari; llogaria duhet vetëm për të rezervuar
+- zgjedh ditën dhe orën nga orët vërtet të lira
+- i ndjek dhe i anulon terminet; e sheh arsyen kur salloni e refuzon ose e anulon
+- ka të preferuarit, listën e pritjes dhe kujtesën para terminit
+- e fshin vetë llogarinë bashkë me të dhënat
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+**Salloni**
+- pranon, refuzon, zhvendos, anulon dhe përfundon termine
+- kalendar me orë, orar javor, pushime dhe ditë të mbyllura
+- shton termin për klienten që telefonon
+- menaxhon shërbimet, çmimet dhe galerinë; sheh klientet dhe statistikat
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+**Jashtë projektit:** pagesat online, sallone të tjera, zgjedhja e punonjëses, njoftimet push nga serveri.
 
-## Get a fresh project
+## Si është ndërtuar
 
-When you're ready, run:
+| Pjesa | Teknologjia |
+|---|---|
+| Aplikacioni | Expo SDK 58, Expo Router, React Native, TypeScript |
+| Databaza dhe hyrja | Supabase (PostgreSQL, Auth, Storage, Realtime) |
+| Siguria | Row Level Security; funksionet e sallonit kontrollojnë në server nëse thirrësi është pronar |
+
+- `src/app/(tabs)`, `src/app/rezervo`: ekranet e klientes
+- `src/app/salloni`: paneli i sallonit
+- `src/data`, `src/lib`: thirrjet te Supabase dhe logjika
+- `src/theme/tokenat.ts`: ngjyrat, fontet dhe hapësirat
+- `supabase/migrations`: ndryshimet e databazës; `supabase/tests`: provat e tyre
+- `__tests__`: testet e aplikacionit
+
+Dy rezervime nuk mund të bien në të njëjtën orë brenda një kategorie: këtë e ndalon vetë databaza, jo vetëm ekrani.
+
+## Si niset
+
+Duhen Node.js dhe Expo Go në telefon.
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Kopjo `.env.example` si `.env.local` dhe vendos URL-në dhe **Publishable key** nga Supabase. `.env.local` nuk shkon në git. Çelësi sekret nuk përdoret kurrë në aplikacion.
 
-### Other setup steps
+```bash
+npx expo start
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Kontrollet
 
-## Learn more
+```bash
+npx tsc --noEmit
+npx expo lint
+npm test
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Dokumentet
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- [Ditari i testuesve](docs/TESTUESIT.md)
+- [Paneli i sallonit: veçoritë, statistikat dhe kufizimet](docs/salon-management/PANELI_I_PLOTE.md)
+- [Ekipi](EKIPI.md) · [Bisedat](BISEDAT.md) · [Harta](HARTA.md)
 
-## Join the community
+## Ekipi
 
-Join our community of developers creating universal apps.
+Albatrit Alushaj ([@Albatriti](https://github.com/Albatriti)) dhe Leart Hyseni ([@Le4rt](https://github.com/Le4rt)). Asistenti: Agon Bajgora.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Pjesë të kodit, të SQL-së dhe të dokumentimit u shkruan me ndihmën e agjentëve AI.

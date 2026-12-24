@@ -14,11 +14,15 @@ if (!supabaseUrl || !supabasePublishableKey) {
   );
 }
 
+// I njëjti emër që e përdor vetë Supabase: sb-<projekti>-auth-token. E shkruajmë qartë, sepse e lexon edhe hyrja.ts.
+export const CELESI_I_SESIONIT = `sb-${supabaseUrl.replace(/^https?:\/\//, '').split(/[.:/]/)[0]}-auth-token`;
+
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
     // Sesioni i login-it ruhet në telefon me AsyncStorage, që e ka edhe Expo Go.
     // (Me expo-sqlite Expo Go jepte: "Cannot find native module 'ExpoSQLite'".)
     storage: AsyncStorage,
+    storageKey: CELESI_I_SESIONIT,
     autoRefreshToken: true,
     persistSession: true,
     // Në telefon nuk ka URL nga e cila lexohet sesioni.

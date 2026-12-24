@@ -7,8 +7,8 @@
 export const aplikacioni = {
   emri: 'Bellora', // i njëjti emër duhet edhe te app.json ("name")
   versioni: '1.0.0',
-  /** Linku i faqes së privatësisë (GitHub Pages). null derisa të publikohet. */
-  linkuIPrivatesise: null as string | null,
+  /** Faqja e privatësisë: docs/privatesia.html, e publikuar me GitHub Pages. */
+  linkuIPrivatesise: 'https://albatriti.github.io/projekti-im/privatesia.html' as string | null,
 } as const;
 
 export const salloni = {

@@ -1,6 +1,7 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Session } from "@supabase/supabase-js";
 
-import { supabase } from "./supabase";
+import { CELESI_I_SESIONIT, supabase } from "./supabase";
 
 // Hyrja në llogari me Supabase Auth (email + fjalëkalim). Plotësoni TODO 1–4 (karta e studentit, hapi B).
 // hyrja-offline.ts ka të njëjtat funksione pa internet; sesioni.tsx zgjedh njërin prej tyre.
@@ -41,13 +42,45 @@ export async function fshijLlogarine(): Promise<void> {
   await supabase.auth.signOut({ scope: "local" });
 }
 
+/** Sa presim rinovimin e hyrjes para se ta hapim aplikacionin. */
+const PRITJA_E_SESIONIT_MS = 2500;
+
+// Kush ishte i kyçur së fundi, i lexuar vetëm nga telefoni. Të dhënat i mbron serveri, jo ky lexim.
+async function perdoruesiIRuajtur(): Promise<Perdoruesi | null> {
+  try {
+    return ngaSesioni(JSON.parse((await AsyncStorage.getItem(CELESI_I_SESIONIT)) ?? "null"));
+  } catch {
+    return null;
+  }
+}
+
 // TODO 4: supabase.auth.onAuthStateChange. Për çdo ngjarje thirreni ndryshoi(ngaSesioni(sesioni));
 // ktheni funksionin që e ndal dëgjimin. Deri atëherë askush s'ka hyrë.
 export function degjoSesionin(ndryshoi: (p: Perdoruesi | null) => void): () => void {
-  // Ngjarja e parë (INITIAL_SESSION) vjen menjëherë me sesionin e ruajtur në telefon,
+  // Pa internet, Supabase provon rreth 25 sekonda ta rinovojë hyrjen e skaduar dhe pastaj thotë "askush".
+  // Prandaj pas pak hapemi me llogarinë e ruajtur në telefon. Kur kthehet interneti, vjen ngjarja e vërtetë.
+  let radha = 0;
+  const ngaTelefoni = async () => {
+    const kjo = ++radha;
+    const p = await perdoruesiIRuajtur();
+    if (kjo === radha) ndryshoi(p);
+  };
+  const pritja = setTimeout(() => void ngaTelefoni(), PRITJA_E_SESIONIT_MS);
+
+  // Ngjarja e parë (INITIAL_SESSION) vjen me sesionin e ruajtur në telefon,
   // pastaj SIGNED_IN, SIGNED_OUT, TOKEN_REFRESHED etj.
-  const { data } = supabase.auth.onAuthStateChange((_ngjarja, sesioni) => {
+  const { data } = supabase.auth.onAuthStateChange((ngjarja, sesioni) => {
+    clearTimeout(pritja);
+    if (ngjarja === "INITIAL_SESSION" && !sesioni) {
+      void ngaTelefoni();
+      return;
+    }
+    radha++;
     ndryshoi(ngaSesioni(sesioni));
   });
-  return () => data.subscription.unsubscribe();
+  return () => {
+    clearTimeout(pritja);
+    radha++;
+    data.subscription.unsubscribe();
+  };
 }
