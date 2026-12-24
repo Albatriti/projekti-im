@@ -3,6 +3,7 @@ import { merrTerminetEMia } from '@/data/api';
 import { krijoLlogari, hyr } from '@/lib/hyrja';
 import { supabase } from '@/lib/supabase';
 
+jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: { getItem: jest.fn() } }));
 jest.mock('@/lib/supabase', () => ({
   supabase: {
     auth: { signInWithPassword: jest.fn(), signUp: jest.fn(), getSession: jest.fn() },
