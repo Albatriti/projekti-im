@@ -43,6 +43,18 @@ const IKONAT = {
   dil: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' },
   pritje: { ios: 'hourglass', android: 'hourglass_empty', web: 'hourglass_empty' },
   ok: { ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' },
+  majtas: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
+  poshte: { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' },
+  lart: { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' },
+  statistika: { ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' },
+  njerez: { ios: 'person.2', android: 'group', web: 'group' },
+  foto: { ios: 'photo.on.rectangle', android: 'photo_library', web: 'photo_library' },
+  meShume: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
+  filtri: { ios: 'line.3.horizontal.decrease', android: 'tune', web: 'tune' },
+  info: { ios: 'info.circle', android: 'info', web: 'info' },
+  bllokuar: { ios: 'nosign', android: 'block', web: 'block' },
+  koshi: { ios: 'trash', android: 'delete', web: 'delete' },
+  etiketa: { ios: 'tag', android: 'sell', web: 'sell' },
   x: { ios: 'xmark.circle', android: 'cancel', web: 'cancel' },
 } satisfies Record<string, Emri>;
 
