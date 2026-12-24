@@ -18,9 +18,10 @@ const PAMJA: Record<string, { teksti: string; ikona: EmriIkones }> = {
   request: { teksti: 'Kërkesë e re për termin', ikona: 'pritje' },
   confirmed: { teksti: 'Termini u pranua', ikona: 'ok' },
   rejected: { teksti: 'Termini u refuzua', ikona: 'x' },
-  cancelled: { teksti: 'Klientja e anuloi terminin', ikona: 'x' },
+  cancelled: { teksti: 'Termini u anulua', ikona: 'x' },
   completed: { teksti: 'Termini u krye', ikona: 'ok' },
   schedule: { teksti: 'Orari i sallonit ndryshoi', ikona: 'ora' },
+  removed: { teksti: 'Klientja fshiu llogarinë, ora u lirua', ikona: 'kalendari' },
   rescheduled: { teksti: 'Termini u zhvendos', ikona: 'kalendari' },
 };
 
@@ -62,10 +63,11 @@ function Lista({ id }: { id: string }) {
           const kur = `${ditaMeFjale(ditaESallonit(new Date(x.created_at)))} · ${oraESallonit(x.created_at)}`;
           return (
             <Pressable key={x.id} disabled={dukeRuajtur} onPress={() => void hap(x)} accessibilityRole="button"
-              accessibilityLabel={`${p.teksti}, ${kur}${x.read_at ? '' : ', pa lexuar'}`} style={({ pressed }) => [s.rreshti, pressed && s.shtypur]}>
+              accessibilityLabel={`${p.teksti}, ${x.note ? `${x.note}, ` : ''}${kur}${x.read_at ? '' : ', pa lexuar'}`} style={({ pressed }) => [s.rreshti, pressed && s.shtypur]}>
               <View style={s.kuti}><Ikona emri={p.ikona} ngjyra={n.kryesorja} madhesia={20} /></View>
               <View style={s.mesi}>
                 <Text style={x.read_at ? s.lexuar : s.palexuar}>{p.teksti}</Text>
+                {!!x.note && <Text style={s.koha}>{x.note}</Text>}
                 <Text style={s.koha}>{kur}</Text>
               </View>
               {!x.read_at && <View style={s.pika} />}

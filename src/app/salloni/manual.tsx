@@ -18,6 +18,7 @@ import { ditaMeFjale } from '@/lib/salloni/datat';
 import { useMundTeVeproje, useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
 import { ditaESallonit, gabimiISallonit, oraESallonit, rpcSalloni, shtoDite, useLeximSalloni, type OraELire } from '@/lib/salloni/operacionet';
 import { llojiIGabimit } from '@/lib/salloni/terminet';
+import { telefoniOk } from '@/lib/salloni/telefono';
 import { useKategoriteESallonit } from '@/lib/salloni/useKategoriteESallonit';
 import { krijoStilet } from '@/theme/Tema';
 import { hapesira, tipografia } from '@/theme/tokenat';
@@ -25,11 +26,12 @@ import { hapesira, tipografia } from '@/theme/tokenat';
 const PJESET: PjesaEDites[] = ['Paradite', 'Pasdite', 'Mbrëmje'];
 const DITE_PARAPRAKISHT = 60;
 const DITE_NE_SHIRIT = 14;
+const BURIMET = [['telefon', 'Telefon'], ['instagram', 'Instagram'], ['sallon', 'Në sallon'], ['tjeter', 'Tjetër']];
 
 // Termin që e shton salloni: klientja telefonoi ose erdhi vetë. Të njëjtët hapa si rezervimi i klientes.
 export default function TerminManual() {
   const s = useStilet();
-  const { dita: param } = useLocalSearchParams<{ dita?: string }>();
+  const { dita: param, ora: oraParam, kategoria: kategoriaParam } = useLocalSearchParams<{ dita?: string; ora?: string; kategoria?: string }>();
   const [sot] = useState(() => ditaESallonit());
   const max = shtoDite(sot, DITE_PARAPRAKISHT);
   const [dita, setDita] = useState(param && /^\d{4}-\d{2}-\d{2}$/.test(param) && Number.isFinite(Date.parse(param)) && param >= sot && param <= max ? param : sot);
@@ -37,10 +39,12 @@ export default function TerminManual() {
   const [nga, setNga] = useState(() => dita < shtoDite(sot, DITE_NE_SHIRIT) ? sot : dita);
   const dite = Math.min(DITE_NE_SHIRIT, Math.round((Date.parse(max) - Date.parse(nga)) / 86_400_000) + 1);
   const [id, setId] = useState<number>();
-  const [kategoria, setKategoria] = useState<number | null>(null);
-  const [ora, setOra] = useState<string>();
+  const [kategoria, setKategoria] = useState<number | null>(() => Number(kategoriaParam) || null);
+  const [oraEZgjedhur, setOra] = useState<string>();
   const [emri, setEmri] = useState('');
   const [shenime, setShenime] = useState('');
+  const [telefoni, setTelefoni] = useState('');
+  const [burimi, setBurimi] = useState<string | null>(null);
   const [kalendari, setKalendari] = useState(false);
   const [ruajtja, setRuajtja] = useState(false);
   const [gabimi, setGabimi] = useState('');
@@ -57,8 +61,13 @@ export default function TerminManual() {
     : Promise.resolve([]), [id, nga, dite]);
   const oraret = useLeximSalloni(lexo, true);
   const eDites = oraret.data?.filter((r) => r.day === dita) ?? [];
+  // Ora e prekur në kalendar zgjidhet vetë, nëse shërbimi ka vend atëherë.
+  const eKerkuar = param === dita ? eDites.find((r) => oraESallonit(r.starts_at) === oraParam)?.starts_at : undefined;
+  const ora = oraEZgjedhur ?? eKerkuar;
+  const nukKaVend = !!oraParam && param === dita && !!eDites.length && !eKerkuar && !oraEZgjedhur;
+  const telefoniGabim = !!telefoni.trim() && !telefoniOk(telefoni);
   const zgjedhur = eDites.some((r) => r.starts_at === ora);
-  const gati = !!sherbimi && zgjedhur && emri.trim().length >= 2;
+  const gati = !!sherbimi && zgjedhur && emri.trim().length >= 2 && !telefoniGabim;
 
   function zgjidhDiten(d: string) {
     setDita(d);
@@ -70,7 +79,7 @@ export default function TerminManual() {
     if (!mundTeVeproje() || !gati || !ora || lock.current) return;
     lock.current = true; setRuajtja(true); setGabimi('');
     try {
-      const krijuar = await rpcSalloni<number>('shto_termin_manual', { sherbimi: sherbimi.id, fillimi: ora, emri, shenime });
+      const krijuar = await rpcSalloni<number>('shto_termin_manual', { sherbimi: sherbimi.id, fillimi: ora, emri, shenime, telefoni: telefoni.trim() || null, burimi });
       toast('Termini u shtua');
       router.replace({ pathname: '/salloni/termini/[id]', params: { id: String(krijuar) } });
     } catch (e) {
@@ -94,6 +103,12 @@ export default function TerminManual() {
       </>}>
       {!!gabimi && <Mesazhi gabim>{gabimi}</Mesazhi>}
       <Fusha etiketa="Emri i klientes" ikona="perdoruesi" value={emri} maxLength={60} onChangeText={setEmri} autoCapitalize="words" />
+      <Fusha etiketa="Telefoni (opsional)" ikona="telefoni" value={telefoni} maxLength={20} keyboardType="phone-pad" onChangeText={setTelefoni}
+        gabimi={telefoniGabim ? 'Shkruaj vetëm numra, p.sh. 044 123 456.' : null} />
+      <Text style={s.poshteVogel}>Si e la terminin</Text>
+      <View style={s.oret}>
+        {BURIMET.map(([b, teksti]) => <Zgjedhja key={b} teksti={teksti} zgjedhur={burimi === b} onPress={() => setBurimi(burimi === b ? null : b)} />)}
+      </View>
 
       <Seksioni titulli="Shërbimi" veprimi={sherbimi ? 'Ndrysho' : undefined} onVeprimi={() => { setId(undefined); setOra(undefined); }} />
       {sherbimi ? (
@@ -122,6 +137,7 @@ export default function TerminManual() {
             return sa ? `${sa} të lira` : 'Asnjë';
           }} />
         <Seksioni titulli="Ora" />
+        {nukKaVend && <Mesazhi>{`Ky shërbim nuk ka vend në ${oraParam}. Zgjidh një orë tjetër.`}</Mesazhi>}
         {!oraret.data && oraret.duke && <View style={s.oret}>
           {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} gjeresia="23%" lartesia={48} rrezja={12} />)}
         </View>}

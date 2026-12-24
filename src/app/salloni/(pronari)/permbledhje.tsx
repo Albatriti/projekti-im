@@ -1,10 +1,14 @@
 import { router } from 'expo-router';
+import { useCallback } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Simboli } from '@/components/Logo';
 import Faqja, { ButonIkone, TekstSalloni } from '@/components/salloni/KornizaSallonit';
 import KartaMeVeprime from '@/components/salloni/KartaMeVeprime';
-import { Bosh, Seksioni } from '@/components/salloni/Pjeset';
+import { Avatari, Bosh, Seksioni } from '@/components/salloni/Pjeset';
+import Zgjedhja, { RreshtZgjedhjesh } from '@/components/salloni/Zgjedhja';
 import Gradienti from '@/components/ui/Gradienti';
+import { merrProfilin } from '@/data/api';
 import { kohezgjatja, pershendetja } from '@/lib/koha';
 import { ditaMeFjale, pasSaKohe } from '@/lib/salloni/datat';
 import { ditaESallonit, oraESallonit, rpcSalloni, useLeximSalloni, type Permbledhja, type TerminiOperacional } from '@/lib/salloni/operacionet';
@@ -23,6 +27,8 @@ export default function PermbledhjaESallonit() {
   const kategorite = useKategoriteESallonit();
   const palexuar = usePalexuarat();
   const tani = useTani();
+  const profili = useLeximSalloni(useCallback(() => merrProfilin(), []));
+  const emri = profili.data?.emri.trim() ?? '';
 
   const aktive = data?.timeline.filter((t) => t.status === 'konfirmuar' || t.status === 'ne_pritje') ?? [];
   const jashte = data ? data.counts.cancelled + data.counts.rejected : 0;
@@ -32,18 +38,32 @@ export default function PermbledhjaESallonit() {
   );
 
   return (
-    <Faqja title={pershendetja()} nentitulli={ditaMeFjale(data?.day ?? ditaESallonit())}
+    <Faqja title={pershendetja()} para={<Simboli madhesia={40} />} nentitulli={[emri.split(/\s+/)[0], ditaMeFjale(data?.day ?? ditaESallonit())].filter(Boolean).join(' · ')}
       duke={duke} gabim={gabim} rifresko={rifresko} skelet={!data}
-      veprimet={<ButonIkone ikona="zilja" etiketa="Njoftimet" shenja={palexuar} onPress={() => router.push('/salloni/njoftimet')} />}>
+      veprimet={<>
+        <ButonIkone ikona="zilja" etiketa="Njoftimet" shenja={palexuar} onPress={() => router.push('/salloni/njoftimet')} />
+        {emri ? <Pressable accessibilityRole="button" accessibilityLabel="Profili yt" onPress={() => router.push('/profili')}>
+          <Avatari emri={emri} />
+        </Pressable> : <ButonIkone ikona="perdoruesi" etiketa="Profili yt" onPress={() => router.push('/profili')} />}
+      </>}>
       {data && <>
         {data.next && <Radha t={data.next} tani={tani} />}
         <View style={s.shifrat}>
-          <Shifra vlera={aktive.length} etiketa="termine sot" />
-          <View style={s.vija} />
-          <Shifra vlera={data.counts.completed} etiketa="të kryera" />
-          <View style={s.vija} />
+          <Shifra vlera={aktive.length} etiketa="termine sot" onPress={() => router.navigate('/salloni/kalendari')} />
           <Shifra vlera={data.pending} etiketa="presin përgjigje" onPress={() => router.navigate('/salloni/kerkesat')} />
+          <Shifra vlera={data.counts.confirmed} etiketa="të konfirmuara" />
+          <Shifra vlera={data.counts.completed} etiketa="të kryera" />
+          <Shifra vlera={jashte} etiketa="anuluar ose refuzuar" />
+          <Shifra vlera={String(data.free_hours).replace('.', ',')} etiketa="orë të lira" />
         </View>
+        {data.free_hours > 0 && <TekstSalloni>Orët e lira janë ato që mbeten sot, të mbledhura për çdo kategori.</TekstSalloni>}
+
+        <RreshtZgjedhjesh>
+          <Zgjedhja teksti="Shto termin" ikona="plus" zgjedhur={false} onPress={() => router.push('/salloni/manual')} />
+          <Zgjedhja teksti="Blloko orë" ikona="bllokuar" zgjedhur={false} onPress={() => router.push({ pathname: '/salloni/orari', params: { lloji: 'block' } })} />
+          <Zgjedhja teksti="Mbyll një ditë" ikona="kalendari" zgjedhur={false} onPress={() => router.push({ pathname: '/salloni/orari', params: { lloji: 'holiday' } })} />
+          <Zgjedhja teksti="Shto shërbim" ikona="shkendija" zgjedhur={false} onPress={() => router.push({ pathname: '/salloni/sherbimet', params: { shto: '1' } })} />
+        </RreshtZgjedhjesh>
 
         {data.recent.length > 0 && <>
           <Seksioni titulli="Presin përgjigje" veprimi={data.pending > 3 ? `Shiko të ${data.pending}` : undefined}
@@ -56,10 +76,6 @@ export default function PermbledhjaESallonit() {
         {!aktive.length && <Bosh ikona="kalendari" titulli="Asnjë termin sot"
           teksti="Kur një klientje rezervon për sot, e sheh këtu." butoni="Shto një termin"
           onPress={() => router.push('/salloni/manual')} />}
-        {jashte > 0 && <TekstSalloni>
-          {[data.counts.cancelled && `${data.counts.cancelled} të anuluara`, data.counts.rejected && `${data.counts.rejected} të refuzuara`]
-            .filter(Boolean).join(' dhe ')} sot.
-        </TekstSalloni>}
       </>}
     </Faqja>
   );
@@ -90,7 +106,7 @@ function Radha({ t, tani }: { t: TerminiOperacional; tani: number }) {
   );
 }
 
-function Shifra({ vlera, etiketa, onPress }: { vlera: number; etiketa: string; onPress?: () => void }) {
+function Shifra({ vlera, etiketa, onPress }: { vlera: number | string; etiketa: string; onPress?: () => void }) {
   const s = useStilet();
   return (
     <Pressable style={s.shifra} onPress={onPress} disabled={!onPress} accessible accessibilityLabel={`${vlera} ${etiketa}`}
@@ -111,10 +127,9 @@ const useStilet = krijoStilet((n) => ({
   radhaOra: { fontFamily: fontet.iTrashe, fontSize: 32, lineHeight: 40, color: n.mbiKryesoren },
   radhaEmri: { ...tipografia.emriSherbimit, color: n.mbiKryesoren },
   radhaTeksti: { ...tipografia.pershkrimi, color: n.mbiKryesoren },
-  shifrat: { flexDirection: 'row', paddingVertical: hapesira.m, borderRadius: rrezja.shume_e_madhe, backgroundColor: n.siperfaqja,
+  shifrat: { flexDirection: 'row', flexWrap: 'wrap', rowGap: hapesira.m, paddingVertical: hapesira.m, borderRadius: rrezja.shume_e_madhe, backgroundColor: n.siperfaqja,
     borderWidth: 1, borderColor: n.kufiri },
-  vija: { width: 1, backgroundColor: n.kufiri },
-  shifra: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: hapesira.xxs },
+  shifra: { width: '33.33%', alignItems: 'center', gap: 2, paddingHorizontal: hapesira.xxs },
   shifraVlera: { fontFamily: fontet.iTrashe, fontSize: 24, lineHeight: 32, color: n.teksti },
   shifraEtiketa: { ...tipografia.etiketa, color: n.tekstiDyte, textAlign: 'center' },
 }));

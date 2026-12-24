@@ -11,10 +11,11 @@ import type { Statusi } from '@/data/api';
 import { cmimiTerminit } from '@/lib/cmimiTerminit';
 import { ditaMeFjale } from '@/lib/salloni/datat';
 import { ditaESallonit, oraESallonit, rpcSalloni, useLeximSalloni } from '@/lib/salloni/operacionet';
+import { telefono } from '@/lib/salloni/telefono';
 import { useTema } from '@/theme/Tema';
 
 type Klienti = { handle: number; name: string | null; appointments: number; visits: number;
-  last_visit: string | null; next_appointment: string | null; manual: boolean };
+  last_visit: string | null; next_appointment: string | null; manual: boolean; phone?: string | null; favorite_service?: string | null };
 type Vizita = { id: number; starts_at: string; service_name: string; status: Statusi; completed_at: string | null;
   booked_price: number | null; current_price?: number | null };
 
@@ -51,8 +52,14 @@ export default function Klientet() {
 
       <PaneliSallonit dukshem={!!klienti} onMbyll={() => setKlienti(null)} titulli={klienti?.name ?? 'Pa emër'}
         pershkrimi={klienti ? `${pershkrimi(klienti)}${klienti.manual ? ' · shtuar nga salloni' : ''}` : undefined}>
-        {(mbyll) => klienti && <Historia key={klienti.handle} klienti={klienti}
-          hap={(id) => mbyll(() => router.push({ pathname: '/salloni/termini/[id]', params: { id: String(id) } }))} />}
+        {(mbyll) => klienti && <>
+          {(!!klienti.phone || !!klienti.favorite_service) && <ListaNeKarte>
+            {!!klienti.phone && <Rreshti ikona="telefono" teksti={klienti.phone} pershkrimi="Telefono klienten" onPress={() => telefono(klienti.phone ?? '')} />}
+            {!!klienti.favorite_service && <Rreshti ikona="zemra" teksti={klienti.favorite_service} pershkrimi="Shërbimi që e bën më shpesh" />}
+          </ListaNeKarte>}
+          <Historia key={klienti.handle} klienti={klienti}
+          hap={(id) => mbyll(() => router.push({ pathname: '/salloni/termini/[id]', params: { id: String(id) } }))} />
+        </>}
       </PaneliSallonit>
     </Faqja>
   );

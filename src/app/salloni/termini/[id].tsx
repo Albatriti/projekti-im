@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import Faqja, { kthehu } from '@/components/salloni/KornizaSallonit';
 import PaneliSallonit from '@/components/salloni/PaneliSallonit';
-import { Avatari, Bosh, ListaNeKarte, Mesazhi, Rreshti } from '@/components/salloni/Pjeset';
+import { Avatari, Bosh, ListaNeKarte, Mesazhi, Rreshti, Seksioni } from '@/components/salloni/Pjeset';
 import { EtiketaEStatusit } from '@/components/salloni/TerminiPamja';
 import ZhvendosTerminin from '@/components/salloni/ZhvendosTerminin';
 import Zgjedhja from '@/components/salloni/Zgjedhja';
@@ -15,6 +15,7 @@ import { kohezgjatja } from '@/lib/koha';
 import { ditaMeFjale } from '@/lib/salloni/datat';
 import { ditaESallonit, oraESallonit, rpcSalloni, useLeximSalloni } from '@/lib/salloni/operacionet';
 import { arsyejaERefuzimit } from '@/lib/salloni/terminet';
+import { telefono } from '@/lib/salloni/telefono';
 import { useKategoriteESallonit } from '@/lib/salloni/useKategoriteESallonit';
 import { useTani } from '@/lib/salloni/useTani';
 import { useTerminetESallonit } from '@/lib/salloni/useTerminetESallonit';
@@ -29,10 +30,37 @@ const arsyet = [
   'Arsye tjetër.',
 ];
 
+const arsyetEAnulimit = [
+  'Klientja nuk erdhi.',
+  'Punonjësja mungon.',
+  'Salloni mbyllet atë ditë.',
+  'U dakordua me klienten.',
+  'Arsye tjetër.',
+];
+const BURIMET: Record<string, string> = {
+  aplikacion: 'Nga aplikacioni', telefon: 'Me telefon', instagram: 'Nga Instagrami', sallon: 'Në sallon', tjeter: 'Tjetër',
+};
+
+type Ngjarja = {
+  kind: string; at: string; actor: string; reason: string | null; old_start: string | null; new_start: string | null;
+};
 type Shtese = {
   completed_at: string | null; notes: string | null; can_complete: boolean;
   booked_price?: number | null; current_price?: number | null;
+  phone?: string | null; source?: string | null; can_cancel?: boolean;
 };
+
+const kohaMeFjale = (t: string) => `${ditaMeFjale(ditaESallonit(new Date(t)))} · ${oraESallonit(t)}`;
+
+function titulliINgjarjes(h: Ngjarja) {
+  if (h.kind === 'krijuar') return h.actor === 'salloni' ? 'E shtoi salloni' : 'Klientja e kërkoi';
+  if (h.kind === 'konfirmuar') return 'Salloni e pranoi';
+  if (h.kind === 'refuzuar') return 'Salloni e refuzoi';
+  if (h.kind === 'zhvendosur') return 'Salloni e zhvendosi';
+  if (h.kind === 'kryer') return 'Termini u krye';
+  if (h.actor === 'skadoi') return 'Skadoi pa përgjigje';
+  return h.actor === 'salloni' ? 'Salloni e anuloi' : 'Klientja e anuloi';
+}
 
 export default function DetajetETerminit() {
   const { id, veprimi } = useLocalSearchParams<{ id: string; veprimi?: string }>();
@@ -53,16 +81,21 @@ function Detajet({ id, refuzo }: { id: number; refuzo: boolean }) {
   const lexo = useCallback((signal: AbortSignal) =>
     rpcSalloni<Shtese | null>('detajet_shtese_te_terminit', { termini_id: id }, signal), [id]);
   const shtese = useLeximSalloni(lexo, true);
+  const lexoHistorine = useCallback((signal: AbortSignal) =>
+    rpcSalloni<Ngjarja[]>('historia_e_terminit', { termini: id }, signal), [id]);
+  const historia = useLeximSalloni(lexoHistorine, true);
   const kategorite = useKategoriteESallonit();
   const tani = useTani();
-  const rifresko = async () => { await Promise.all([ngarko('rifreskim'), shtese.rifresko()]); };
+  const rifresko = async () => { await Promise.all([ngarko('rifreskim'), shtese.rifresko(), historia.rifresko()]); };
   const { vepro, pyet, duke: dukeVepruar, gabimi, setGabimi } = useVeprimetETerminit(rifresko);
   const [refuzimi, setRefuzimi] = useState(refuzo);
   const [zhvendosja, setZhvendosja] = useState(false);
+  const [anulimi, setAnulimi] = useState(false);
   const [arsyeja, setArsyeja] = useState('');
   const [shpjegimi, setShpjegimi] = useState('');
 
-  const nePritje = t?.status === 'ne_pritje';
+  const nePritje = t?.status === 'ne_pritje' && Date.parse(t.starts_at) > tani;
+  const mundTeAnulohet = t?.status === 'konfirmuar' && !!shtese.data?.can_cancel;
   const kryer = !!shtese.data?.completed_at;
   const mundTeKryhet = !!shtese.data?.can_complete;
   const mundTeZhvendoset = !!t && (nePritje || t.status === 'konfirmuar') && !kryer && Date.parse(t.starts_at) > tani;
@@ -71,7 +104,7 @@ function Detajet({ id, refuzo }: { id: number; refuzo: boolean }) {
 
   const poshte = !t ? undefined : nePritje ? <>
     <Butoni teksti="Refuzo" varianti="rrezik" style={s.mbushe} joAktiv={!!dukeVepruar}
-      onPress={() => { setGabimi(''); setRefuzimi(true); }} />
+      onPress={() => { setGabimi(''); setArsyeja(''); setShpjegimi(''); setRefuzimi(true); }} />
     <Butoni teksti="Prano" ikona="ok" style={s.mbushe} dukeNgarkuar={dukeVepruar === 'konfirmuar'} onPress={() => pyet(t, 'konfirmuar')} />
   </> : mundTeKryhet ? (
     <Butoni teksti="U krye" ikona="ok" style={s.mbushe} dukeNgarkuar={dukeVepruar === 'kryer'} onPress={() => pyet(t, 'kryer')} />
@@ -85,19 +118,33 @@ function Detajet({ id, refuzo }: { id: number; refuzo: boolean }) {
           <Avatari emri={t.customer_name} />
           <View><EtiketaEStatusit status={t.status} completed={kryer} /></View>
         </View>
-        {!refuzimi && !!gabimi && <Mesazhi gabim>{gabimi}</Mesazhi>}
+        {!refuzimi && !anulimi && !!gabimi && <Mesazhi gabim>{gabimi}</Mesazhi>}
         <ListaNeKarte>
           <Rreshti kategoria={kategorite.find((k) => k.id === t.category_id)?.name ?? ''} teksti={t.service_name} pershkrimi={kohezgjatja(minuta)} />
           <Rreshti ikona="kalendari" teksti={ditaMeFjale(ditaESallonit(new Date(t.starts_at)))}
             pershkrimi={`${oraESallonit(t.starts_at)} – ${oraESallonit(t.ends_at)}`} />
           {shtese.data && <Rreshti ikona="etiketa" teksti={cmimi.etiketa} vlera={cmimi.vlera ?? undefined} />}
-          <Rreshti ikona="pritje" teksti="Kërkuar më" pershkrimi={`${ditaMeFjale(ditaESallonit(new Date(t.created_at)))} · ${oraESallonit(t.created_at)}`} />
+          {!!shtese.data?.phone && <Rreshti ikona="telefono" teksti={shtese.data.phone} pershkrimi="Telefono klienten"
+            onPress={() => telefono(shtese.data?.phone ?? '')} />}
+          {!!shtese.data?.source && <Rreshti ikona="info" teksti={BURIMET[shtese.data.source] ?? 'Tjetër'} pershkrimi="Si u rezervua" />}
         </ListaNeKarte>
         {!!shtese.data?.notes && <View style={s.shenimi}>
           <Text style={s.etiketa}>Shënim privat, e sheh vetëm salloni</Text>
           <Text style={s.teksti}>{shtese.data.notes}</Text>
         </View>}
         {mundTeZhvendoset && <Butoni teksti="Zhvendos në një orë tjetër" ikona="ora" varianti="dytesor" iPlote onPress={() => setZhvendosja(true)} />}
+        {mundTeAnulohet && <Butoni teksti="Anulo terminin" varianti="rrezik" iPlote joAktiv={!!dukeVepruar}
+          onPress={() => { setGabimi(''); setArsyeja(''); setShpjegimi(''); setAnulimi(true); }} />}
+
+        {!!historia.data?.length && <>
+          <Seksioni titulli="Historia" />
+          <ListaNeKarte>
+            {historia.data.map((h) => <Rreshti key={`${h.kind}${h.at}`} teksti={titulliINgjarjes(h)}
+              pershkrimi={[kohaMeFjale(h.at), h.old_start && h.new_start && `${kohaMeFjale(h.old_start)} → ${kohaMeFjale(h.new_start)}`, h.reason]
+                .filter(Boolean).join('\n')} />)}
+          </ListaNeKarte>
+        </>}
+        {historia.gabim && <Mesazhi gabim>Historia nuk u ngarkua.</Mesazhi>}
       </>}
       {!t && !duke && !gabim && <Bosh ikona="kerko" titulli="Ky termin nuk u gjet" />}
 
@@ -114,8 +161,21 @@ function Detajet({ id, refuzo }: { id: number; refuzo: boolean }) {
         </>}
       </PaneliSallonit>
 
+      <PaneliSallonit dukshem={anulimi && mundTeAnulohet} onMbyll={() => { if (!dukeVepruar) setAnulimi(false); }}
+        titulli="Anulo terminin" pershkrimi="Ora lirohet dhe klientja njoftohet që termini u anulua. Arsyen e sheh vetëm salloni, prandaj telefonoji nëse mundesh.">
+        {(mbyll) => <>
+          <View style={s.arsyet}>
+            {arsyetEAnulimit.map((a) => <Zgjedhja key={a} teksti={a} zgjedhur={arsyeja === a} ndalur={!!dukeVepruar} onPress={() => setArsyeja(a)} />)}
+          </View>
+          <Fusha etiketa="Shpjegim (opsional)" multiline value={shpjegimi} editable={!dukeVepruar} maxLength={260} onChangeText={setShpjegimi} />
+          {!!gabimi && <Mesazhi gabim>{gabimi}</Mesazhi>}
+          <Butoni teksti="Anulo terminin" varianti="rrezik" iPlote joAktiv={!arsyeja} dukeNgarkuar={dukeVepruar === 'anuluar'}
+            onPress={() => { void vepro(id, 'anuluar', arsyejaERefuzimit(arsyeja, shpjegimi)).then((ok) => { if (ok) mbyll(); }); }} />
+        </>}
+      </PaneliSallonit>
+
       {t && <PaneliSallonit dukshem={zhvendosja && mundTeZhvendoset} onMbyll={() => setZhvendosja(false)} titulli="Zhvendos terminin"
-        pershkrimi="Zgjidh kur do ta kishe më mirë. Klientja njoftohet për orën e re.">
+        pershkrimi="Dakordohu më parë me klienten. Ajo njoftohet për orën e re.">
         {(mbyll) => <ZhvendosTerminin termini={t} refresh={async () => { mbyll(); await rifresko(); }} />}
       </PaneliSallonit>}
     </Faqja>
