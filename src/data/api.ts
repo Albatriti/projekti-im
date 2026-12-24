@@ -129,6 +129,18 @@ export async function merrTerminetEMia(signal?: AbortSignal): Promise<Termini[]>
   return data as unknown as Termini[];
 }
 
+export type MbylljaETerminit = {
+  appointment_id: number;
+  actor: 'klientja' | 'salloni' | 'skadoi';
+  reason: string | null;
+};
+
+/** Kush i mbylli terminet e klientes dhe pse. Është plotësim: po dështoi, lista e termineve shfaqet pa të. */
+export async function merrArsyet(signal: AbortSignal): Promise<MbylljaETerminit[]> {
+  const { data, error } = await supabase.rpc('arsyet_e_mia').abortSignal(signal);
+  return error ? [] : data as MbylljaETerminit[];
+}
+
 export async function anuloTerminin(id: number): Promise<void> {
   const { error } = await supabase.from('appointments').update({ status: 'anuluar' }).eq('id', id);
   if (error) throw error;

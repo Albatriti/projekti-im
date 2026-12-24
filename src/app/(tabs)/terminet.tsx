@@ -14,7 +14,7 @@ import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { SkeletonKarta } from '@/components/ui/Skeleton';
 import PaneliPoshte from '@/components/ui/PaneliPoshte';
 import { useToast } from '@/components/ui/Toast';
-import { anuloTerminin, merrTerminetEMia, type Termini } from '@/data/api';
+import { anuloTerminin, merrArsyet, merrTerminetEMia, type MbylljaETerminit, type Termini } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
 import { sinkronizoKujtesat } from '@/lib/kujtesat';
 import { useSinjaliITermineve } from '@/lib/njoftimet';
@@ -84,6 +84,7 @@ function ListaETermineve() {
   const n = tema.ngjyrat;
   const { emri: emriSallonit } = useInformacioninPublik();
   const [terminet, setTerminet] = useState<Termini[]>([]);
+  const [arsyet, setArsyet] = useState<MbylljaETerminit[]>([]);
   const [skeda, setSkeda] = useState<Skeda>('ardhshme');
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [dukeRifreskuar, setDukeRifreskuar] = useState(false);
@@ -100,9 +101,10 @@ function ListaETermineve() {
     kerkesa.current = kontrolli;
     try {
       setGabimi(null);
-      const lista = await merrTerminetEMia(kontrolli.signal);
+      const [lista, mbylljet] = await Promise.all([merrTerminetEMia(kontrolli.signal), merrArsyet(kontrolli.signal)]);
       if (kontrolli.signal.aborted) return;
       setTerminet(lista);
+      setArsyet(mbylljet);
       const identiteti = njoftimi ?? termini;
       const gjetur = termini && hapur.current !== identiteti ? lista.find(t => String(t.id) === termini) : undefined;
       if (gjetur) {
@@ -238,6 +240,7 @@ function ListaETermineve() {
             <DetajetETerminit
               key={zgjedhur.id}
               t={zgjedhur}
+              mbyllja={arsyet.find((a) => a.appointment_id === zgjedhur.id)}
               tani={tani}
               dukeAnuluar={dukeAnuluar}
               onAnulo={() => anulo(zgjedhur, mbyll)}

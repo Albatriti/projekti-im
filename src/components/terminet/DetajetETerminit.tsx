@@ -6,18 +6,20 @@ import { cmimiTerminit } from '@/lib/cmimiTerminit';
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import Butoni from '@/components/ui/Butoni';
 import { salloni } from '@/constants/salloni';
-import type { Termini } from '@/data/api';
+import type { MbylljaETerminit, Termini } from '@/data/api';
 import { dataShkurt, emriDites, kohezgjatja, ora } from '@/lib/koha';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
 
+import { arsyejaPerKlienten, shpjegimiIMbylljes } from './mbyllja';
 import { mundTeAnulohet, pamjaEStatusit } from './statusi';
 
 // Përmbajtja e panelit me detajet e një termini. Anulimi ka hapin e vet të konfirmimit
 // brenda panelit (jo Alert), që të shihet qartë çfarë po anulon.
 export default function DetajetETerminit({
   t,
+  mbyllja,
   tani,
   dukeAnuluar,
   onAnulo,
@@ -25,6 +27,7 @@ export default function DetajetETerminit({
   onMbyll,
 }: {
   t: Termini;
+  mbyllja?: MbylljaETerminit;
   tani: number;
   dukeAnuluar: boolean;
   onAnulo: () => void;
@@ -43,6 +46,7 @@ export default function DetajetETerminit({
   const pamja = pamjaEKategorise(t.services?.categories?.name, tema);
   const { emri } = useInformacioninPublik();
   const cmimi = cmimiTerminit(t.booked_price, t.services?.price);
+  const arsyeja = arsyejaPerKlienten(mbyllja?.reason ?? null);
   const anulohet = mundTeAnulohet(t.status, t.starts_at, tani);
 
   if (poPyet) {
@@ -86,7 +90,13 @@ export default function DetajetETerminit({
         <Ikona emri={s.ikona} ngjyra={s.ngjyra} madhesia={18} />
         <View style={styles.statusiMesi}>
           <Text style={[styles.statusiTitulli, { color: s.ngjyra }]}>{s.teksti}</Text>
-          <Text style={styles.statusiTeksti}>{s.shpjegimi}</Text>
+          <Text style={styles.statusiTeksti}>{shpjegimiIMbylljes(mbyllja, t.status) ?? s.shpjegimi}</Text>
+          {arsyeja && (
+            <Text style={styles.statusiTeksti}>
+              <Text style={styles.arsyeja}>Arsyeja: </Text>
+              {arsyeja}
+            </Text>
+          )}
         </View>
       </View>
 
@@ -138,6 +148,7 @@ const useStilet = krijoStilet((n) => ({
   statusiMesi: { flex: 1, gap: 2 },
   statusiTitulli: { fontFamily: fontet.iTrashe, fontSize: 15 },
   statusiTeksti: { ...tipografia.pershkrimi, color: n.teksti },
+  arsyeja: { fontFamily: fontet.iTrashe },
   rreshtat: { gap: hapesira.s, marginTop: hapesira.l },
   rreshti: { flexDirection: 'row', alignItems: 'center', gap: hapesira.s },
   rreshtiTitulli: { ...tipografia.pershkrimi, color: n.tekstiDyte, width: 92 },

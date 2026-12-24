@@ -8,7 +8,7 @@
 
 | Pjesa | Si punon |
 |---|---|
-| Anulimi nga salloni | Vetëm për termin të konfirmuar dhe jo të kryer, me arsye. Ora lirohet, klientja njoftohet. Arsyen e sheh vetëm salloni. |
+| Anulimi nga salloni | Vetëm për termin të konfirmuar dhe jo të kryer, me arsye. Ora lirohet, klientja njoftohet dhe e sheh arsyen. |
 | Historia e terminit | Bashkon regjistrat që ekzistojnë: krijimin, vendimin, zhvendosjen, anulimin, kryerjen. |
 | Skadimi | Një kërkesë pa përgjigje mbyllet si e anuluar kur i kalon ora. Bëhet kur hapet paneli, jo me orar automatik. |
 | Rregullat e rezervimit | Sa kërkesa në pritje për klientë (5) dhe sa ditë përpara (14). I ndryshon pronari. |
@@ -39,7 +39,7 @@ Periudha merret sipas ditës kur **fillon** termini, në orën e sallonit (Europ
 
 ## Kufizimet e njohura
 
-- Klientja sheh vetëm "Termini u anulua". Nuk e sheh arsyen dhe nuk e dallon skadimin nga anulimi.
+- Klientja e sheh arsyen e refuzimit ose të anulimit dhe kush e mbylli terminin (`arsyet_e_mia()`, migrimi `20261224001200`, i ekzekutuar më 24 dhjetor 2026 në projektin e Albatritit). Arsyet e shkruara para këtij migrimi mbeten private, sepse atëherë sallonit i thuhej se i sheh vetëm ai.
 - Zhvendosja vlen menjëherë, pa pranimin e klientes në aplikacion. Paneli pyet nëse është dakorduar.
 - Kapaciteti është një termin në një kohë për kategori, pavarësisht sa punonjëse ka salloni.
 - Një termin manual nuk lidhet me llogarinë e klientes, prandaj secili del si klientë më vete.
