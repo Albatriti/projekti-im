@@ -149,12 +149,12 @@ function Detajet({ id, refuzo }: { id: number; refuzo: boolean }) {
       {!t && !duke && !gabim && <Bosh ikona="kerko" titulli="Ky termin nuk u gjet" />}
 
       <PaneliSallonit dukshem={refuzimi && nePritje} onMbyll={() => { if (!dukeVepruar) setRefuzimi(false); }}
-        titulli="Refuzo terminin" pershkrimi="Arsyeja ruhet vetëm te salloni. Klientja njoftohet se termini u refuzua.">
+        titulli="Refuzo terminin" pershkrimi="Klientja njoftohet dhe e sheh arsyen bashkë me shpjegimin.">
         {(mbyll) => <>
           <View style={s.arsyet}>
             {arsyet.map((a) => <Zgjedhja key={a} teksti={a} zgjedhur={arsyeja === a} ndalur={!!dukeVepruar} onPress={() => setArsyeja(a)} />)}
           </View>
-          <Fusha etiketa="Shpjegim (opsional)" multiline value={shpjegimi} editable={!dukeVepruar} maxLength={260} onChangeText={setShpjegimi} />
+          <Fusha etiketa="Shpjegim për klienten (opsional)" multiline value={shpjegimi} editable={!dukeVepruar} maxLength={260} onChangeText={setShpjegimi} />
           {!!gabimi && <Mesazhi gabim>{gabimi}</Mesazhi>}
           <Butoni teksti="Refuzo terminin" varianti="rrezik" iPlote joAktiv={!arsyeja} dukeNgarkuar={dukeVepruar === 'refuzuar'}
             onPress={() => { void vepro(id, 'refuzuar', arsyejaERefuzimit(arsyeja, shpjegimi)).then((ok) => { if (ok) mbyll(); }); }} />
@@ -162,12 +162,12 @@ function Detajet({ id, refuzo }: { id: number; refuzo: boolean }) {
       </PaneliSallonit>
 
       <PaneliSallonit dukshem={anulimi && mundTeAnulohet} onMbyll={() => { if (!dukeVepruar) setAnulimi(false); }}
-        titulli="Anulo terminin" pershkrimi="Ora lirohet dhe klientja njoftohet që termini u anulua. Arsyen e sheh vetëm salloni, prandaj telefonoji nëse mundesh.">
+        titulli="Anulo terminin" pershkrimi="Ora lirohet. Klientja njoftohet dhe e sheh arsyen bashkë me shpjegimin.">
         {(mbyll) => <>
           <View style={s.arsyet}>
             {arsyetEAnulimit.map((a) => <Zgjedhja key={a} teksti={a} zgjedhur={arsyeja === a} ndalur={!!dukeVepruar} onPress={() => setArsyeja(a)} />)}
           </View>
-          <Fusha etiketa="Shpjegim (opsional)" multiline value={shpjegimi} editable={!dukeVepruar} maxLength={260} onChangeText={setShpjegimi} />
+          <Fusha etiketa="Shpjegim për klienten (opsional)" multiline value={shpjegimi} editable={!dukeVepruar} maxLength={260} onChangeText={setShpjegimi} />
           {!!gabimi && <Mesazhi gabim>{gabimi}</Mesazhi>}
           <Butoni teksti="Anulo terminin" varianti="rrezik" iPlote joAktiv={!arsyeja} dukeNgarkuar={dukeVepruar === 'anuluar'}
             onPress={() => { void vepro(id, 'anuluar', arsyejaERefuzimit(arsyeja, shpjegimi)).then((ok) => { if (ok) mbyll(); }); }} />
