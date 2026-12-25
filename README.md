@@ -8,7 +8,7 @@ Aplikacion mobil për një beauty sallon: **Sibel Glam Studio, Istog**. Klientja
 
 ## Provoje
 
-- **APK për Android:** linku vendoset këtu pas ndërtimit të radhës.
+- **APK për Android:** [Bellora 1.0.0, versioni kandidat 1](https://github.com/Albatriti/projekti-im/releases/tag/v1.0.0-rc1)
 - **Politika e privatësisë:** https://albatriti.github.io/projekti-im/privatesia.html
 
 ## Çfarë bën
