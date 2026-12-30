@@ -1,5 +1,5 @@
 // Testet për oraret e sallonit (src/lib/koha.ts).
-// Orari nga konfigurimi: e hënë–e shtunë, 09:00–19:00, terminet çdo 30 minuta.
+// Orari nga konfigurimi: e hënë–e shtunë, 09:00–18:00, terminet çdo 30 minuta.
 // Datat: 14 dhj 2026 = e hënë, 15 = e martë, 19 = e shtunë, 20 = e diel.
 import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 
@@ -29,16 +29,16 @@ afterEach(() => {
 });
 
 describe('oraretELira', () => {
-  test('ditë e lirë: nga 09:00 deri në orën e fundit që mbaron para 19:00', () => {
+  test('ditë e lirë: nga 09:00 deri në orën e fundit që mbaron para 18:00', () => {
     const lira = oraretELira(koha(15), 60, []);
     expect(oraTekst(lira[0])).toBe('09:00');
-    expect(oraTekst(lira[lira.length - 1])).toBe('18:00'); // 18:00–19:00 mbaron saktë në mbyllje
-    expect(lira).toHaveLength(19); // 09:00, 09:30, … 18:00
+    expect(oraTekst(lira[lira.length - 1])).toBe('17:00'); // 17:00–18:00 mbaron saktë në mbyllje
+    expect(lira).toHaveLength(17); // 09:00, 09:30, … 17:00
   });
 
   test('shërbimi i gjatë nuk kalon orën e mbylljes', () => {
     const lira = oraretELira(koha(15), 180, []); // Balayage, 3 orë
-    expect(oraTekst(lira[lira.length - 1])).toBe('16:00');
+    expect(oraTekst(lira[lira.length - 1])).toBe('15:00');
   });
 
   test('nuk mbivendoset me një termin të zënë', () => {
@@ -58,14 +58,14 @@ describe('oraretELira', () => {
   });
 
   test('ditë plot: asnjë orë e lirë', () => {
-    const zene = [intervali(koha(15, 9), koha(15, 19))];
+    const zene = [intervali(koha(15, 9), koha(15, 18))];
     expect(oraretELira(koha(15), 30, zene)).toEqual([]);
   });
 });
 
 describe('statusiISallonit', () => {
   test('brenda orarit: hapur', () => {
-    expect(statusiISallonit(koha(15, 10))).toEqual({ hapur: true, teksti: 'Hapur tani · deri 19:00' });
+    expect(statusiISallonit(koha(15, 10))).toEqual({ hapur: true, teksti: 'Hapur tani · deri 18:00' });
   });
 
   test('para hapjes: hapet sot', () => {
@@ -76,8 +76,8 @@ describe('statusiISallonit', () => {
     expect(statusiISallonit(koha(15, 20)).teksti).toBe('Mbyllur · hapet nesër në 09:00');
   });
 
-  test('ora 19:00 saktë: mbyllur', () => {
-    expect(statusiISallonit(koha(15, 19)).hapur).toBe(false);
+  test('ora 18:00 saktë: mbyllur', () => {
+    expect(statusiISallonit(koha(15, 18)).hapur).toBe(false);
   });
 
   test('e shtunë mbrëma: e diela s’punon, hapet të hënën', () => {
