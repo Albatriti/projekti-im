@@ -4,7 +4,7 @@ Aplikacion mobil për një beauty sallon: **Sibel Glam Studio, Istog**. Klientja
 
 **Problemi:** sot termini lihet me Instagram, me telefon ose duke shkuar vetë. Çmimet dhe orët e lira nuk janë publike dhe përgjigjja vonon ([bisedat tona](BISEDAT.md)).
 
-> Shërbimet, çmimet dhe orari në aplikacion janë ende për provë, derisa t'i konfirmojë salloni.
+> Shërbimet, çmimet dhe orari janë konfirmuar nga salloni në dhjetor 2026. Çmimi i ngjyrosjes, balayage dhe shatirit ndryshon sipas flokëve.
 
 ## Provoje
 
@@ -40,7 +40,7 @@ Aplikacion mobil për një beauty sallon: **Sibel Glam Studio, Istog**. Klientja
 - `src/app/salloni`: paneli i sallonit
 - `src/data`, `src/lib`: thirrjet te Supabase dhe logjika
 - `src/theme/tokenat.ts`: ngjyrat, fontet dhe hapësirat
-- `supabase/migrations`: ndryshimet e databazës; `supabase/tests`: provat e tyre
+- `supabase/migrations`: ndryshimet e databazës; `supabase/tests`: provat e tyre; `supabase/te-dhenat-e-sallonit.sql`: shërbimet, orari dhe rregullat e sallonit
 - `__tests__`: testet e aplikacionit
 
 Dy rezervime nuk mund të bien në të njëjtën orë brenda një kategorie: këtë e ndalon vetë databaza, jo vetëm ekrani.

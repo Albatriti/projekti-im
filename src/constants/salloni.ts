@@ -24,7 +24,8 @@ export const salloni = {
   /** Koordinatat për "Hap në hartë". */
   lokacioni: { lat: 42.777198, lng: 20.490841 } as { lat: number; lng: number } | null,
   /** Dy-tre fjali për sallonin, nga vetë pronari. */
-  pershkrimi: null as string | null,
+  pershkrimi:
+    'Sibel Glam Studio është një sallon modern bukurie në Istog, ku ofrojmë shërbime profesionale për flokë, grim, thonj, vetulla dhe qerpikë. Synojmë që çdo kliente të ndihet e veçantë dhe të largohet nga salloni e kënaqur me pamjen e saj.' as string | null,
 
   // FOTOT: vetëm foto të sallonit, me lejen e pronarit. Shembull:
   //   fotoKryesore: require("../../assets/salloni/kryesore.jpg"),
@@ -33,14 +34,14 @@ export const salloni = {
   fotoKryesore: null as number | null,
   galeria: [] as number[],
 
-  // TË PËRKOHSHME: orari më poshtë është për provë, derisa ta konfirmojë salloni.
-  orari: 'E hënë – E shtunë · 09:00–19:00',
+  // Orari i konfirmuar nga salloni (dhjetor 2026). Pushimi: 13:00–13:30.
+  orari: 'E hënë – E premte · 09:00–18:00, E shtunë · 09:00–17:00',
 
-  // Orari që përdoret për oraret e lira (duhet të përputhet me tekstin më lart).
+  // Rezervë, vetëm kur serveri nuk i jep oraret. E shtuna dhe pushimi janë në databazë.
   // Ditët sipas JavaScript: 0 = e diel, 1 = e hënë, ... 6 = e shtunë.
   diteTePunes: [1, 2, 3, 4, 5, 6],
   hapetNe: 9, // 09:00
-  mbylletNe: 19, // 19:00
+  mbylletNe: 18, // 18:00
   hapiMinuta: 30, // terminet fillojnë çdo 30 minuta
   diteParaprakisht: 14, // sa ditë përpara mund të rezervohet
 } as const;
