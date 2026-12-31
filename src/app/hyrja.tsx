@@ -13,12 +13,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Ikona } from "@/components/Ikona";
 import { Simboli } from "@/components/Logo";
+import ButoniGoogle from "@/components/hyrja/ButoniGoogle";
 import RikuperoFjalekalimin from "@/components/hyrja/RikuperoFjalekalimin";
 import Butoni from "@/components/ui/Butoni";
 import Fusha, { type InstancaEFushes } from "@/components/ui/Fusha";
 import { useToast } from "@/components/ui/Toast";
 import { aplikacioni } from "@/constants/salloni";
 import { neShqip } from "@/lib/gabimet";
+import { hyrMeGoogle } from "@/lib/hyrjaGoogle";
 import { FJALEKALIMI_MIN, gabimIEmailit, gabimIFjalekalimit } from "@/lib/kontrolli";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
 import { krijoStilet, useTema } from "@/theme/Tema";
@@ -40,13 +42,22 @@ export default function Hyrja() {
     null,
   );
   const [duke, setDuke] = useState(false);
+  const [dukeGoogle, setDukeGoogle] = useState(false);
   const [rikuperon, setRikuperon] = useState(false);
   const shfaqToast = useToast();
   const fjalekalimiRef = useRef<InstancaEFushes>(null);
   const listaRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
-  // Kur hapet tastiera, lista lëviz deri në fund që fusha dhe butoni të duken.
-  function shfaqButonin() {
+  const fillimiIFormes = useRef(0);
+
+  // Kur hapet tastiera, lista lëviz që fushat dhe butoni "Hyr" të duken bashkë.
+  // Jo deri në fund: poshtë janë Google dhe shënimet, dhe fusha do të dilte nga ekrani.
+  function shfaqFushat() {
+    setTimeout(() => listaRef.current?.scrollTo({ y: fillimiIFormes.current - hapesira.m, animated: true }), 250);
+  }
+
+  // Te rikuperimi butoni është afër fundit.
+  function shfaqFundin() {
     setTimeout(() => listaRef.current?.scrollToEnd({ animated: true }), 250);
   }
 
@@ -87,6 +98,18 @@ export default function Hyrja() {
       setDuke(false);
     }
   }
+
+  async function vazhdoMeGoogle() {
+    setGabimiServerit(null);
+    setDukeGoogle(true);
+    try {
+      if (await hyrMeGoogle()) shfaqToast("Mirë se erdhe");
+    } catch (e) {
+      setGabimiServerit(neShqip(e));
+    } finally {
+      setDukeGoogle(false);
+    }
+  }
   // #endregion
 
   return (
@@ -120,7 +143,7 @@ export default function Hyrja() {
                 setFjalekalimi("");
                 ndryshoMenyren("hyr");
               }}
-              shfaqButonin={shfaqButonin}
+              shfaqButonin={shfaqFundin}
             />
           ) : (
           <>
@@ -174,7 +197,12 @@ export default function Hyrja() {
             </View>
           )}
 
-          <View style={styles.forma}>
+          <View
+            style={styles.forma}
+            onLayout={(e) => {
+              fillimiIFormes.current = e.nativeEvent.layout.y;
+            }}
+          >
             <Fusha
               etiketa="Email-i"
               ikona="emaili"
@@ -189,7 +217,7 @@ export default function Hyrja() {
               returnKeyType="next"
               submitBehavior="submit"
               onSubmitEditing={() => fjalekalimiRef.current?.focus()}
-              onFocus={shfaqButonin}
+              onFocus={shfaqFushat}
               gabimi={provoi ? gabimEmaili : null}
             />
             <Fusha
@@ -212,7 +240,7 @@ export default function Hyrja() {
               textContentType={menyra === "krijo" ? "newPassword" : "password"}
               returnKeyType="go"
               onSubmitEditing={vepro}
-              onFocus={shfaqButonin}
+              onFocus={shfaqFushat}
               gabimi={provoi ? gabimFjalekalimi : null}
               ndihma={
                 menyra === "krijo"
@@ -245,9 +273,11 @@ export default function Hyrja() {
               teksti={menyra === "hyr" ? "Hyr" : "Krijo llogarinë"}
               iPlote
               dukeNgarkuar={duke}
+              joAktiv={dukeGoogle}
               onPress={vepro}
               style={styles.butoni}
             />
+            <ButoniGoogle onPress={vazhdoMeGoogle} dukeNgarkuar={dukeGoogle} joAktiv={duke} />
           </View>
 
           <Text style={styles.shenim}>

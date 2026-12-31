@@ -172,6 +172,9 @@ export function hija(ngjyrat: Ngjyrat, niveli: 1 | 2 = 1) {
 }
 // #endregion
 
+/** Ngjyrat zyrtare të logos së Google; nuk ndryshojnë me temën. */
+export const ngjyratGoogle = { kuqe: '#EA4335', kaltër: '#4285F4', verdhë: '#FBBC05', gjelbër: '#34A853' } as const;
+
 export type Tema = {
   emri: 'errët' | 'çelët';
   ngjyrat: Ngjyrat;

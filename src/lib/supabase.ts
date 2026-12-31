@@ -30,11 +30,12 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   },
 });
 
-/** Klient pa sesion të ruajtur, vetëm për rikuperimin e fjalëkalimit (lib/rikuperimi.ts). */
+/** Klient pa sesion të ruajtur: rikuperimi i fjalëkalimit (lib/rikuperimi.ts) dhe Google (lib/hyrjaGoogle.ts). */
 export function krijoKlientTePerkohshem() {
   return createClient(supabaseUrl!, supabasePublishableKey!, {
     auth: {
-      storageKey: 'bellora-rikuperimi',
+      storageKey: 'bellora-perkohshem',
+      flowType: 'pkce',
       autoRefreshToken: false,
       persistSession: false,
       detectSessionInUrl: false,
