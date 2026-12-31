@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Ikona } from "@/components/Ikona";
 import { Simboli } from "@/components/Logo";
+import RikuperoFjalekalimin from "@/components/hyrja/RikuperoFjalekalimin";
 import Butoni from "@/components/ui/Butoni";
 import Fusha, { type InstancaEFushes } from "@/components/ui/Fusha";
 import { useToast } from "@/components/ui/Toast";
@@ -39,6 +40,7 @@ export default function Hyrja() {
     null,
   );
   const [duke, setDuke] = useState(false);
+  const [rikuperon, setRikuperon] = useState(false);
   const shfaqToast = useToast();
   const fjalekalimiRef = useRef<InstancaEFushes>(null);
   const listaRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -109,6 +111,19 @@ export default function Hyrja() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
         >
+          {rikuperon ? (
+            <RikuperoFjalekalimin
+              email={email}
+              ndryshoEmailin={setEmail}
+              kthehu={() => {
+                setRikuperon(false);
+                setFjalekalimi("");
+                ndryshoMenyren("hyr");
+              }}
+              shfaqButonin={shfaqButonin}
+            />
+          ) : (
+          <>
           <View style={styles.koka}>
             <Simboli madhesia={56} />
             <Text style={styles.titulli} accessibilityRole="header">
@@ -206,6 +221,16 @@ export default function Hyrja() {
               }
             />
 
+            {menyra === "hyr" && (
+              <Pressable
+                onPress={() => setRikuperon(true)}
+                style={styles.harrova}
+                accessibilityRole="button"
+              >
+                <Text style={styles.harrovaTeksti}>Harrove fjalëkalimin?</Text>
+              </Pressable>
+            )}
+
             {gabimiServerit && (
               <View
                 style={styles.gabimServeri}
@@ -239,6 +264,8 @@ export default function Hyrja() {
             >
               <Text style={styles.lidhja}>Politika e privatësisë</Text>
             </Pressable>
+          )}
+          </>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -320,6 +347,14 @@ const useStilet = krijoStilet((n) => ({
   },
   gabimServeriTeksti: { flex: 1, ...tipografia.gabimi, color: n.gabim },
   butoni: { marginTop: hapesira.xs },
+  // Më afër fushës së fjalëkalimit; vetë prekja mbetet 48.
+  harrova: {
+    alignSelf: "flex-end",
+    minHeight: prekjaMin,
+    justifyContent: "center",
+    marginVertical: -hapesira.s,
+  },
+  harrovaTeksti: { ...tipografia.etiketa, color: n.kryesorja },
   shenim: { ...tipografia.etiketa, color: n.tekstiZbehte, textAlign: "center" },
   lidhja: {
     ...tipografia.etiketa,

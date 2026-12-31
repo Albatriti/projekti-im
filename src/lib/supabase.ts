@@ -30,6 +30,18 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   },
 });
 
+/** Klient pa sesion të ruajtur, vetëm për rikuperimin e fjalëkalimit (lib/rikuperimi.ts). */
+export function krijoKlientTePerkohshem() {
+  return createClient(supabaseUrl!, supabasePublishableKey!, {
+    auth: {
+      storageKey: 'bellora-rikuperimi',
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+  });
+}
+
 // Rifreskimi i token-it vetëm kur aplikacioni është i hapur.
 AppState.addEventListener('change', (state) => {
   if (state === 'active') {
