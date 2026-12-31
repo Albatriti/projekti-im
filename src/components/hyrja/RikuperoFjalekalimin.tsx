@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Ikona } from '@/components/Ikona';
-import { Simboli } from '@/components/Logo';
+import { FushaEKodit, GabimiIHyrjes, KokaEHyrjes } from '@/components/hyrja/PjesetEHyrjes';
 import Butoni from '@/components/ui/Butoni';
 import Fusha from '@/components/ui/Fusha';
 import { useToast } from '@/components/ui/Toast';
@@ -10,8 +9,8 @@ import { FJALEKALIMI_MIN, gabimIEmailit, gabimIFjalekalimit, gabimIKodit } from 
 import { kerkoKodin, ndryshoFjalekalimin } from '@/lib/rikuperimi';
 import { hyr } from '@/lib/sesioni';
 import { useVeprim } from '@/lib/useVeprim';
-import { krijoStilet, useTema } from '@/theme/Tema';
-import { hapesira, rrezja, tipografia } from '@/theme/tokenat';
+import { krijoStilet } from '@/theme/Tema';
+import { hapesira } from '@/theme/tokenat';
 
 type Props = {
   email: string;
@@ -25,7 +24,6 @@ type Props = {
 // Kur hyrja del mirë, roja te _layout e mbyll ekranin vetë.
 export default function RikuperoFjalekalimin({ email, ndryshoEmailin, kthehu, shfaqButonin }: Props) {
   const styles = useStilet();
-  const n = useTema().tema.ngjyrat;
   const shfaqToast = useToast();
   const { duke, gabimi, vepro } = useVeprim();
   const [hapi, setHapi] = useState<'emaili' | 'kodi'>('emaili');
@@ -65,17 +63,14 @@ export default function RikuperoFjalekalimin({ email, ndryshoEmailin, kthehu, sh
 
   return (
     <>
-      <View style={styles.koka}>
-        <Simboli madhesia={56} />
-        <Text style={styles.titulli} accessibilityRole="header">
-          {hapi === 'emaili' ? 'Harrove fjalëkalimin?' : 'Kontrollo email-in'}
-        </Text>
-        <Text style={styles.nentitulli}>
-          {hapi === 'emaili'
+      <KokaEHyrjes
+        titulli={hapi === 'emaili' ? 'Harrove fjalëkalimin?' : 'Kontrollo email-in'}
+        pershkrimi={
+          hapi === 'emaili'
             ? 'Shkruaj email-in e llogarisë dhe të dërgojmë një kod.'
-            : `Nëse ${emailiPaster} ka llogari, kodi vjen për pak minuta. Shiko edhe te mesazhet e padëshiruara (spam).`}
-        </Text>
-      </View>
+            : `Nëse ${emailiPaster} ka llogari, kodi vjen për pak minuta. Shiko edhe te mesazhet e padëshiruara (spam).`
+        }
+      />
 
       <View style={styles.forma}>
         {hapi === 'emaili' ? (
@@ -98,19 +93,7 @@ export default function RikuperoFjalekalimin({ email, ndryshoEmailin, kthehu, sh
           />
         ) : (
           <>
-            <Fusha
-              key="kodi"
-              etiketa="Kodi nga email-i"
-              ikona="emaili"
-              placeholder="Vetëm shifrat"
-              value={kodi}
-              onChangeText={(t) => setKodi(t.replace(/\D/g, ''))}
-              keyboardType="number-pad"
-              autoComplete="one-time-code"
-              textContentType="oneTimeCode"
-              onFocus={shfaqButonin}
-              gabimi={provoi ? gabimKodi : null}
-            />
+            <FushaEKodit kodi={kodi} ndrysho={setKodi} gabimi={provoi ? gabimKodi : null} onFocus={shfaqButonin} />
             <Fusha
               key="iRi"
               etiketa="Fjalëkalimi i ri"
@@ -131,12 +114,7 @@ export default function RikuperoFjalekalimin({ email, ndryshoEmailin, kthehu, sh
           </>
         )}
 
-        {!!gabimi && (
-          <View style={styles.gabimi} accessibilityLiveRegion="polite">
-            <Ikona emri="x" ngjyra={n.gabim} madhesia={18} />
-            <Text style={styles.gabimiTeksti}>{gabimi}</Text>
-          </View>
-        )}
+        <GabimiIHyrjes teksti={gabimi} />
 
         <Butoni
           teksti={hapi === 'emaili' ? 'Dërgo kodin' : 'Ruaj dhe hyr'}
@@ -154,19 +132,7 @@ export default function RikuperoFjalekalimin({ email, ndryshoEmailin, kthehu, sh
   );
 }
 
-const useStilet = krijoStilet((n) => ({
-  koka: { alignItems: 'center', gap: hapesira.xs },
-  titulli: { ...tipografia.titulliEkranit, color: n.teksti, textAlign: 'center', marginTop: hapesira.s },
-  nentitulli: { ...tipografia.teksti, color: n.tekstiDyte, textAlign: 'center' },
+const useStilet = krijoStilet(() => ({
   forma: { gap: hapesira.m },
-  gabimi: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: hapesira.xs,
-    padding: hapesira.s,
-    borderRadius: rrezja.mesatare,
-    backgroundColor: n.gabimSfondi,
-  },
-  gabimiTeksti: { flex: 1, ...tipografia.gabimi, color: n.gabim },
   butoni: { marginTop: hapesira.xs },
 }));

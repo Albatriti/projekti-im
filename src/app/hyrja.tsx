@@ -12,8 +12,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Ikona } from "@/components/Ikona";
-import { Simboli } from "@/components/Logo";
 import ButoniGoogle from "@/components/hyrja/ButoniGoogle";
+import KonfirmoEmailin from "@/components/hyrja/KonfirmoEmailin";
+import { GabimiIHyrjes, KokaEHyrjes } from "@/components/hyrja/PjesetEHyrjes";
 import RikuperoFjalekalimin from "@/components/hyrja/RikuperoFjalekalimin";
 import Butoni from "@/components/ui/Butoni";
 import Fusha, { type InstancaEFushes } from "@/components/ui/Fusha";
@@ -22,7 +23,7 @@ import { aplikacioni } from "@/constants/salloni";
 import { neShqip } from "@/lib/gabimet";
 import { hyrMeGoogle } from "@/lib/hyrjaGoogle";
 import { FJALEKALIMI_MIN, gabimIEmailit, gabimIFjalekalimit } from "@/lib/kontrolli";
-import { hyr, krijoLlogari } from "@/lib/sesioni";
+import { dergoKodinEKonfirmimit, hyr, krijoLlogari } from "@/lib/sesioni";
 import { krijoStilet, useTema } from "@/theme/Tema";
 import { fontet, hapesira, prekjaMin, rrezja, tipografia } from "@/theme/tokenat";
 
@@ -38,12 +39,9 @@ export default function Hyrja() {
   // Gabimet e fushave dalin vetëm pasi provon të vazhdosh, jo gjatë shkrimit.
   const [provoi, setProvoi] = useState(false);
   const [gabimiServerit, setGabimiServerit] = useState<string | null>(null);
-  const [emailiPerKonfirmim, setEmailiPerKonfirmim] = useState<string | null>(
-    null,
-  );
   const [duke, setDuke] = useState(false);
   const [dukeGoogle, setDukeGoogle] = useState(false);
-  const [rikuperon, setRikuperon] = useState(false);
+  const [pamja, setPamja] = useState<"hyrja" | "rikupero" | "konfirmo">("hyrja");
   const shfaqToast = useToast();
   const fjalekalimiRef = useRef<InstancaEFushes>(null);
   const listaRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -56,7 +54,7 @@ export default function Hyrja() {
     setTimeout(() => listaRef.current?.scrollTo({ y: fillimiIFormes.current - hapesira.m, animated: true }), 250);
   }
 
-  // Te rikuperimi butoni është afër fundit.
+  // Te rikuperimi dhe konfirmimi butoni është afër fundit.
   function shfaqFundin() {
     setTimeout(() => listaRef.current?.scrollToEnd({ animated: true }), 250);
   }
@@ -87,16 +85,26 @@ export default function Hyrja() {
       } else if ((await krijoLlogari(emailiPaster, fjalekalimi)) === "hyri") {
         shfaqToast("Llogaria u krijua");
       } else {
-        // Llogaria u krijua, por Supabase kërkon konfirmimin e email-it para hyrjes.
-        setEmailiPerKonfirmim(emailiPaster);
-        setMenyra("hyr");
-        setProvoi(false);
+        // Llogaria u krijua, por hapet vetëm me kodin që shkoi në email.
+        setPamja("konfirmo");
       }
     } catch (e) {
-      setGabimiServerit(neShqip(e));
+      if (e instanceof Error && /email not confirmed/i.test(e.message)) {
+        // E krijoi llogarinë, por e mbylli para kodit. Nëse dërgimi dështon, ekrani ka "Dërgo një kod të ri".
+        await dergoKodinEKonfirmimit(emailiPaster).catch(() => {});
+        setPamja("konfirmo");
+      } else {
+        setGabimiServerit(neShqip(e));
+      }
     } finally {
       setDuke(false);
     }
+  }
+
+  function kthehuTeHyrja(m: Menyra) {
+    setPamja("hyrja");
+    setFjalekalimi("");
+    ndryshoMenyren(m);
   }
 
   async function vazhdoMeGoogle() {
@@ -134,30 +142,25 @@ export default function Hyrja() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
         >
-          {rikuperon ? (
+          {pamja === "rikupero" ? (
             <RikuperoFjalekalimin
               email={email}
               ndryshoEmailin={setEmail}
-              kthehu={() => {
-                setRikuperon(false);
-                setFjalekalimi("");
-                ndryshoMenyren("hyr");
-              }}
+              kthehu={() => kthehuTeHyrja("hyr")}
               shfaqButonin={shfaqFundin}
             />
+          ) : pamja === "konfirmo" ? (
+            <KonfirmoEmailin email={emailiPaster} kthehu={() => kthehuTeHyrja(menyra)} shfaqButonin={shfaqFundin} />
           ) : (
           <>
-          <View style={styles.koka}>
-            <Simboli madhesia={56} />
-            <Text style={styles.titulli} accessibilityRole="header">
-              {menyra === "hyr" ? "Mirë se u ktheve" : "Krijo llogarinë"}
-            </Text>
-            <Text style={styles.nentitulli}>
-              {menyra === "hyr"
+          <KokaEHyrjes
+            titulli={menyra === "hyr" ? "Mirë se u ktheve" : "Krijo llogarinë"}
+            pershkrimi={
+              menyra === "hyr"
                 ? `Hyr për të rezervuar te ${emriSallonit}.`
-                : "Një llogari, që terminet e tua të jenë gjithmonë me ty."}
-            </Text>
-          </View>
+                : "Një llogari, që terminet e tua të jenë gjithmonë me ty."
+            }
+          />
 
           {/* Hyr / Krijo llogari */}
           <View style={styles.ndarja} accessibilityRole="tablist">
@@ -183,19 +186,6 @@ export default function Hyrja() {
               );
             })}
           </View>
-
-          {emailiPerKonfirmim && (
-            <View style={styles.konfirmo} accessibilityLiveRegion="polite">
-              <Ikona emri="emailiRi" ngjyra={n.sukses} madhesia={22} />
-              <View style={styles.konfirmoMesi}>
-                <Text style={styles.konfirmoTitulli}>Kontrollo email-in</Text>
-                <Text style={styles.konfirmoTeksti}>
-                  Të dërguam një lidhje te {emailiPerKonfirmim}. Hape, konfirmo
-                  llogarinë, pastaj hyr këtu.
-                </Text>
-              </View>
-            </View>
-          )}
 
           <View
             style={styles.forma}
@@ -251,7 +241,7 @@ export default function Hyrja() {
 
             {menyra === "hyr" && (
               <Pressable
-                onPress={() => setRikuperon(true)}
+                onPress={() => setPamja("rikupero")}
                 style={styles.harrova}
                 accessibilityRole="button"
               >
@@ -259,15 +249,7 @@ export default function Hyrja() {
               </Pressable>
             )}
 
-            {gabimiServerit && (
-              <View
-                style={styles.gabimServeri}
-                accessibilityLiveRegion="polite"
-              >
-                <Ikona emri="x" ngjyra={n.gabim} madhesia={18} />
-                <Text style={styles.gabimServeriTeksti}>{gabimiServerit}</Text>
-              </View>
-            )}
+            <GabimiIHyrjes teksti={gabimiServerit} />
 
             <Butoni
               teksti={menyra === "hyr" ? "Hyr" : "Krijo llogarinë"}
@@ -318,18 +300,6 @@ const useStilet = krijoStilet((n) => ({
     padding: hapesira.xl,
     gap: hapesira.l,
   },
-  koka: { alignItems: "center", gap: hapesira.xs },
-  titulli: {
-    ...tipografia.titulliEkranit,
-    color: n.teksti,
-    textAlign: "center",
-    marginTop: hapesira.s,
-  },
-  nentitulli: {
-    ...tipografia.teksti,
-    color: n.tekstiDyte,
-    textAlign: "center",
-  },
   ndarja: {
     flexDirection: "row",
     padding: hapesira.xxs,
@@ -352,30 +322,7 @@ const useStilet = krijoStilet((n) => ({
     color: n.tekstiDyte,
   },
   ndarjaTekstiAktiv: { fontFamily: fontet.iTrashe, color: n.kryesorja },
-  konfirmo: {
-    flexDirection: "row",
-    gap: hapesira.s,
-    padding: hapesira.m,
-    borderRadius: rrezja.e_madhe,
-    backgroundColor: n.suksesSfondi,
-  },
-  konfirmoMesi: { flex: 1, gap: hapesira.xxs },
-  konfirmoTitulli: {
-    fontFamily: fontet.iTrashe,
-    fontSize: 15,
-    color: n.teksti,
-  },
-  konfirmoTeksti: { ...tipografia.pershkrimi, color: n.teksti },
   forma: { gap: hapesira.m },
-  gabimServeri: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: hapesira.xs,
-    padding: hapesira.s,
-    borderRadius: rrezja.mesatare,
-    backgroundColor: n.gabimSfondi,
-  },
-  gabimServeriTeksti: { flex: 1, ...tipografia.gabimi, color: n.gabim },
   butoni: { marginTop: hapesira.xs },
   // Më afër fushës së fjalëkalimit; vetë prekja mbetet 48.
   harrova: {
