@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 
@@ -44,10 +44,15 @@ const BURIMET: Record<string, string> = {
 type Ngjarja = {
   kind: string; at: string; actor: string; reason: string | null; old_start: string | null; new_start: string | null;
 };
+type PjesaEVizites = { id: number; service_name: string; starts_at: string; ends_at: string; status: string };
 type Shtese = {
   completed_at: string | null; notes: string | null; can_complete: boolean;
   booked_price?: number | null; current_price?: number | null;
   phone?: string | null; source?: string | null; can_cancel?: boolean;
+};
+
+const STATUSET: Record<string, string> = {
+  ne_pritje: 'Në pritje', konfirmuar: 'Konfirmuar', refuzuar: 'Refuzuar', anuluar: 'Anuluar',
 };
 
 const kohaMeFjale = (t: string) => `${ditaMeFjale(ditaESallonit(new Date(t)))} · ${oraESallonit(t)}`;
@@ -84,6 +89,10 @@ function Detajet({ id, refuzo }: { id: number; refuzo: boolean }) {
   const lexoHistorine = useCallback((signal: AbortSignal) =>
     rpcSalloni<Ngjarja[]>('historia_e_terminit', { termini: id }, signal), [id]);
   const historia = useLeximSalloni(lexoHistorine, true);
+  // Shërbimet që klientja i kërkoi bashkë me këtë. Është plotësim: po mungoi, termini shfaqet njësoj.
+  const lexoViziten = useCallback((signal: AbortSignal) =>
+    rpcSalloni<PjesaEVizites[]>('vizita_e_terminit', { termini: id }, signal), [id]);
+  const vizita = useLeximSalloni(lexoViziten, true);
   const kategorite = useKategoriteESallonit();
   const tani = useTani();
   const rifresko = async () => { await Promise.all([ngarko('rifreskim'), shtese.rifresko(), historia.rifresko()]); };
@@ -136,6 +145,14 @@ function Detajet({ id, refuzo }: { id: number; refuzo: boolean }) {
         {mundTeAnulohet && <Butoni teksti="Anulo terminin" varianti="rrezik" iPlote joAktiv={!!dukeVepruar}
           onPress={() => { setGabimi(''); setArsyeja(''); setShpjegimi(''); setAnulimi(true); }} />}
 
+        {!!vizita.data?.length && <>
+          <Seksioni titulli="E njëjta vizitë" />
+          <ListaNeKarte>
+            {vizita.data.map((v) => <Rreshti key={v.id} teksti={v.service_name}
+              pershkrimi={`${kohaMeFjale(v.starts_at)} · ${STATUSET[v.status] ?? v.status}`}
+              onPress={() => router.push({ pathname: '/salloni/termini/[id]', params: { id: String(v.id) } })} />)}
+          </ListaNeKarte>
+        </>}
         {!!historia.data?.length && <>
           <Seksioni titulli="Historia" />
           <ListaNeKarte>

@@ -2,11 +2,12 @@ import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import OraretAlternative from '@/components/rezervo/OraretAlternative';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
+import ShtoSherbim from '@/components/rezervo/ShtoSherbim';
 import HapatERezervimit from '@/components/rezervo/HapatERezervimit';
 import Butoni from '@/components/ui/Butoni';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
@@ -14,7 +15,7 @@ import Gradienti from '@/components/ui/Gradienti';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { formatoEuro } from '@/lib/cmimiTerminit';
 import { salloni } from '@/constants/salloni';
-import { merrOraretEZena, merrSherbimin, rezervo, type SherbimiMeKategori } from '@/data/api';
+import { merrOraretEZena, merrSherbimin, rezervo, rezervoViziten, type SherbimiMeKategori } from '@/data/api';
 import { oraretNgaServeri } from '@/data/oraret';
 import { ditaESallonit, oraESallonit, shtoDite } from '@/lib/oraSallonit';
 import { neShqip } from '@/lib/gabimet';
@@ -33,6 +34,7 @@ import {
   type PjesaEDites,
 } from '@/lib/koha';
 import { useSesioni } from '@/lib/sesioni';
+import { idETeSherbimeve, oraretEPjeseve, SHERBIME_MAX, totaliIVizites } from '@/lib/vizita';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
@@ -48,6 +50,7 @@ const PJESET: { emri: PjesaEDites; ikona: EmriIkones }[] = [
 // Rezervimi në hapa: (1 shërbimi, zgjedhur më parë) → 2 dita → 3 ora → 4 përmbledhja.
 // Shihet edhe pa llogari: hyrja kërkohet vetëm në fund. Kur klientja hyn, ky ekran
 // mbetet i hapur poshtë hyrjes, prandaj dita dhe ora e zgjedhur nuk humbin.
+// Mund të shtohen disa shërbime: bëhen njëri pas tjetrit dhe ruhen si një vizitë.
 export default function Rezervo() {
   const styles = useStilet();
   const { emri: emriSallonit } = useInformacioninPublik();
@@ -66,7 +69,8 @@ export default function Rezervo() {
   const ditaEkranit = (d: Date) => server ? new Date(ditaESallonit(d) + 'T12:00:00') : d;
 
   const [hapi, setHapi] = useState<Hapi>(2);
-  const [sherbimi, setSherbimi] = useState<SherbimiMeKategori | null>(null);
+  const [sherbimet, setSherbimet] = useState<SherbimiMeKategori[]>([]);
+  const [shton, setShton] = useState(false);
   const [teZena, setTeZena] = useState<Intervali[]>([]);
   const [dita, setDita] = useState<Date | null>(null);
   const [oraZgjedhur, setOraZgjedhur] = useState<Date | null>(null);
@@ -74,9 +78,13 @@ export default function Rezervo() {
   const [dukeRuajtur, setDukeRuajtur] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
 
-  const lexoOraret = useCallback(async (s: SherbimiMeKategori) => {
+  // Kur shërbimet ndryshojnë gjatë leximit, vlen vetëm përgjigjja e leximit të fundit.
+  const leximi = useRef(0);
+  const lexoOraret = useCallback(async (te: SherbimiMeKategori[]) => {
+    const ky = ++leximi.current;
     try {
-      const rezultatet = await oraretNgaServeri(s.id, ditaFillestare, salloni.diteParaprakisht);
+      const rezultatet = await oraretNgaServeri(te.map((s) => s.id), ditaFillestare, salloni.diteParaprakisht);
+      if (ky !== leximi.current) return;
       if (rezultatet !== null) {
         const harta = new Map<number, Date[]>();
         for (const r of rezultatet) {
@@ -89,21 +97,22 @@ export default function Rezervo() {
         setServer(true);
       } else {
         setServer(false);
-        if (ditetLokale.length) setTeZena(await merrOraretEZena(s.category_id,
+        if (ditetLokale.length) setTeZena(await merrOraretEZena(te[0].category_id,
           orariIDites(ditetLokale[0]).hapet, orariIDites(ditetLokale[ditetLokale.length-1]).mbyllet));
       }
       setGabimi(null);
     } catch (e) {
-      setGabimi(neShqip(e));
+      if (ky === leximi.current) setGabimi(neShqip(e));
     } finally {
-      setDukeNgarkuar(false);
+      if (ky === leximi.current) setDukeNgarkuar(false);
     }
   }, [ditaFillestare, ditetLokale]);
 
-  const ngarkoSherbimin = useCallback(() => {
-    merrSherbimin(Number(id))
+  const ngarkoSherbimet = useCallback(() => {
+    const ids = idETeSherbimeve(id);
+    (ids.length ? Promise.all(ids.map(merrSherbimin)) : Promise.reject(new Error('Ky shërbim nuk është më në dispozicion.')))
       .then((s) => {
-        setSherbimi(s);
+        setSherbimet(s);
         void lexoOraret(s);
       })
       .catch((e) => {
@@ -112,13 +121,32 @@ export default function Rezervo() {
       });
   }, [id, lexoOraret]);
 
-  useEffect(ngarkoSherbimin, [ngarkoSherbimin]);
+  useEffect(ngarkoSherbimet, [ngarkoSherbimet]);
 
   function provoPerseri() {
     setGabimi(null);
     setDukeNgarkuar(true);
-    if (sherbimi) void lexoOraret(sherbimi);
-    else ngarkoSherbimin();
+    if (sherbimet.length) void lexoOraret(sherbimet);
+    else ngarkoSherbimet();
+  }
+
+  // Me shërbime të tjera ndryshojnë edhe oraret e lira, prandaj zgjidhet dita nga e para.
+  function ndryshoSherbimet(teReja: SherbimiMeKategori[]) {
+    setSherbimet(teReja);
+    setDita(null);
+    setOraZgjedhur(null);
+    setHapi(2);
+    setGabimi(null);
+    setDukeNgarkuar(true);
+    void lexoOraret(teReja);
+  }
+
+  async function shtoSherbimin(idERe: number) {
+    try {
+      ndryshoSherbimet([...sherbimet, await merrSherbimin(idERe)]);
+    } catch (e) {
+      Alert.alert('Shërbimi nuk u shtua', neShqip(e));
+    }
   }
 
   // Butoni "mbrapa" i Android-it kthen një hap, jo jashtë rezervimit.
@@ -135,13 +163,15 @@ export default function Rezervo() {
   const liraSipasDites = useMemo(() => {
     if (server) return oraretServer;
     const harta = new Map<number, Date[]>();
-    if (sherbimi) for (const d of ditet) harta.set(d.getTime(), oraretELira(d, sherbimi.duration_min, teZena));
+    if (sherbimet.length) for (const d of ditet) harta.set(d.getTime(), oraretELira(d, totaliIVizites(sherbimet).minuta, teZena));
     return harta;
-  }, [ditet, sherbimi, teZena, server, oraretServer]);
+  }, [ditet, sherbimet, teZena, server, oraretServer]);
 
   const lira = dita ? (liraSipasDites.get(dita.getTime()) ?? []) : [];
-  const fundi = oraZgjedhur && sherbimi ? new Date(oraZgjedhur.getTime() + sherbimi.duration_min * 60_000) : null;
-  const pamja = pamjaEKategorise(sherbimi?.categories?.name, tema);
+  const totali = totaliIVizites(sherbimet);
+  const disa = sherbimet.length > 1;
+  const pjeset = oraZgjedhur ? oraretEPjeseve(sherbimet, oraZgjedhur) : [];
+  const fundi = pjeset.length ? pjeset[pjeset.length - 1].fundi : null;
 
   function zgjidhDiten(d: Date) {
     setDita(d);
@@ -154,26 +184,30 @@ export default function Rezervo() {
     setOraZgjedhur(o);
   }
 
+  // Dy prekje të shpejta nuk e dërgojnë kërkesën dy herë.
+  const poDergohet = useRef(false);
   async function konfirmo() {
-    if (!sherbimi || !oraZgjedhur) return;
+    if (!sherbimet.length || !oraZgjedhur || poDergohet.current) return;
     // Pa llogari: hyrja hapet sipër këtij ekrani; pas hyrjes kthehesh këtu me gjithçka të zgjedhur.
     if (!perdoruesi) {
       router.push('/hyrja');
       return;
     }
+    poDergohet.current = true;
     setDukeRuajtur(true);
     try {
-      await rezervo(sherbimi, oraZgjedhur);
+      if (disa) await rezervoViziten(sherbimet.map((s) => s.id), oraZgjedhur);
+      else await rezervo(sherbimet[0], oraZgjedhur);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       router.replace({
         pathname: '/termini-u-dergua',
         params: {
-          emri: sherbimi.name,
-          kategoria: sherbimi.categories?.name ?? '',
+          emri: sherbimet.map((s) => s.name).join(' + '),
+          kategoria: sherbimet[0].categories?.name ?? '',
           fillimi: oraZgjedhur.toISOString(),
           zonaSallonit: server ? '1' : '0',
-          minuta: String(sherbimi.duration_min),
-          cmimi: String(sherbimi.price),
+          minuta: String(totali.minuta),
+          cmimi: String(totali.cmimi),
         },
       });
     } catch (e) {
@@ -185,8 +219,9 @@ export default function Rezervo() {
       setOraZgjedhur(null);
       setHapi(3);
       setDukeNgarkuar(true);
-      void lexoOraret(sherbimi);
+      void lexoOraret(sherbimet);
     } finally {
+      poDergohet.current = false;
       setDukeRuajtur(false);
     }
   }
@@ -209,19 +244,47 @@ export default function Rezervo() {
       <ScrollView contentContainerStyle={styles.permbajtja}>
         <HapatERezervimit hapi={hapi} onZgjidh={setHapi} />
 
-        {/* Shërbimi i zgjedhur (hapi 1) */}
-        {sherbimi && (
-          <View style={styles.sherbimi}>
-            <View style={[styles.ikona, { backgroundColor: pamja.sfondi }]}>
-              <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={22} />
-            </View>
-            <View style={styles.mesi}>
-              <Text style={styles.sherbimiEmri}>{sherbimi.name}</Text>
-              <Text style={styles.sherbimiInfo}>
-                {kohezgjatja(sherbimi.duration_min)} · {formatoEuro(sherbimi.price)}
-              </Text>
-            </View>
+        {/* Shërbimet e zgjedhura (hapi 1) */}
+        {sherbimet.length > 0 && (
+          <View style={styles.sherbimet}>
+            {sherbimet.map((s, i) => {
+              const pamja = pamjaEKategorise(s.categories?.name, tema);
+              return (
+                <View key={s.id} style={styles.sherbimi}>
+                  <View style={[styles.ikona, { backgroundColor: pamja.sfondi }]}>
+                    <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={22} />
+                  </View>
+                  <View style={styles.mesi}>
+                    <Text style={styles.sherbimiEmri}>{s.name}</Text>
+                    <Text style={styles.sherbimiInfo}>
+                      {disa && pjeset[i] ? `${oraEkranit(pjeset[i].fillimi)} · ` : ''}
+                      {kohezgjatja(s.duration_min)} · {formatoEuro(s.price)}
+                    </Text>
+                  </View>
+                  {disa && (
+                    <Pressable
+                      onPress={() => ndryshoSherbimet(sherbimet.filter((x) => x.id !== s.id))}
+                      disabled={dukeRuajtur}
+                      style={styles.hiq}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Hiqe ${s.name}`}
+                    >
+                      <Ikona emri="mbyll" ngjyra={n.tekstiDyte} madhesia={18} />
+                    </Pressable>
+                  )}
+                </View>
+              );
+            })}
+            {disa && (
+              <View style={styles.gjithsej}>
+                <Text style={styles.sherbimiInfo}>{sherbimet.length} shërbime · {kohezgjatja(totali.minuta)}</Text>
+                <Text style={styles.sherbimiEmri}>{formatoEuro(totali.cmimi)}</Text>
+              </View>
+            )}
           </View>
+        )}
+        {server && sherbimet.length > 0 && sherbimet.length < SHERBIME_MAX && (
+          <Butoni teksti="Shto një shërbim tjetër" ikona="plus" varianti="tekst" joAktiv={dukeRuajtur} onPress={() => setShton(true)} />
         )}
 
         {dukeNgarkuar && (
@@ -285,9 +348,13 @@ export default function Rezervo() {
               {emriDites(dita)}, {dataShkurt(dita)}
             </Text>
             {lira.length === 0 && (
-                            <View>
-                <Text style={styles.bosh}>Nuk ka orë të lira këtë ditë.</Text>
-                {sherbimi && server && <OraretAlternative key={dita.getTime()} service={sherbimi.id}
+              <View>
+                <Text style={styles.bosh}>
+                  {disa
+                    ? 'Këtë ditë nuk ka vend për të gjitha shërbimet njëri pas tjetrit. Provo një ditë tjetër ose hiq një shërbim.'
+                    : 'Nuk ka orë të lira këtë ditë.'}
+                </Text>
+                {sherbimet.length === 1 && server && <OraretAlternative key={dita.getTime()} service={sherbimet[0].id}
                   day={dita.getFullYear() + '-' + String(dita.getMonth()+1).padStart(2,'0') + '-' + String(dita.getDate()).padStart(2,'0')}
                   zgjidh={(ora) => {
                     setDita(new Date(ditaESallonit(ora) + 'T12:00:00'));
@@ -330,7 +397,7 @@ export default function Rezervo() {
         )}
 
         {/* Hapi 4: përmbledhja */}
-        {hapi === 4 && sherbimi && oraZgjedhur && fundi && (
+        {hapi === 4 && sherbimet.length > 0 && oraZgjedhur && fundi && (
           <>
             <Text style={styles.titulli} accessibilityRole="header">
               Kontrollo dhe konfirmo
@@ -342,17 +409,19 @@ export default function Rezervo() {
                 vlera={`${emriDites(ditaEkranit(oraZgjedhur))}, ${dataShkurt(ditaEkranit(oraZgjedhur))}`}
               />
               <Rreshti ikona="ora" titulli="Ora" vlera={`${oraEkranit(oraZgjedhur)} – ${oraEkranit(fundi)}`} />
-              <Rreshti ikona="shkendija" titulli="Kohëzgjatja" vlera={kohezgjatja(sherbimi.duration_min)} />
+              <Rreshti ikona="shkendija" titulli="Kohëzgjatja" vlera={kohezgjatja(totali.minuta)} />
               <Rreshti ikona="vendi" titulli="Vendi" vlera={`${emriSallonit}, ${salloni.qyteti}`} />
               <View style={styles.totali}>
-                <Text style={styles.totaliTitulli}>Çmimi</Text>
-                <Text style={styles.totaliVlera}>{formatoEuro(sherbimi.price)}</Text>
+                <Text style={styles.totaliTitulli}>{disa ? 'Gjithsej' : 'Çmimi'}</Text>
+                <Text style={styles.totaliVlera}>{formatoEuro(totali.cmimi)}</Text>
               </View>
             </View>
             <View style={styles.shenim}>
               <Ikona emri="pritje" ngjyra={n.kryesorja} madhesia={18} />
               <Text style={styles.shenimTeksti}>
-                Salloni e konfirmon terminin dhe statusin e sheh te Terminet. Pagesa bëhet në sallon.
+                {disa
+                  ? 'Salloni e konfirmon secilin shërbim veç dhe statuset i sheh te Terminet. Pagesa bëhet në sallon.'
+                  : 'Salloni e konfirmon terminin dhe statusin e sheh te Terminet. Pagesa bëhet në sallon.'}
               </Text>
             </View>
             {!perdoruesi && (
@@ -364,6 +433,13 @@ export default function Rezervo() {
           </>
         )}
       </ScrollView>
+
+      <ShtoSherbim
+        dukshem={shton}
+        zgjedhur={sherbimet.map((s) => s.id)}
+        onMbyll={() => setShton(false)}
+        onZgjidh={(idERe) => void shtoSherbimin(idERe)}
+      />
 
       {/* Paneli poshtë: veprimi i hapit */}
       {hapi > 2 && (
@@ -414,9 +490,7 @@ function Rreshti({ ikona, titulli, vlera }: { ikona: EmriIkones; titulli: string
 const useStilet = krijoStilet((n) => ({
   ekrani: { flex: 1, backgroundColor: n.sfondi },
   permbajtja: { padding: hapesira.l, paddingBottom: hapesira.xxxl },
-  sherbimi: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  sherbimet: {
     gap: hapesira.s,
     marginTop: hapesira.l,
     padding: hapesira.s,
@@ -424,6 +498,16 @@ const useStilet = krijoStilet((n) => ({
     backgroundColor: n.siperfaqja,
     borderWidth: 1,
     borderColor: n.kufiri,
+  },
+  sherbimi: { flexDirection: 'row', alignItems: 'center', gap: hapesira.s },
+  hiq: { width: prekjaMin, height: prekjaMin, alignItems: 'center', justifyContent: 'center' },
+  gjithsej: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: hapesira.s,
+    borderTopWidth: 1,
+    borderTopColor: n.kufiri,
   },
   ikona: { width: 44, height: 44, borderRadius: rrezja.mesatare, alignItems: 'center', justifyContent: 'center' },
   mesi: { flex: 1, gap: hapesira.xxs },

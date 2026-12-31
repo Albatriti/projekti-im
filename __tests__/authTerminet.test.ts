@@ -81,11 +81,14 @@ test('legacy schemas retry the customer projection and continue to include curre
   const row = { id: 4, services: { name: 'Test', price: 0, categories: null } };
   const order = jest.fn()
     .mockReturnValueOnce(Promise.resolve({ data: null, error: { code: '42703' } }))
+    .mockReturnValueOnce(Promise.resolve({ data: null, error: { code: '42703' } }))
     .mockReturnValueOnce(Promise.resolve({ data: [row], error: null }));
   const select = jest.fn().mockReturnValue({ eq: () => ({ order }) });
   nga.mockReturnValue({ select } as unknown as ReturnType<typeof supabase.from>);
   await expect(merrTerminetEMia()).resolves.toEqual([row]);
-  expect(select).toHaveBeenNthCalledWith(1, expect.stringContaining('booked_price'));
-  expect(select).toHaveBeenNthCalledWith(2, expect.stringContaining('services(name, price, categories(name))'));
-  expect(select.mock.calls[1][0]).not.toContain('booked_price');
+  expect(select).toHaveBeenNthCalledWith(1, expect.stringContaining('booked_price, visit_id'));
+  expect(select).toHaveBeenNthCalledWith(2, expect.not.stringContaining('visit_id'));
+  expect(select).toHaveBeenNthCalledWith(2, expect.stringContaining('booked_price'));
+  expect(select).toHaveBeenNthCalledWith(3, expect.stringContaining('services(name, price, categories(name))'));
+  expect(select.mock.calls[2][0]).not.toContain('booked_price');
 });

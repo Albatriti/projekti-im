@@ -19,6 +19,7 @@ import { neShqip } from '@/lib/gabimet';
 import { sinkronizoKujtesat } from '@/lib/kujtesat';
 import { useSinjaliITermineve } from '@/lib/njoftimet';
 import { useSesioni } from '@/lib/sesioni';
+import { tjeratNeVizite } from '@/lib/vizita';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
@@ -230,6 +231,7 @@ function ListaETermineve() {
             <DetajetETerminit
               key={zgjedhur.id}
               t={zgjedhur}
+              vizita={tjeratNeVizite(zgjedhur, terminet)}
               mbyllja={arsyet.find((a) => a.appointment_id === zgjedhur.id)}
               tani={tani}
               dukeAnuluar={dukeAnuluar}

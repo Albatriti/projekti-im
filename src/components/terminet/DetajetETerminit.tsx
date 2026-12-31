@@ -20,6 +20,7 @@ import { mundTeAnulohet, pamjaETerminit } from './statusi';
 // brenda panelit (jo Alert), që të shihet qartë çfarë po anulon.
 export default function DetajetETerminit({
   t,
+  vizita,
   mbyllja,
   tani,
   dukeAnuluar,
@@ -28,6 +29,8 @@ export default function DetajetETerminit({
   onMbyll,
 }: {
   t: Termini;
+  /** Shërbimet e tjera aktive që u rezervuan bashkë me këtë. */
+  vizita: Termini[];
   mbyllja?: MbylljaETerminit;
   tani: number;
   dukeAnuluar: boolean;
@@ -72,6 +75,7 @@ export default function DetajetETerminit({
         <Text style={styles.pyetjaTeksti}>
           {t.services?.name ?? 'Shërbimi'}, {emriDites(fillimi).toLowerCase()} {dataShkurt(fillimi)} në{' '}
           {ora(fillimi)}. Ora lirohet për klientet e tjera dhe anulimi nuk kthehet mbrapsht.
+          {vizita.length > 0 && ' Shërbimet e tjera të kësaj vizite mbeten.'}
         </Text>
         <View style={styles.butonat}>
           <Butoni teksti="Po, anuloje" varianti="rrezik" iPlote dukeNgarkuar={dukeAnuluar} onPress={onAnulo} />
@@ -117,6 +121,11 @@ export default function DetajetETerminit({
         <Rreshti ikona="shkendija" titulli="Kohëzgjatja" vlera={kohezgjatja(minuta)} />
         <Rreshti ikona="salloni" titulli={cmimi.etiketa} vlera={cmimi.vlera ?? '—'} />
         <Rreshti ikona="vendi" titulli="Vendi" vlera={`${emri}, ${salloni.qyteti}`} />
+        {vizita.length > 0 && (
+          <Rreshti ikona="plus" titulli="Bashkë me"
+            vlera={[...vizita].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
+              .map((x) => `${x.services?.name ?? 'Shërbim'}, ${ora(new Date(x.starts_at))}`).join('\n')} />
+        )}
       </View>
 
       <View style={styles.butonat}>

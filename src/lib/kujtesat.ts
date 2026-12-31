@@ -9,6 +9,7 @@ import { Platform } from 'react-native';
 import { salloni } from '@/constants/salloni';
 import type { Termini } from '@/data/api';
 import { kohaEKujteses, ora } from '@/lib/koha';
+import { tjeratNeVizite } from '@/lib/vizita';
 
 const CELESI = 'fixit.kujtesat'; // 'po' / 'jo'
 const KANALI = 'terminet';
@@ -85,6 +86,8 @@ export async function sinkronizoKujtesat(terminet: Termini[], emriSallonit: stri
     const tani = new Date();
     for (const t of terminet) {
       if (t.status !== 'ne_pritje' && t.status !== 'konfirmuar') continue;
+      // Disa shërbime në një vizitë: kujton vetëm i pari.
+      if (tjeratNeVizite(t, terminet).some((x) => x.starts_at < t.starts_at)) continue;
       const fillimi = new Date(t.starts_at);
       const koha = kohaEKujteses(fillimi, tani);
       if (!koha) continue;
