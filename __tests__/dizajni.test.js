@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals';
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
-import { hapesira, ikona } from '@/theme/tokenat';
+import { hapesira, ikona, tipografia } from '@/theme/tokenat';
 
 // Mban të njëjta ikonat dhe hapësirat te ekranet e klientes (sugjerim i testueses T1).
 const rrenja = join(__dirname, '..', 'src');
@@ -29,4 +29,13 @@ test('ikonat përdorin vetëm madhësitë e sistemit (mbi 28 janë dekor)', () =
 test('hapësirat përdorin vetëm shkallën e sistemit', () => {
   const lejuara = Object.values(hapesira);
   expect(gjej(/\b(?:gap|(?:padding|margin)[A-Za-z]*): (\d+)(?=[,\s}])(?! \+)/g, (v) => v === 0 || lejuara.includes(v))).toEqual([]);
+});
+
+test('madhësitë e shkronjave vijnë nga shkalla e sistemit', () => {
+  const lejuara = Object.values(tipografia).map((t) => t.fontSize);
+  expect(gjej(/fontSize: ([\d.]+)(?=[,\s}])/g, (v) => lejuara.includes(v))).toEqual([]);
+});
+
+test('ekranet e klientes nuk përdorin useRuaj, që lejon vetëm pronaren', () => {
+  expect(skedaret.filter((f) => readFileSync(join(rrenja, f), 'utf8').includes('useRuaj'))).toEqual([]);
 });

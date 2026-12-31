@@ -151,7 +151,7 @@ const useStilet = krijoStilet((n) => ({
   ikona: { width: 44, height: 44, borderRadius: rrezja.mesatare, alignItems: 'center', justifyContent: 'center' },
   kokaMesi: { flex: 1, gap: hapesira.xxs },
   kategoria: { ...tipografia.mbititull, textTransform: 'uppercase' },
-  titulli: { ...tipografia.titulliSeksionit, fontSize: 26, lineHeight: 30, color: n.teksti },
+  titulli: { ...tipografia.titulliSeksionit, color: n.teksti },
   statusi: {
     flexDirection: 'row',
     gap: hapesira.s,

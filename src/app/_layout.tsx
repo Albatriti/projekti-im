@@ -84,7 +84,7 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
           animation: pakLevizje ? 'none' : 'slide_from_right',
           headerStyle: { backgroundColor: n.sfondi },
           headerTintColor: n.teksti,
-          headerTitleStyle: { fontFamily: fontet.gjysmeITrashe, fontSize: 17 },
+          headerTitleStyle: { fontFamily: fontet.serif, fontSize: 20 },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: n.sfondi },
         }}
@@ -100,8 +100,8 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
           <Stack.Screen name="sherbimi/[id]" options={{ title: '' }} />
           <Stack.Screen name="rezervo/[id]" options={{ title: 'Rezervo' }} />
           <Stack.Protected guard={perdoruesi !== null}>
-            <Stack.Screen name="njoftimet" options={{ headerShown: false }} />
-            <Stack.Screen name="pritja" options={{ title: "Lista e pritjes" }} />
+            <Stack.Screen name="njoftimet" options={{ title: 'Njoftimet' }} />
+            <Stack.Screen name="pritja" options={{ title: 'Lista e pritjes' }} />
             <Stack.Screen name="termini-u-dergua" options={{ headerShown: false, gestureEnabled: false }} />
           </Stack.Protected>
           <Stack.Protected guard={perdoruesi === null}>

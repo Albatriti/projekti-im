@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import Butoni from '@/components/ui/Butoni';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet, hapesira } from '@/theme/tokenat';
+import { hapesira, tipografia } from '@/theme/tokenat';
 
 // Kur vizitori pa llogari hap Terminet ose Profilin: shpjegim i shkurtër dhe butoni "Hyr".
 export default function KerkoHyrjen({
@@ -24,7 +24,7 @@ export default function KerkoHyrjen({
       <View style={styles.rrethi}>
         <Ikona emri={ikona} ngjyra={n.kryesorja} madhesia={28} />
       </View>
-      <Text style={styles.titulli}>{titulli}</Text>
+      <Text style={styles.titulli} accessibilityRole="header">{titulli}</Text>
       <Text style={styles.teksti}>{teksti}</Text>
       <Butoni teksti="Hyr ose krijo llogari" onPress={() => router.push('/hyrja')} style={styles.butoni} />
     </View>
@@ -42,7 +42,7 @@ const useStilet = krijoStilet((n) => ({
     justifyContent: 'center',
     marginBottom: hapesira.xs,
   },
-  titulli: { fontSize: 20, fontFamily: fontet.iTrashe, color: n.teksti, textAlign: 'center' },
-  teksti: { fontFamily: fontet.normal, fontSize: 15, color: n.tekstiDyte, textAlign: 'center', lineHeight: 21 },
+  titulli: { ...tipografia.titulliSeksionit, color: n.teksti, textAlign: 'center' },
+  teksti: { ...tipografia.teksti, color: n.tekstiDyte, textAlign: 'center' },
   butoni: { marginTop: hapesira.s },
 }));

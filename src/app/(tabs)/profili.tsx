@@ -1,4 +1,5 @@
 import { useInformacioninPublik } from '@/lib/InformacioniPublik';
+import Gradienti from '@/components/ui/Gradienti';
 import Butoni from '@/components/ui/Butoni';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -46,6 +47,7 @@ export default function Profili() {
   const { qasja } = useQasjaESallonit();
   const { emri, pershkrimiOrarit } = useInformacioninPublik();
   const eshtePronar = qasja === 'pronari';
+  const [emriKlientes, setEmriKlientes] = useState('');
   const [dukeDale, setDukeDale] = useState(false);
   const [dukeFshire, setDukeFshire] = useState(false);
 
@@ -110,7 +112,7 @@ export default function Profili() {
           />
           {/* Pamja zgjidhet edhe pa llogari */}
           <View style={styles.pamjaVizitori}>
-            <Text style={styles.seksioni}>Pamja</Text>
+            <Text style={styles.seksioni} accessibilityRole="header">Pamja</Text>
             <ZgjedhesiITemes />
             <LidhjaEPrivatesise />
           </View>
@@ -121,32 +123,29 @@ export default function Profili() {
           <ScrollView contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
             <View style={styles.koka}>
               <View style={styles.avatari}>
-                <Text style={styles.avatariTeksti}>{perdoruesi.email.charAt(0).toUpperCase()}</Text>
+                <Gradienti />
+                <Text style={styles.avatariTeksti}>{(emriKlientes || perdoruesi.email).charAt(0).toUpperCase()}</Text>
               </View>
-              <Text style={styles.emaili}>{perdoruesi.email}</Text>
-              <Text style={styles.roli}>{eshtePronar ? 'Pronar i sallonit' : 'Kliente'}</Text>
+              {!!emriKlientes && <Text style={styles.emri}>{emriKlientes}</Text>}
+              <Text style={styles.roli}>{perdoruesi.email}</Text>
+              {eshtePronar && <Text style={styles.roli}>Pronar i sallonit</Text>}
             </View>
 
             {eshtePronar && (
               <Butoni teksti="Menaxho sallonin" onPress={() => router.navigate('/salloni/permbledhje')} />
             )}
 
-            <Text style={styles.seksioni}>Llogaria</Text>
-            <View style={styles.karta}>
-              <Rreshti ikona="emaili" etiketa="Email-i" vlera={perdoruesi.email} />
-            </View>
+            <Text style={styles.seksioni} accessibilityRole="header">Të dhënat e mia</Text>
+            <TeDhenatEMia perdoruesiId={perdoruesi.id} onEmri={setEmriKlientes} />
 
-            <Text style={styles.seksioni}>Të dhënat e mia</Text>
-            <TeDhenatEMia perdoruesiId={perdoruesi.id} />
-
-            <Text style={styles.seksioni}>Njoftimet</Text>
+            <Text style={styles.seksioni} accessibilityRole="header">Njoftimet</Text>
             <View style={styles.grupi}>
               <Butoni teksti="Lista ime e pritjes" ikona="pritje" varianti="dytesor" iPlote onPress={() => router.push('/pritja')} />
               <Butoni teksti="Hap njoftimet" ikona="zilja" varianti="dytesor" iPlote onPress={() => router.push('/njoftimet')} />
               <CelesiIKujtesave />
             </View>
 
-            <Text style={styles.seksioni}>Salloni</Text>
+            <Text style={styles.seksioni} accessibilityRole="header">Salloni</Text>
             <View style={styles.karta}>
               <Rreshti ikona="salloni" etiketa="Emri" vlera={emri} />
               <View style={styles.vija} />
@@ -155,7 +154,7 @@ export default function Profili() {
               <Rreshti ikona="ora" etiketa="Orari" vlera={pershkrimiOrarit} />
             </View>
 
-            <Text style={styles.seksioni}>Pamja</Text>
+            <Text style={styles.seksioni} accessibilityRole="header">Pamja</Text>
             <ZgjedhesiITemes />
 
             <Butoni
@@ -204,11 +203,12 @@ const useStilet = krijoStilet((n) => ({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: hapesira.xs,
+    overflow: 'hidden',
   },
-  avatariTeksti: { color: n.mbiKryesoren, fontSize: 34, lineHeight: 40, fontFamily: fontet.serif },
-  emaili: { fontSize: 17, fontFamily: fontet.iTrashe, color: n.teksti },
-  roli: { fontFamily: fontet.normal, fontSize: 13, color: n.tekstiDyte },
-  seksioni: { fontSize: 13, fontFamily: fontet.gjysmeITrashe, color: n.tekstiDyte, marginTop: hapesira.l, marginBottom: hapesira.xs },
+  avatariTeksti: { ...tipografia.titulliEkranit, color: n.mbiKryesoren },
+  emri: { ...tipografia.titulliSeksionit, color: n.teksti, textAlign: 'center' },
+  roli: { ...tipografia.pershkrimi, color: n.tekstiDyte },
+  seksioni: { ...tipografia.titulliIVogel, color: n.teksti, marginTop: hapesira.xl, marginBottom: hapesira.s },
   karta: {
     backgroundColor: n.siperfaqja,
     borderColor: n.kufiri,

@@ -6,7 +6,7 @@ import type { Termini } from '@/data/api';
 import { dataShkurt, emriDites, kohezgjatja, ora } from '@/lib/koha';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
+import { hapesira, rrezja, tipografia } from '@/theme/tokenat';
 
 // Termini më i afërt i klientes, në Kreu. Shfaqet vetëm kur ekziston (asnjë kartë bosh).
 export default function TerminiIArdhshem({ t }: { t: Termini }) {
@@ -71,7 +71,7 @@ const useStilet = krijoStilet((n) => ({
     alignItems: 'center',
   },
   dita: { ...tipografia.etiketa, color: n.kryesorja, textTransform: 'uppercase' },
-  numri: { fontFamily: fontet.serif, fontSize: 26, lineHeight: 30, color: n.teksti },
+  numri: { ...tipografia.numri, color: n.teksti },
   mesi: { flex: 1, gap: hapesira.xxs },
   emri: { ...tipografia.emriSherbimit, color: n.teksti },
   koha: { ...tipografia.pershkrimi, color: n.tekstiDyte },

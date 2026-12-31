@@ -361,7 +361,7 @@ const useStilet = krijoStilet((n, tema) => ({
   permbajtja: { paddingHorizontal: hapesira.l, paddingTop: hapesira.xs, paddingBottom: hapesira.xxxl },
   koka: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: hapesira.xl },
   marka: { flexDirection: 'row', alignItems: 'center', gap: hapesira.xs, flexShrink: 1 },
-  markaEmri: { fontFamily: fontet.serif, fontSize: 20, lineHeight: 24, color: n.teksti, flexShrink: 1 },
+  markaEmri: { ...tipografia.titulliIVogel, color: n.teksti, flexShrink: 1 },
   avatari: {
     width: prekjaMin,
     height: prekjaMin,
@@ -370,7 +370,7 @@ const useStilet = krijoStilet((n, tema) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatariTeksti: { fontFamily: fontet.serif, fontSize: 20, color: n.kryesorja },
+  avatariTeksti: { ...tipografia.titulliIVogel, color: n.kryesorja },
   hyr: {
     minHeight: prekjaMin,
     paddingHorizontal: hapesira.m,
@@ -414,7 +414,7 @@ const useStilet = krijoStilet((n, tema) => ({
   },
   statusiPika: { width: 7, height: 7, borderRadius: 4 },
   statusiTeksti: { ...tipografia.statusi },
-  heroTitulli: { ...tipografia.hero, fontSize: 34, lineHeight: 38, color: n.teksti, marginTop: hapesira.xxxl },
+  heroTitulli: { ...tipografia.titulliEkranit, color: n.teksti, marginTop: hapesira.xxxl },
   // "për veten." me kursiv trëndafili, si motoja
   heroKursiv: { fontFamily: fontet.serifKursiv, color: tema.emri === 'errët' ? n.theksi : n.gradientiFund },
   heroTeksti: { ...tipografia.pershkrimi, color: n.tekstiDyte, marginTop: hapesira.xs },

@@ -118,7 +118,7 @@ const useStilet = krijoStilet((n) => ({
     justifyContent: 'center',
     marginBottom: hapesira.l,
   },
-  titulli: { ...tipografia.hero, fontSize: 34, lineHeight: 38, color: n.teksti, textAlign: 'center' },
+  titulli: { ...tipografia.titulliEkranit, color: n.teksti, textAlign: 'center' },
   teksti: { ...tipografia.teksti, color: n.tekstiDyte, textAlign: 'center', maxWidth: 320 },
   poshte: { padding: hapesira.l, gap: hapesira.l },
   pikat: { flexDirection: 'row', justifyContent: 'center', gap: hapesira.xs },

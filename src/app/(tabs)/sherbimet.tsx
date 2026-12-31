@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona } from '@/components/Ikona';
 import RreshtiSherbimit from '@/components/RreshtiSherbimit';
+import Gradienti from '@/components/ui/Gradienti';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { SkeletonLista } from '@/components/ui/Skeleton';
 import { merrKategorite, merrSherbimet, type Kategoria, type Sherbimi } from '@/data/api';
@@ -117,6 +118,7 @@ export default function Sherbimet() {
             accessibilityRole="button"
             accessibilityState={{ selected: kategoriaId === null }}
           >
+            {kategoriaId === null && <Gradienti />}
             <Text style={[styles.chipTeksti, kategoriaId === null && styles.chipTekstiAktiv]}>Të gjitha</Text>
           </Pressable>
           {kategorite.map((k) => {
@@ -130,6 +132,7 @@ export default function Sherbimet() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: aktive }}
               >
+                {aktive && <Gradienti />}
                 <Ikona emri={pamja.ikona} ngjyra={aktive ? n.mbiKryesoren : pamja.ngjyra} madhesia={14} />
                 <Text style={[styles.chipTeksti, aktive && styles.chipTekstiAktiv]}>{k.name}</Text>
               </Pressable>
@@ -245,13 +248,14 @@ const useStilet = krijoStilet((n) => ({
     backgroundColor: n.siperfaqja,
     borderWidth: 1,
     borderColor: n.kufiri,
+    overflow: 'hidden',
   },
-  chipAktiv: { backgroundColor: n.kryesorja, borderColor: n.kryesorja },
+  chipAktiv: { backgroundColor: n.kryesorja, borderColor: 'transparent' },
   chipTeksti: { fontFamily: fontet.mesatar, fontSize: 14, color: n.teksti },
   chipTekstiAktiv: { color: n.mbiKryesoren, fontFamily: fontet.gjysmeITrashe },
   renditja: { flexDirection: 'row', alignItems: 'center', gap: hapesira.m, marginTop: hapesira.xxs },
   renditjaPrekja: { minHeight: prekjaMin, justifyContent: 'center' },
-  renditjaTeksti: { fontFamily: fontet.mesatar, fontSize: 13, color: n.tekstiZbehte },
+  renditjaTeksti: { ...tipografia.ndihmes, color: n.tekstiZbehte },
   renditjaAktive: { fontFamily: fontet.gjysmeITrashe, color: n.kryesorja },
   lista: { paddingHorizontal: hapesira.l, paddingBottom: hapesira.xxxl },
   numri: { ...tipografia.etiketa, color: n.tekstiZbehte, marginTop: hapesira.m, marginBottom: hapesira.xxs },

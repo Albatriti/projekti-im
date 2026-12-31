@@ -5,11 +5,11 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Ikona } from '@/components/Ikona';
 import KerkoHyrjen from '@/components/KerkoHyrjen';
 import DetajetETerminit from '@/components/terminet/DetajetETerminit';
 import KartaTerminit from '@/components/terminet/KartaTerminit';
 import Butoni from '@/components/ui/Butoni';
+import GjendjaBosh from '@/components/ui/GjendjaBosh';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { SkeletonKarta } from '@/components/ui/Skeleton';
 import PaneliPoshte from '@/components/ui/PaneliPoshte';
@@ -212,21 +212,11 @@ function ListaETermineve() {
         )}
 
         {!dukeNgarkuar && !gabimi && teSkedes.length === 0 && (
-          <View style={styles.bosh}>
-            <View style={styles.boshRrethi}>
-              <Ikona emri="kalendari" ngjyra={n.kryesorja} madhesia={28} />
-            </View>
-            <Text style={styles.boshTitulli}>{aktive.boshTitulli}</Text>
-            <Text style={styles.boshTeksti}>{aktive.boshTeksti}</Text>
+          <GjendjaBosh ikona="kalendari" titulli={aktive.boshTitulli} teksti={aktive.boshTeksti}>
             {skeda === 'ardhshme' && (
-              <Butoni
-                teksti="Rezervo termin"
-                ikona="kalendari"
-                onPress={() => router.navigate('/termin-i-ri')}
-                style={styles.boshButoni}
-              />
+              <Butoni teksti="Rezervo termin" ikona="kalendari" onPress={() => router.navigate('/termin-i-ri')} />
             )}
-          </View>
+          </GjendjaBosh>
         )}
 
         {teSkedes.map((t) => (
@@ -283,17 +273,4 @@ const useStilet = krijoStilet((n) => ({
   permbajtja: { padding: hapesira.l, paddingBottom: hapesira.xxxl },
   ngarkimi: { marginTop: hapesira.xl },
   gabimi: { ...tipografia.gabimi, color: n.gabim, marginTop: hapesira.m },
-  bosh: { alignItems: 'center', marginTop: hapesira.xxl, gap: hapesira.xs, paddingHorizontal: hapesira.m },
-  boshRrethi: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: n.kryesorjaEButë,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: hapesira.xs,
-  },
-  boshTitulli: { ...tipografia.titulliSeksionit, color: n.teksti, textAlign: 'center' },
-  boshTeksti: { ...tipografia.pershkrimi, color: n.tekstiDyte, textAlign: 'center' },
-  boshButoni: { marginTop: hapesira.m },
 }));
