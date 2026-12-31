@@ -302,7 +302,7 @@ export default function Rezervo() {
               return (
                 <View key={p.emri}>
                   <View style={styles.pjesa}>
-                    <Ikona emri={p.ikona} ngjyra={n.tekstiDyte} madhesia={15} />
+                    <Ikona emri={p.ikona} ngjyra={n.tekstiDyte} madhesia={14} />
                     <Text style={styles.pjesaEmri}>{p.emri}</Text>
                   </View>
                   <View style={styles.oraret}>
@@ -350,14 +350,14 @@ export default function Rezervo() {
               </View>
             </View>
             <View style={styles.shenim}>
-              <Ikona emri="pritje" ngjyra={n.kryesorja} madhesia={16} />
+              <Ikona emri="pritje" ngjyra={n.kryesorja} madhesia={18} />
               <Text style={styles.shenimTeksti}>
                 Salloni e konfirmon terminin dhe statusin e sheh te Terminet. Pagesa bëhet në sallon.
               </Text>
             </View>
             {!perdoruesi && (
               <View style={styles.shenim}>
-                <Ikona emri="perdoruesi" ngjyra={n.kryesorja} madhesia={16} />
+                <Ikona emri="perdoruesi" ngjyra={n.kryesorja} madhesia={18} />
                 <Text style={styles.shenimTeksti}>Për ta dërguar duhet të hysh. Dita dhe ora që zgjodhe ruhen.</Text>
               </View>
             )}
@@ -404,7 +404,7 @@ function Rreshti({ ikona, titulli, vlera }: { ikona: EmriIkones; titulli: string
   const n = useTema().tema.ngjyrat;
   return (
     <View style={styles.rreshti}>
-      <Ikona emri={ikona} ngjyra={n.tekstiDyte} madhesia={17} />
+      <Ikona emri={ikona} ngjyra={n.tekstiDyte} madhesia={18} />
       <Text style={styles.rreshtiTitulli}>{titulli}</Text>
       <Text style={styles.rreshtiVlera}>{vlera}</Text>
     </View>
@@ -425,8 +425,8 @@ const useStilet = krijoStilet((n) => ({
     borderWidth: 1,
     borderColor: n.kufiri,
   },
-  ikona: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  mesi: { flex: 1, gap: 2 },
+  ikona: { width: 44, height: 44, borderRadius: rrezja.mesatare, alignItems: 'center', justifyContent: 'center' },
+  mesi: { flex: 1, gap: hapesira.xxs },
   sherbimiEmri: { ...tipografia.emriSherbimit, color: n.teksti },
   sherbimiInfo: { ...tipografia.pershkrimi, color: n.tekstiDyte },
   ngarkimi: { marginTop: hapesira.xl, gap: hapesira.m },
@@ -450,7 +450,7 @@ const useStilet = krijoStilet((n) => ({
   ditaEmri: { ...tipografia.etiketa, color: n.tekstiDyte },
   ditaData: { fontFamily: fontet.serif, fontSize: 24, lineHeight: 28, color: n.teksti },
   ditaLira: { fontFamily: fontet.mesatar, fontSize: 10, color: n.tekstiZbehte },
-  pjesa: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: hapesira.l, marginBottom: hapesira.xs },
+  pjesa: { flexDirection: 'row', alignItems: 'center', gap: hapesira.xs, marginTop: hapesira.l, marginBottom: hapesira.xs },
   pjesaEmri: { ...tipografia.mbititull, color: n.tekstiDyte },
   oraret: { flexDirection: 'row', flexWrap: 'wrap', gap: hapesira.xs },
   ora: {

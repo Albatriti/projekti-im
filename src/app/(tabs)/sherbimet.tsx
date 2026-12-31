@@ -130,7 +130,7 @@ export default function Sherbimet() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: aktive }}
               >
-                <Ikona emri={pamja.ikona} ngjyra={aktive ? n.mbiKryesoren : pamja.ngjyra} madhesia={15} />
+                <Ikona emri={pamja.ikona} ngjyra={aktive ? n.mbiKryesoren : pamja.ngjyra} madhesia={14} />
                 <Text style={[styles.chipTeksti, aktive && styles.chipTekstiAktiv]}>{k.name}</Text>
               </Pressable>
             );
@@ -143,7 +143,7 @@ export default function Sherbimet() {
             <Pressable
               key={r.id}
               onPress={() => setRenditja(r.id)}
-              hitSlop={8}
+              style={styles.renditjaPrekja}
               accessibilityRole="button"
               accessibilityState={{ selected: renditja === r.id }}
             >
@@ -229,7 +229,7 @@ const useStilet = krijoStilet((n) => ({
     backgroundColor: n.siperfaqja,
     borderWidth: 1,
     borderColor: n.kufiri,
-    borderRadius: rrezja.e_madhe,
+    borderRadius: rrezja.mesatare,
     paddingHorizontal: hapesira.m,
   },
   kerkimiFusha: { flex: 1, paddingVertical: hapesira.s, ...tipografia.teksti, color: n.teksti },
@@ -238,8 +238,8 @@ const useStilet = krijoStilet((n) => ({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    minHeight: 40,
+    gap: hapesira.xs,
+    minHeight: prekjaMin,
     paddingHorizontal: hapesira.m,
     borderRadius: rrezja.plote,
     backgroundColor: n.siperfaqja,
@@ -249,7 +249,8 @@ const useStilet = krijoStilet((n) => ({
   chipAktiv: { backgroundColor: n.kryesorja, borderColor: n.kryesorja },
   chipTeksti: { fontFamily: fontet.mesatar, fontSize: 14, color: n.teksti },
   chipTekstiAktiv: { color: n.mbiKryesoren, fontFamily: fontet.gjysmeITrashe },
-  renditja: { flexDirection: 'row', alignItems: 'center', gap: hapesira.m, marginTop: hapesira.m },
+  renditja: { flexDirection: 'row', alignItems: 'center', gap: hapesira.m, marginTop: hapesira.xxs },
+  renditjaPrekja: { minHeight: prekjaMin, justifyContent: 'center' },
   renditjaTeksti: { fontFamily: fontet.mesatar, fontSize: 13, color: n.tekstiZbehte },
   renditjaAktive: { fontFamily: fontet.gjysmeITrashe, color: n.kryesorja },
   lista: { paddingHorizontal: hapesira.l, paddingBottom: hapesira.xxxl },

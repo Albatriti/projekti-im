@@ -42,14 +42,14 @@ export default function KartaTerminit({ t, tani, onPress }: { t: Termini; tani: 
           {t.services?.name ?? 'Shërbim'}
         </Text>
         <View style={styles.kohaRreshti}>
-          <Ikona emri="ora" ngjyra={n.tekstiDyte} madhesia={13} />
+          <Ikona emri="ora" ngjyra={n.tekstiDyte} madhesia={14} />
           <Text style={styles.koha}>
             {ora(fillimi)} – {ora(fundi)}
           </Text>
         </View>
         <Text style={styles.koha}>{cmimi.etiketa}{cmimi.vlera && ` · ${cmimi.vlera}`}</Text>
         <View style={[styles.statusi, { backgroundColor: s.sfondi }]}>
-          <Ikona emri={s.ikona} ngjyra={s.ngjyra} madhesia={12} />
+          <Ikona emri={s.ikona} ngjyra={s.ngjyra} madhesia={14} />
           <Text style={[styles.statusiTeksti, { color: s.ngjyra }]}>{s.teksti}</Text>
         </View>
       </View>
@@ -78,17 +78,17 @@ const useStilet = krijoStilet((n) => ({
   dita: { ...tipografia.etiketa, textTransform: 'uppercase' },
   numri: { fontFamily: fontet.serif, fontSize: 26, lineHeight: 30, color: n.teksti },
   muaji: { ...tipografia.etiketa },
-  mesi: { flex: 1, gap: 5 },
+  mesi: { flex: 1, gap: hapesira.xxs },
   emri: { ...tipografia.emriSherbimit, color: n.teksti },
-  kohaRreshti: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  kohaRreshti: { flexDirection: 'row', alignItems: 'center', gap: hapesira.xxs },
   koha: { ...tipografia.pershkrimi, color: n.tekstiDyte },
   statusi: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: hapesira.xxs,
     paddingHorizontal: hapesira.xs,
-    paddingVertical: 3,
+    paddingVertical: hapesira.xxs,
     borderRadius: rrezja.plote,
   },
   statusiTeksti: { ...tipografia.statusi },

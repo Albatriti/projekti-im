@@ -63,7 +63,7 @@ export default function Butoni({
       accessibilityState={{ disabled: !!ndalur, busy: !!dukeNgarkuar }}
       style={[styles.baza, styles[varianti], iPlote && styles.iPlote, joAktiv && styles.joAktiv, stili, style]}
     >
-      {varianti === 'kryesor' && <Gradienti rrezja={rrezja.mesatare + 2} diagonal={false} />}
+      {varianti === 'kryesor' && <Gradienti rrezja={rrezja.mesatare} diagonal={false} />}
       {dukeNgarkuar ? (
         <ActivityIndicator color={ngjyraTekstit} />
       ) : (
@@ -80,7 +80,7 @@ const useStilet = krijoStilet((n) => ({
   baza: {
     minHeight: prekjaMin + 4,
     paddingHorizontal: hapesira.xl,
-    borderRadius: rrezja.mesatare + 2,
+    borderRadius: rrezja.mesatare,
     alignItems: 'center',
     justifyContent: 'center',
   },

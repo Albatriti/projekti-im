@@ -12,7 +12,7 @@ import { neShqip } from '@/lib/gabimet';
 import { useSesioni } from '@/lib/sesioni';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet, hapesira, tipografia } from '@/theme/tokenat';
+import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
 
 // Skeda "Rezervo": hapi i parë i rezervimit, zgjedhja e shërbimit (sipas kategorive).
 // Hapat e tjerë (data, ora, përmbledhja) janë te /rezervo/[id].
@@ -51,7 +51,7 @@ export default function TerminIRi() {
         </Text>
         {!perdoruesi && (
           <View style={styles.shenim}>
-            <Ikona emri="perdoruesi" ngjyra={n.kryesorja} madhesia={16} />
+            <Ikona emri="perdoruesi" ngjyra={n.kryesorja} madhesia={18} />
             <Text style={styles.shenimTeksti}>Për ta dërguar rezervimin do të të kërkojmë të hysh.</Text>
           </View>
         )}
@@ -79,7 +79,7 @@ export default function TerminIRi() {
           return (
             <View key={k.id} style={styles.grupi}>
               <View style={styles.grupiKoka}>
-                <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={16} />
+                <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={18} />
                 <Text style={styles.grupiEmri}>{k.name}</Text>
               </View>
               {teKategorise.map((s, i) => (
@@ -113,7 +113,7 @@ const useStilet = krijoStilet((n) => ({
     gap: hapesira.xs,
     marginTop: hapesira.m,
     padding: hapesira.s,
-    borderRadius: 12,
+    borderRadius: rrezja.mesatare,
     backgroundColor: n.kryesorjaEButë,
   },
   shenimTeksti: { flex: 1, fontFamily: fontet.mesatar, fontSize: 13, color: n.teksti },

@@ -64,7 +64,7 @@ export default function DetajetETerminit({
     return (
       <View style={styles.pyetja}>
         <View style={[styles.rrethi, { backgroundColor: n.gabimSfondi }]}>
-          <Ikona emri="x" ngjyra={n.gabim} madhesia={26} />
+          <Ikona emri="x" ngjyra={n.gabim} madhesia={28} />
         </View>
         <Text style={styles.titulli} accessibilityRole="header">
           Ta anulojmë terminin?
@@ -85,7 +85,7 @@ export default function DetajetETerminit({
     <View>
       <View style={styles.koka}>
         <View style={[styles.ikona, { backgroundColor: pamja.sfondi }]}>
-          <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={24} />
+          <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={22} />
         </View>
         <View style={styles.kokaMesi}>
           {t.services?.categories?.name && (
@@ -139,7 +139,7 @@ function Rreshti({ ikona, titulli, vlera }: { ikona: EmriIkones; titulli: string
   const n = useTema().tema.ngjyrat;
   return (
     <View style={styles.rreshti}>
-      <Ikona emri={ikona} ngjyra={n.tekstiDyte} madhesia={17} />
+      <Ikona emri={ikona} ngjyra={n.tekstiDyte} madhesia={18} />
       <Text style={styles.rreshtiTitulli}>{titulli}</Text>
       <Text style={styles.rreshtiVlera}>{vlera}</Text>
     </View>
@@ -148,8 +148,8 @@ function Rreshti({ ikona, titulli, vlera }: { ikona: EmriIkones; titulli: string
 
 const useStilet = krijoStilet((n) => ({
   koka: { flexDirection: 'row', alignItems: 'center', gap: hapesira.m },
-  ikona: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  kokaMesi: { flex: 1, gap: 2 },
+  ikona: { width: 44, height: 44, borderRadius: rrezja.mesatare, alignItems: 'center', justifyContent: 'center' },
+  kokaMesi: { flex: 1, gap: hapesira.xxs },
   kategoria: { ...tipografia.mbititull, textTransform: 'uppercase' },
   titulli: { ...tipografia.titulliSeksionit, fontSize: 26, lineHeight: 30, color: n.teksti },
   statusi: {
@@ -159,7 +159,7 @@ const useStilet = krijoStilet((n) => ({
     padding: hapesira.m,
     borderRadius: rrezja.e_madhe,
   },
-  statusiMesi: { flex: 1, gap: 2 },
+  statusiMesi: { flex: 1, gap: hapesira.xxs },
   statusiTitulli: { fontFamily: fontet.iTrashe, fontSize: 15 },
   statusiTeksti: { ...tipografia.pershkrimi, color: n.teksti },
   arsyeja: { fontFamily: fontet.iTrashe },

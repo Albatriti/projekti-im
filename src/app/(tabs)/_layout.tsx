@@ -53,7 +53,7 @@ export default function TabsLayout() {
           tabBarIcon: () => (
             <View style={styles.rrethi}>
               <Gradienti rrezja={26} />
-              <Ikona emri="plus" ngjyra={n.mbiKryesoren} madhesia={26} />
+              <Ikona emri="plus" ngjyra={n.mbiKryesoren} madhesia={28} />
             </View>
           ),
           tabBarButton: ({ children, onPress, accessibilityState, accessibilityLabel, testID }) => (

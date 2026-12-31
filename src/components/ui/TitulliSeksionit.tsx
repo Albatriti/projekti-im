@@ -44,7 +44,7 @@ const useStilet = krijoStilet((n) => ({
     marginTop: hapesira.xxl,
     marginBottom: hapesira.s,
   },
-  majtas: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
+  majtas: { flexDirection: 'row', alignItems: 'center', gap: hapesira.xs, flexShrink: 1 },
   titulli: { ...tipografia.titulliSeksionit, color: n.teksti },
   veprimi: { fontFamily: fontet.gjysmeITrashe, fontSize: 14, color: n.kryesorja },
 }));

@@ -71,7 +71,7 @@ function Rreshti({ ikona, teksti }: { ikona: EmriIkones; teksti: string }) {
   const n = useTema().tema.ngjyrat;
   return (
     <View style={styles.rreshti}>
-      <Ikona emri={ikona} ngjyra={n.tekstiDyte} madhesia={16} />
+      <Ikona emri={ikona} ngjyra={n.tekstiDyte} madhesia={18} />
       <Text style={styles.rreshtiTeksti}>{teksti}</Text>
     </View>
   );
@@ -96,7 +96,7 @@ const useStilet = krijoStilet((n) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: hapesira.xs,
     borderRadius: rrezja.mesatare,
     backgroundColor: n.kryesorjaEButë,
   },

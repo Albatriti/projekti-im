@@ -86,7 +86,7 @@ export function SkeletonKarta() {
 
 const useStilet = krijoStilet((n) => ({
   forma: { backgroundColor: n.siperfaqjaENgritur },
-  rreshti: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 4 },
+  rreshti: { flexDirection: 'row', alignItems: 'center', gap: hapesira.s, paddingVertical: hapesira.s, paddingHorizontal: hapesira.xxs },
   mesi: { flex: 1, gap: hapesira.xs },
   karta: {
     flexDirection: 'row',

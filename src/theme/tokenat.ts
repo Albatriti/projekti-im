@@ -108,7 +108,7 @@ export const hapesira = {
 
 export const rrezja = {
   e_vogel: 8, // etiketa të vogla
-  mesatare: 12, // butona, fusha, orare
+  mesatare: 14, // butona, fusha, orare, kutitë e ikonave
   e_madhe: 16, // karta
   shume_e_madhe: 24, // bottom sheet, foto
   plote: 999, // pill, rreth

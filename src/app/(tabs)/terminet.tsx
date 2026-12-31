@@ -20,7 +20,7 @@ import { sinkronizoKujtesat } from '@/lib/kujtesat';
 import { useSinjaliITermineve } from '@/lib/njoftimet';
 import { useSesioni } from '@/lib/sesioni';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
+import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
 type Skeda = 'ardhshme' | 'kryera' | 'anuluara';
 
@@ -269,14 +269,14 @@ const useStilet = krijoStilet((n) => ({
     flexDirection: 'row',
     marginHorizontal: hapesira.l,
     marginTop: hapesira.m,
-    padding: 4,
-    gap: 4,
+    padding: hapesira.xxs,
+    gap: hapesira.xxs,
     backgroundColor: n.siperfaqja,
     borderColor: n.kufiri,
     borderWidth: 1,
-    borderRadius: rrezja.mesatare + 4,
+    borderRadius: rrezja.mesatare + hapesira.xxs,
   },
-  skeda: { flex: 1, minHeight: 40, justifyContent: 'center', borderRadius: rrezja.mesatare, alignItems: 'center' },
+  skeda: { flex: 1, minHeight: prekjaMin, justifyContent: 'center', borderRadius: rrezja.mesatare, alignItems: 'center' },
   skedaZgjedhur: { backgroundColor: n.kryesorjaEButë },
   skedaTeksti: { fontSize: 13, fontFamily: fontet.mesatar, color: n.tekstiDyte },
   skedaTekstiZgjedhur: { color: n.kryesorja, fontFamily: fontet.iTrashe },

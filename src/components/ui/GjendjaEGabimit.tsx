@@ -20,7 +20,7 @@ export default function GjendjaEGabimit({
   return (
     <View style={styles.mbajtesi} accessibilityLiveRegion="polite">
       <View style={styles.rrethi}>
-        <Ikona emri="x" ngjyra={n.gabim} madhesia={24} />
+        <Ikona emri="x" ngjyra={n.gabim} madhesia={22} />
       </View>
       <Text style={styles.titulli}>{titulli}</Text>
       <Text style={styles.teksti}>{gabimi}</Text>

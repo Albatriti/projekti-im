@@ -100,7 +100,7 @@ const useStilet = krijoStilet((n) => ({
   karta: {
     gap: hapesira.m,
     padding: hapesira.m,
-    borderRadius: rrezja.e_madhe + 4,
+    borderRadius: rrezja.shume_e_madhe,
     backgroundColor: n.siperfaqja,
     borderWidth: 1,
     borderColor: n.kufiri,

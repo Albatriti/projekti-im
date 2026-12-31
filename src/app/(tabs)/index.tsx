@@ -37,7 +37,7 @@ import { useSesioni } from '@/lib/sesioni';
 import { useTePreferuarit } from '@/lib/tePreferuarit';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
+import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
 // Kreu: përshtypja e parë. Shihet edhe pa llogari.
 // Rendi: përshëndetja → hero me "Rezervo termin" → termini i ardhshëm (nëse ka) →
@@ -363,16 +363,16 @@ const useStilet = krijoStilet((n, tema) => ({
   marka: { flexDirection: 'row', alignItems: 'center', gap: hapesira.xs, flexShrink: 1 },
   markaEmri: { fontFamily: fontet.serif, fontSize: 20, lineHeight: 24, color: n.teksti, flexShrink: 1 },
   avatari: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: prekjaMin,
+    height: prekjaMin,
+    borderRadius: prekjaMin / 2,
     backgroundColor: n.kryesorjaEButë,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatariTeksti: { fontFamily: fontet.serif, fontSize: 20, color: n.kryesorja },
   hyr: {
-    minHeight: 44,
+    minHeight: prekjaMin,
     paddingHorizontal: hapesira.m,
     borderRadius: rrezja.plote,
     borderWidth: 1,
@@ -386,7 +386,7 @@ const useStilet = krijoStilet((n, tema) => ({
     fontSize: 20,
     lineHeight: 26,
     color: tema.emri === 'errët' ? n.theksi : n.gradientiFund,
-    marginTop: 2,
+    marginTop: hapesira.xxs,
   },
   hero: {
     marginTop: hapesira.xl,
@@ -407,9 +407,9 @@ const useStilet = krijoStilet((n, tema) => ({
     left: hapesira.xl,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: hapesira.xs,
     paddingHorizontal: hapesira.s,
-    paddingVertical: 5,
+    paddingVertical: hapesira.xxs,
     borderRadius: rrezja.plote,
   },
   statusiPika: { width: 7, height: 7, borderRadius: 4 },
@@ -429,7 +429,7 @@ const useStilet = krijoStilet((n, tema) => ({
     minHeight: 132,
     padding: hapesira.m,
     gap: hapesira.xxs,
-    borderRadius: rrezja.e_madhe + 4,
+    borderRadius: rrezja.shume_e_madhe,
     overflow: 'hidden',
   },
   shtypur: { opacity: 0.75 },

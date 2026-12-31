@@ -4,7 +4,7 @@ import { Ikona } from '@/components/Ikona';
 import { kohezgjatja } from '@/lib/koha';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet } from '@/theme/tokenat';
+import { fontet, hapesira, rrezja } from '@/theme/tokenat';
 
 type Props = {
   emri: string;
@@ -29,12 +29,12 @@ export default function RreshtiSherbimit({ emri, kategoria, minuta, cmimi, onPre
       style={({ pressed }) => [styles.rreshti, !iFundit && styles.vija, pressed && styles.shtypur]}
     >
       <View style={[styles.ikona, { backgroundColor: pamja.sfondi }]}>
-        <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={20} />
+        <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={18} />
       </View>
       <View style={styles.mesi}>
         <Text style={styles.emri}>{emri}</Text>
         <View style={styles.koha}>
-          <Ikona emri="ora" ngjyra={n.tekstiDyte} madhesia={13} />
+          <Ikona emri="ora" ngjyra={n.tekstiDyte} madhesia={14} />
           <Text style={styles.kohaTeksti}>{kohezgjatja(minuta)}</Text>
         </View>
       </View>
@@ -45,13 +45,13 @@ export default function RreshtiSherbimit({ emri, kategoria, minuta, cmimi, onPre
 }
 
 const useStilet = krijoStilet((n) => ({
-  rreshti: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 4 },
+  rreshti: { flexDirection: 'row', alignItems: 'center', gap: hapesira.s, paddingVertical: hapesira.s, paddingHorizontal: hapesira.xxs },
   vija: { borderBottomWidth: 1, borderBottomColor: n.kufiri },
   shtypur: { opacity: 0.6 },
-  ikona: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  mesi: { flex: 1, gap: 3 },
+  ikona: { width: 44, height: 44, borderRadius: rrezja.mesatare, alignItems: 'center', justifyContent: 'center' },
+  mesi: { flex: 1, gap: hapesira.xxs },
   emri: { fontSize: 16, fontFamily: fontet.gjysmeITrashe, color: n.teksti },
-  koha: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  koha: { flexDirection: 'row', alignItems: 'center', gap: hapesira.xxs },
   kohaTeksti: { fontFamily: fontet.normal, fontSize: 13, color: n.tekstiDyte },
   cmimi: { fontSize: 16, fontFamily: fontet.iTrashe, color: n.teksti },
 }));

@@ -21,7 +21,7 @@ import { neShqip } from "@/lib/gabimet";
 import { FJALEKALIMI_MIN, gabimIEmailit, gabimIFjalekalimit } from "@/lib/kontrolli";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
 import { krijoStilet, useTema } from "@/theme/Tema";
-import { fontet, hapesira, rrezja, tipografia } from "@/theme/tokenat";
+import { fontet, hapesira, prekjaMin, rrezja, tipografia } from "@/theme/tokenat";
 
 type Menyra = "hyr" | "krijo";
 // Roja e mbyll ekranin e hyrjes. Klientja kthehet aty ku ishte, përfshirë rezervimin e nisur.
@@ -211,7 +211,7 @@ export default function Hyrja() {
                 style={styles.gabimServeri}
                 accessibilityLiveRegion="polite"
               >
-                <Ikona emri="x" ngjyra={n.gabim} madhesia={16} />
+                <Ikona emri="x" ngjyra={n.gabim} madhesia={18} />
                 <Text style={styles.gabimServeriTeksti}>{gabimiServerit}</Text>
               </View>
             )}
@@ -275,15 +275,15 @@ const useStilet = krijoStilet((n) => ({
   },
   ndarja: {
     flexDirection: "row",
-    padding: 4,
-    borderRadius: rrezja.mesatare + 4,
+    padding: hapesira.xxs,
+    borderRadius: rrezja.mesatare + hapesira.xxs,
     backgroundColor: n.siperfaqja,
     borderWidth: 1,
     borderColor: n.kufiri,
   },
   ndarjaOpsioni: {
     flex: 1,
-    minHeight: 42,
+    minHeight: prekjaMin,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: rrezja.mesatare,
@@ -302,7 +302,7 @@ const useStilet = krijoStilet((n) => ({
     borderRadius: rrezja.e_madhe,
     backgroundColor: n.suksesSfondi,
   },
-  konfirmoMesi: { flex: 1, gap: 2 },
+  konfirmoMesi: { flex: 1, gap: hapesira.xxs },
   konfirmoTitulli: {
     fontFamily: fontet.iTrashe,
     fontSize: 15,
