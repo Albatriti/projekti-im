@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import TitulliSeksionit from '@/components/ui/TitulliSeksionit';
 import { merrSherbimet, merrSherbimin, type Sherbimi, type SherbimiMeKategori } from '@/data/api';
 import { neShqip } from '@/lib/gabimet';
+import { formatoEuro } from '@/lib/cmimiTerminit';
 import { kohezgjatja } from '@/lib/koha';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
@@ -84,7 +85,7 @@ export default function DetajetESherbimit() {
         {!!sherbimi.description && <Fakti ikona="shkendija" titulli="Përshkrimi" vlera={sherbimi.description} />}
         <View style={styles.faktet}>
           <Fakti ikona="ora" titulli="Kohëzgjatja" vlera={kohezgjatja(sherbimi.duration_min)} />
-          <Fakti ikona="shkendija" titulli="Çmimi" vlera={`${sherbimi.price} €`} />
+          <Fakti ikona="shkendija" titulli="Çmimi" vlera={formatoEuro(sherbimi.price)} />
         </View>
 
         <TitulliSeksionit titulli="Si rezervohet" />
@@ -116,7 +117,7 @@ export default function DetajetESherbimit() {
       <SafeAreaView edges={['bottom']} style={styles.paneliJashte}>
         <View style={styles.paneli}>
           <View style={styles.paneliMesi}>
-            <Text style={styles.paneliCmimi}>{sherbimi.price} €</Text>
+            <Text style={styles.paneliCmimi}>{formatoEuro(sherbimi.price)}</Text>
             <Text style={styles.paneliKoha}>{kohezgjatja(sherbimi.duration_min)}</Text>
           </View>
           <Butoni teksti="Zgjidh orën" ikona="kalendari" onPress={() => router.push(`/rezervo/${sherbimi.id}`)} />

@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { Ikona } from '@/components/Ikona';
+import { formatoEuro } from '@/lib/cmimiTerminit';
 import { kohezgjatja } from '@/lib/koha';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
@@ -38,7 +39,7 @@ export default function RreshtiSherbimit({ emri, kategoria, minuta, cmimi, onPre
           <Text style={styles.kohaTeksti}>{kohezgjatja(minuta)}</Text>
         </View>
       </View>
-      <Text style={styles.cmimi}>{cmimi} €</Text>
+      <Text style={styles.cmimi}>{formatoEuro(cmimi)}</Text>
       <Ikona emri="djathtas" ngjyra={n.tekstiZbehte} madhesia={18} />
     </Pressable>
   );
