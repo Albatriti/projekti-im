@@ -8,18 +8,18 @@ import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
 
-import { pamjaEStatusit } from './statusi';
+import { pamjaETerminit } from './statusi';
 
 const MUAJT = ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'kor', 'gus', 'sht', 'tet', 'nën', 'dhj'];
 
 // Karta e një termini: data majtas, shërbimi dhe ora në mes, statusi poshtë. Shtypja hap detajet.
-export default function KartaTerminit({ t, onPress }: { t: Termini; onPress: () => void }) {
+export default function KartaTerminit({ t, tani, onPress }: { t: Termini; tani: number; onPress: () => void }) {
   const styles = useStilet();
   const { tema } = useTema();
   const n = tema.ngjyrat;
   const fillimi = new Date(t.starts_at);
   const fundi = new Date(t.ends_at);
-  const s = pamjaEStatusit(t.status, n);
+  const s = pamjaETerminit(t, n, tani);
   const pamja = pamjaEKategorise(t.services?.categories?.name, tema);
   const cmimi = cmimiTerminit(t.booked_price, t.services?.price);
   const iZbehte = t.status === 'anuluar' || t.status === 'refuzuar';
@@ -71,7 +71,8 @@ const useStilet = krijoStilet((n) => ({
     borderWidth: 1,
     borderColor: n.kufiri,
   },
-  zbehte: { opacity: 0.65 },
+  // Jo tejdukshmëri: teksti duhet të lexohet edhe te terminet e mbyllura
+  zbehte: { backgroundColor: n.sfondi },
   shtypur: { opacity: 0.75 },
   data: { width: 60, paddingVertical: hapesira.xs, borderRadius: rrezja.e_madhe, alignItems: 'center' },
   dita: { ...tipografia.etiketa, textTransform: 'uppercase' },

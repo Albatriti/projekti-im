@@ -416,7 +416,7 @@ const useStilet = krijoStilet((n, tema) => ({
   statusiTeksti: { ...tipografia.statusi },
   heroTitulli: { ...tipografia.hero, fontSize: 34, lineHeight: 38, color: n.teksti, marginTop: hapesira.xxxl },
   // "për veten." me kursiv trëndafili, si motoja
-  heroKursiv: { fontFamily: fontet.serifKursiv, color: n.theksi },
+  heroKursiv: { fontFamily: fontet.serifKursiv, color: tema.emri === 'errët' ? n.theksi : n.gradientiFund },
   heroTeksti: { ...tipografia.pershkrimi, color: n.tekstiDyte, marginTop: hapesira.xs },
   // Teksti mbi foton e errësuar mbetet gjithmonë i çelët
   mbiFoto: { color: n.mbiFoto },

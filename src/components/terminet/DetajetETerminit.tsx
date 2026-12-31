@@ -8,12 +8,13 @@ import Butoni from '@/components/ui/Butoni';
 import { salloni } from '@/constants/salloni';
 import type { MbylljaETerminit, Termini } from '@/data/api';
 import { dataShkurt, emriDites, kohezgjatja, ora } from '@/lib/koha';
+import { hapLidhjen, lidhjaEKalendarit } from '@/lib/lidhjet';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
 
 import { arsyejaPerKlienten, shpjegimiIMbylljes } from './mbyllja';
-import { mundTeAnulohet, pamjaEStatusit } from './statusi';
+import { mundTeAnulohet, pamjaETerminit } from './statusi';
 
 // Përmbajtja e panelit me detajet e një termini. Anulimi ka hapin e vet të konfirmimit
 // brenda panelit (jo Alert), që të shihet qartë çfarë po anulon.
@@ -42,12 +43,22 @@ export default function DetajetETerminit({
   const fillimi = new Date(t.starts_at);
   const fundi = new Date(t.ends_at);
   const minuta = Math.round((fundi.getTime() - fillimi.getTime()) / 60_000);
-  const s = pamjaEStatusit(t.status, n);
+  const s = pamjaETerminit(t, n, tani);
   const pamja = pamjaEKategorise(t.services?.categories?.name, tema);
   const { emri } = useInformacioninPublik();
   const cmimi = cmimiTerminit(t.booked_price, t.services?.price);
   const arsyeja = arsyejaPerKlienten(mbyllja?.reason ?? null);
   const anulohet = mundTeAnulohet(t.status, t.starts_at, tani);
+
+  function shtoNeKalendar() {
+    const lidhja = lidhjaEKalendarit({
+      titulli: `${t.services?.name ?? 'Termin'} · ${emri}`,
+      vendi: [emri, salloni.adresa, salloni.qyteti].filter(Boolean).join(', '),
+      fillimi: t.starts_at,
+      fundi: t.ends_at,
+    });
+    void hapLidhjen([lidhja], 'Kalendari nuk u hap', 'Terminin e gjen gjithmonë këtu, te Terminet.');
+  }
 
   if (poPyet) {
     return (
@@ -109,6 +120,9 @@ export default function DetajetETerminit({
       </View>
 
       <View style={styles.butonat}>
+        {anulohet && t.status === 'konfirmuar' && (
+          <Butoni teksti="Shto në kalendar" ikona="kalendari" varianti="dytesor" iPlote onPress={shtoNeKalendar} />
+        )}
         {anulohet ? (
           <Butoni teksti="Anulo terminin" varianti="rrezik" iPlote onPress={() => setPoPyet(true)} />
         ) : (

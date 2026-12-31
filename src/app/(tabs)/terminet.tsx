@@ -230,7 +230,7 @@ function ListaETermineve() {
         )}
 
         {teSkedes.map((t) => (
-          <KartaTerminit key={t.id} t={t} onPress={() => setZgjedhur(t)} />
+          <KartaTerminit key={t.id} t={t} tani={tani} onPress={() => setZgjedhur(t)} />
         ))}
       </ScrollView>
 

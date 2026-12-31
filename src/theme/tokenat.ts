@@ -42,7 +42,7 @@ export const errët: Ngjyrat = {
   kufiri: '#332C3D',
   teksti: '#FAF7FC',
   tekstiDyte: '#B7AFBF',
-  tekstiZbehte: '#8C8396', // kontrast 5.3:1 mbi sfondin
+  tekstiZbehte: '#91889B', // kontrast mbi 4.5:1 në çdo sfond
   kryesorja: '#C3A6F4', // lavandë
   mbiKryesoren: '#1B1423', // tekst i errët mbi lavandë (kontrast 9:1)
   kryesorjaEButë: 'rgba(195,166,244,0.14)',
@@ -71,21 +71,21 @@ export const çelët: Ngjyrat = {
   kufiri: '#E7E0ED',
   teksti: '#241B2B',
   tekstiDyte: '#6E6177', // kontrast 5.9:1 mbi të bardhë
-  tekstiZbehte: '#857A8C', // kontrast 4.5:1
+  tekstiZbehte: '#74697B', // kontrast mbi 4.5:1 në çdo sfond
   kryesorja: '#72459B',
   mbiKryesoren: '#FFFFFF', // kontrast 7.6:1
   kryesorjaEButë: 'rgba(114,69,155,0.09)',
-  theksi: '#B87589',
+  theksi: '#B87589', // vetëm dekor: si tekst nuk lexohet mjaftueshëm
   theksiEButë: 'rgba(184,117,137,0.10)',
   gradientiFillim: '#72459B',
   gradientiFund: '#A2566D', // trëndafil i thellë: teksti i bardhë lexohet (kontrast mbi 5:1)
   pritje: '#8A5A00',
   pritjeSfondi: 'rgba(214,150,20,0.13)',
-  sukses: '#1F7A55',
+  sukses: '#1A6B4A',
   suksesSfondi: 'rgba(31,122,85,0.10)',
   gabim: '#B23A48',
   gabimSfondi: 'rgba(178,58,72,0.09)',
-  neutral: '#6E6177',
+  neutral: '#685B71',
   neutralSfondi: 'rgba(110,97,119,0.10)',
   hijeja: '#3A2350',
   mbiFoto: '#FFFFFF',
