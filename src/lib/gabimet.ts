@@ -6,7 +6,13 @@
 const PERKTHIMET: [pjesa: string, shqip: string][] = [
   // Hyrja
   ['invalid login credentials', 'Email-i ose fjalëkalimi është gabim.'],
-  ['email not confirmed', 'Email-i nuk është konfirmuar ende. Hap email-in dhe kliko lidhjen e konfirmimit.'],
+  ['email not confirmed', 'Email-i nuk është konfirmuar ende. Shkruaj kodin që të erdhi në email.'],
+  // Kodet nga email-i (para "is invalid", që është për email-in)
+  ['token has expired', 'Kodi është i gabuar ose ka skaduar. Kontrolloje, ose kërko një kod të ri.'],
+  ['link is invalid', 'Kodi është i gabuar ose ka skaduar. Kontrolloje, ose kërko një kod të ri.'],
+  ['should be different from the old', 'Ky është fjalëkalimi i vjetër. Shkruaj një tjetër.'],
+  ['not authorized', 'Kodi nuk u dërgua dot te ky email. Na shkruaj te salloni.'],
+  ['error sending', 'Email-i nuk u dërgua dot. Provo sërish pas pak.'],
   // Regjistrimi
   ['user already registered', 'Ky email ka tashmë llogari. Provo të hysh.'],
   ['already been registered', 'Ky email ka tashmë llogari. Provo të hysh.'],

@@ -10,8 +10,11 @@ import Butoni from '@/components/ui/Butoni';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { Skeleton } from '@/components/ui/Skeleton';
 import TitulliSeksionit from '@/components/ui/TitulliSeksionit';
+import { KartaVleresimit, Mesatarja } from '@/components/vleresimet/PjesetEVleresimeve';
 import { merrSherbimet, merrSherbimin, type Sherbimi, type SherbimiMeKategori } from '@/data/api';
+import { merrVleresimet, type Vleresimet } from '@/data/vleresimet';
 import { neShqip } from '@/lib/gabimet';
+import { formatoEuro } from '@/lib/cmimiTerminit';
 import { kohezgjatja } from '@/lib/koha';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
@@ -26,6 +29,7 @@ export default function DetajetESherbimit() {
 
   const [sherbimi, setSherbimi] = useState<SherbimiMeKategori | null>(null);
   const [teNgjashme, setTeNgjashme] = useState<Sherbimi[]>([]);
+  const [vleresimet, setVleresimet] = useState<Vleresimet | null>(null);
   const [gabimi, setGabimi] = useState<string | null>(null);
 
   const ngarko = useCallback(() => {
@@ -36,6 +40,7 @@ export default function DetajetESherbimit() {
         setGabimi(null);
       })
       .catch((e) => setGabimi(neShqip(e)));
+    void merrVleresimet({ sherbimi: Number(id), sa: 2 }).then(setVleresimet).catch(() => {});
   }, [id]);
 
   useEffect(ngarko, [ngarko]);
@@ -81,10 +86,10 @@ export default function DetajetESherbimit() {
           {sherbimi.name}
         </Text>
 
-        {!!sherbimi.description && <Fakti ikona="shkendija" titulli="Përshkrimi" vlera={sherbimi.description} />}
+        {!!sherbimi.description && <Text style={styles.pershkrimi}>{sherbimi.description}</Text>}
         <View style={styles.faktet}>
           <Fakti ikona="ora" titulli="Kohëzgjatja" vlera={kohezgjatja(sherbimi.duration_min)} />
-          <Fakti ikona="shkendija" titulli="Çmimi" vlera={`${sherbimi.price} €`} />
+          <Fakti ikona="shkendija" titulli="Çmimi" vlera={formatoEuro(sherbimi.price)} />
         </View>
 
         <TitulliSeksionit titulli="Si rezervohet" />
@@ -93,6 +98,18 @@ export default function DetajetESherbimit() {
           <Hapi numri={2} teksti="Dërgo kërkesën. Pagesa bëhet në sallon." />
           <Hapi numri={3} teksti="Salloni e konfirmon terminin. Statusin e sheh te Terminet." />
         </View>
+
+        {!!vleresimet?.count && (
+          <>
+            <TitulliSeksionit
+              titulli="Vlerësimet"
+              veprimi={vleresimet.count > vleresimet.list.length ? 'Të gjitha' : undefined}
+              onVeprimi={() => router.push({ pathname: '/vleresimet', params: { sherbimi: String(sherbimi.id), emri: sherbimi.name } })}
+            />
+            <Mesatarja v={vleresimet} />
+            {vleresimet.list.map((v) => <KartaVleresimit key={v.id} v={v} meSherbimin={false} />)}
+          </>
+        )}
 
         {teNgjashme.length > 0 && (
           <>
@@ -116,7 +133,7 @@ export default function DetajetESherbimit() {
       <SafeAreaView edges={['bottom']} style={styles.paneliJashte}>
         <View style={styles.paneli}>
           <View style={styles.paneliMesi}>
-            <Text style={styles.paneliCmimi}>{sherbimi.price} €</Text>
+            <Text style={styles.paneliCmimi}>{formatoEuro(sherbimi.price)}</Text>
             <Text style={styles.paneliKoha}>{kohezgjatja(sherbimi.duration_min)}</Text>
           </View>
           <Butoni teksti="Zgjidh orën" ikona="kalendari" onPress={() => router.push(`/rezervo/${sherbimi.id}`)} />
@@ -166,6 +183,7 @@ const useStilet = krijoStilet((n) => ({
   },
   kategoria: { ...tipografia.mbititull, textTransform: 'uppercase' },
   emri: { ...tipografia.hero, color: n.teksti, marginTop: hapesira.xxs },
+  pershkrimi: { ...tipografia.teksti, color: n.tekstiDyte, marginTop: hapesira.s },
   faktet: { flexDirection: 'row', gap: hapesira.s, marginTop: hapesira.xl },
   fakti: {
     flex: 1,

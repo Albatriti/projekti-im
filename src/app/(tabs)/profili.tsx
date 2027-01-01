@@ -1,4 +1,5 @@
 import { useInformacioninPublik } from '@/lib/InformacioniPublik';
+import Gradienti from '@/components/ui/Gradienti';
 import Butoni from '@/components/ui/Butoni';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -17,7 +18,7 @@ import { pastroKujtesat } from '@/lib/kujtesat';
 import { useQasjaESallonit } from '@/lib/salloni/QasjaESallonit';
 import { dil, fshijLlogarine, useSesioni } from '@/lib/sesioni';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet, tipografia } from '@/theme/tokenat';
+import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
 // Një rresht informacioni: ikonë, etiketë e vogël, vlera.
 function Rreshti({ ikona, etiketa, vlera }: { ikona: EmriIkones; etiketa: string; vlera: string }) {
@@ -46,6 +47,7 @@ export default function Profili() {
   const { qasja } = useQasjaESallonit();
   const { emri, pershkrimiOrarit } = useInformacioninPublik();
   const eshtePronar = qasja === 'pronari';
+  const [emriKlientes, setEmriKlientes] = useState('');
   const [dukeDale, setDukeDale] = useState(false);
   const [dukeFshire, setDukeFshire] = useState(false);
 
@@ -110,7 +112,7 @@ export default function Profili() {
           />
           {/* Pamja zgjidhet edhe pa llogari */}
           <View style={styles.pamjaVizitori}>
-            <Text style={styles.seksioni}>Pamja</Text>
+            <Text style={styles.seksioni} accessibilityRole="header">Pamja</Text>
             <ZgjedhesiITemes />
             <LidhjaEPrivatesise />
           </View>
@@ -121,30 +123,29 @@ export default function Profili() {
           <ScrollView contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
             <View style={styles.koka}>
               <View style={styles.avatari}>
-                <Text style={styles.avatariTeksti}>{perdoruesi.email.charAt(0).toUpperCase()}</Text>
+                <Gradienti />
+                <Text style={styles.avatariTeksti}>{(emriKlientes || perdoruesi.email).charAt(0).toUpperCase()}</Text>
               </View>
-              <Text style={styles.emaili}>{perdoruesi.email}</Text>
-              <Text style={styles.roli}>{eshtePronar ? 'Pronar i sallonit' : 'Kliente'}</Text>
+              {!!emriKlientes && <Text style={styles.emri}>{emriKlientes}</Text>}
+              <Text style={styles.roli}>{perdoruesi.email}</Text>
+              {eshtePronar && <Text style={styles.roli}>Pronar i sallonit</Text>}
             </View>
 
             {eshtePronar && (
               <Butoni teksti="Menaxho sallonin" onPress={() => router.navigate('/salloni/permbledhje')} />
             )}
 
-            <Text style={styles.seksioni}>Llogaria</Text>
-            <View style={styles.karta}>
-              <Rreshti ikona="emaili" etiketa="Email-i" vlera={perdoruesi.email} />
+            <Text style={styles.seksioni} accessibilityRole="header">Të dhënat e mia</Text>
+            <TeDhenatEMia perdoruesiId={perdoruesi.id} onEmri={setEmriKlientes} />
+
+            <Text style={styles.seksioni} accessibilityRole="header">Njoftimet</Text>
+            <View style={styles.grupi}>
+              <Butoni teksti="Lista ime e pritjes" ikona="pritje" varianti="dytesor" iPlote onPress={() => router.push('/pritja')} />
+              <Butoni teksti="Hap njoftimet" ikona="zilja" varianti="dytesor" iPlote onPress={() => router.push('/njoftimet')} />
+              <CelesiIKujtesave />
             </View>
 
-            <Text style={styles.seksioni}>Të dhënat e mia</Text>
-            <TeDhenatEMia perdoruesiId={perdoruesi.id} />
-
-            <Text style={styles.seksioni}>Njoftimet</Text>
-            <Butoni teksti="Lista ime e pritjes" varianti="dytesor" onPress={() => router.push('/pritja')} />
-            <Butoni teksti="Hap njoftimet" varianti="dytesor" onPress={() => router.push('/njoftimet')} />
-            <CelesiIKujtesave />
-
-            <Text style={styles.seksioni}>Salloni</Text>
+            <Text style={styles.seksioni} accessibilityRole="header">Salloni</Text>
             <View style={styles.karta}>
               <Rreshti ikona="salloni" etiketa="Emri" vlera={emri} />
               <View style={styles.vija} />
@@ -153,24 +154,18 @@ export default function Profili() {
               <Rreshti ikona="ora" etiketa="Orari" vlera={pershkrimiOrarit} />
             </View>
 
-            <Text style={styles.seksioni}>Pamja</Text>
+            <Text style={styles.seksioni} accessibilityRole="header">Pamja</Text>
             <ZgjedhesiITemes />
 
-            <Pressable
+            <Butoni
+              teksti="Dil nga llogaria"
+              ikona="dil"
+              varianti="rrezik"
+              iPlote
+              dukeNgarkuar={dukeDale}
               onPress={pyetPerDalje}
-              disabled={dukeDale}
-              style={({ pressed }) => [styles.dil, pressed && styles.shtypur]}
-              accessibilityRole="button"
-            >
-              {dukeDale ? (
-                <ActivityIndicator color={n.gabim} />
-              ) : (
-                <>
-                  <Ikona emri="dil" ngjyra={n.gabim} madhesia={18} />
-                  <Text style={styles.dilTeksti}>Dil nga llogaria</Text>
-                </>
-              )}
-            </Pressable>
+              style={styles.dil}
+            />
 
             <Pressable
               onPress={pyetPerFshirje}
@@ -195,11 +190,11 @@ export default function Profili() {
 
 const useStilet = krijoStilet((n) => ({
   vizitori: { flex: 1 },
-  pamjaVizitori: { paddingHorizontal: 20, paddingBottom: 24 },
+  pamjaVizitori: { paddingHorizontal: hapesira.l, paddingBottom: hapesira.xl },
   ekrani: { flex: 1, backgroundColor: n.sfondi },
-  titulli: { ...tipografia.titulliEkranit, color: n.teksti, paddingHorizontal: 20, paddingTop: 12 },
-  permbajtja: { padding: 20, paddingBottom: 40 },
-  koka: { alignItems: 'center', gap: 4, marginBottom: 8 },
+  titulli: { ...tipografia.titulliEkranit, color: n.teksti, paddingHorizontal: hapesira.l, paddingTop: hapesira.s },
+  permbajtja: { padding: hapesira.l, paddingBottom: hapesira.xxxl },
+  koka: { alignItems: 'center', gap: hapesira.xxs, marginBottom: hapesira.xs },
   avatari: {
     width: 76,
     height: 76,
@@ -207,46 +202,37 @@ const useStilet = krijoStilet((n) => ({
     backgroundColor: n.kryesorja,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
+    marginBottom: hapesira.xs,
+    overflow: 'hidden',
   },
-  avatariTeksti: { color: n.mbiKryesoren, fontSize: 34, lineHeight: 40, fontFamily: fontet.serif },
-  emaili: { fontSize: 17, fontFamily: fontet.iTrashe, color: n.teksti },
-  roli: { fontFamily: fontet.normal, fontSize: 13, color: n.tekstiDyte },
-  seksioni: { fontSize: 13, fontFamily: fontet.gjysmeITrashe, color: n.tekstiDyte, marginTop: 20, marginBottom: 8 },
+  avatariTeksti: { ...tipografia.titulliEkranit, color: n.mbiKryesoren },
+  emri: { ...tipografia.titulliSeksionit, color: n.teksti, textAlign: 'center' },
+  roli: { ...tipografia.pershkrimi, color: n.tekstiDyte },
+  seksioni: { ...tipografia.titulliIVogel, color: n.teksti, marginTop: hapesira.xl, marginBottom: hapesira.s },
   karta: {
     backgroundColor: n.siperfaqja,
     borderColor: n.kufiri,
     borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 14,
+    borderRadius: rrezja.shume_e_madhe,
+    paddingHorizontal: hapesira.m,
   },
-  rreshti: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  rreshti: { flexDirection: 'row', alignItems: 'center', gap: hapesira.s, paddingVertical: hapesira.s },
   rreshtiIkona: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: rrezja.mesatare,
     backgroundColor: n.kryesorjaEButë,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rreshtiMesi: { flex: 1, gap: 2 },
+  rreshtiMesi: { flex: 1, gap: hapesira.xxs },
   etiketa: { fontFamily: fontet.normal, fontSize: 12, color: n.tekstiDyte },
   vlera: { fontSize: 15, color: n.teksti, fontFamily: fontet.gjysmeITrashe },
-  vija: { height: 1, backgroundColor: n.kufiri, marginLeft: 48 },
-  dil: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    marginTop: 28,
-    borderWidth: 1,
-    borderColor: n.kufiri,
-    borderRadius: 16,
-    paddingVertical: 14,
-  },
+  vija: { height: 1, backgroundColor: n.kufiri, marginLeft: 44 + hapesira.s },
+  dil: { marginTop: hapesira.xl },
+  grupi: { gap: hapesira.s },
   shtypur: { opacity: 0.6 },
-  dilTeksti: { color: n.gabim, fontSize: 16, fontFamily: fontet.iTrashe },
-  fshij: { alignItems: 'center', marginTop: 16, paddingVertical: 10 },
+  fshij: { minHeight: prekjaMin, alignItems: 'center', justifyContent: 'center', marginTop: hapesira.xs },
   fshijTeksti: {
     color: n.tekstiZbehte,
     fontSize: 14,

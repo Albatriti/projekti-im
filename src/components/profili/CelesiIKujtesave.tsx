@@ -64,7 +64,7 @@ export default function CelesiIKujtesave() {
       </View>
       <View style={styles.mesi}>
         <Text style={styles.titulli}>Më kujto para terminit</Text>
-        <Text style={styles.teksti}>Një ditë para; ose dy orë para, kur termini është brenda ditës.</Text>
+        <Text style={styles.teksti}>Dy kujtesa: 24 orë dhe 2 orë para terminit.</Text>
       </View>
       <Switch
         value={ndezur}
@@ -84,20 +84,20 @@ const useStilet = krijoStilet((n) => ({
     alignItems: 'center',
     gap: hapesira.s,
     padding: hapesira.m,
-    borderRadius: rrezja.e_madhe + 4,
+    borderRadius: rrezja.shume_e_madhe,
     backgroundColor: n.siperfaqja,
     borderWidth: 1,
     borderColor: n.kufiri,
   },
   ikona: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: rrezja.mesatare,
     backgroundColor: n.kryesorjaEButë,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  mesi: { flex: 1, gap: 2 },
+  mesi: { flex: 1, gap: hapesira.xxs },
   titulli: { fontFamily: fontet.gjysmeITrashe, fontSize: 15, color: n.teksti },
   teksti: { ...tipografia.etiketa, color: n.tekstiDyte },
 }));

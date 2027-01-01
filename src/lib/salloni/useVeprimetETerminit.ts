@@ -26,6 +26,7 @@ export function useVeprimetETerminit(rifresko: () => Promise<void> | void) {
   const mundTeVeproje = useMundTeVeproje();
   const toast = useToast();
   const bllokimi = useRef(false);
+  const poPyet = useRef(false);
   const [duke, setDuke] = useState<Veprimi | null>(null);
   const [gabimi, setGabimi] = useState('');
 
@@ -61,10 +62,17 @@ export function useVeprimetETerminit(rifresko: () => Promise<void> | void) {
   }
 
   /** Pyet para veprimit: salloni nuk mund ta kthejë mbrapsht pasi klientja njoftohet. */
-  function pyet(t: TerminiISallonit, veprimi: 'konfirmuar' | 'kryer') {
+  async function pyet(t: TerminiISallonit, veprimi: 'konfirmuar' | 'kryer') {
+    if (poPyet.current) return;
+    poPyet.current = true;
+    // Shënimi i klientes shihet para pranimit, edhe kur pranohet nga lista. Po mungoi, pyetja del pa të.
+    const shenimi = veprimi === 'konfirmuar'
+      ? await rpcSalloni<string | null>('shenimi_i_klientes', { termini: t.id }).catch(() => null) : null;
+    poPyet.current = false;
+    if (!mundTeVeproje()) return;
     const kur = `${ditaMeFjale(ditaESallonit(new Date(t.starts_at)))} · ${oraESallonit(t.starts_at)}`;
     Alert.alert(veprimi === 'kryer' ? 'Termini u krye?' : 'Ta pranoj terminin?',
-      `${t.customer_name ?? 'Pa emër'}\n${t.service_name}\n${kur}`, [
+      `${t.customer_name ?? 'Pa emër'}\n${t.service_name}\n${kur}${shenimi ? `\n\nShënimi i klientes: ${shenimi}` : ''}`, [
         { text: 'Kthehu', style: 'cancel' },
         { text: veprimi === 'kryer' ? 'Po, u krye' : 'Prano', onPress: () => void vepro(t.id, veprimi) },
       ]);

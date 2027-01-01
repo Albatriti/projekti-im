@@ -1,6 +1,7 @@
 -- Run after the fresh baseline and all owner migrations on a disposable database.
 \set ON_ERROR_STOP on
 begin;
+set constraints all immediate; -- kontrolli i listës së pritjes kryhet menjëherë, që prova të mund të ndryshojë tabelat
 insert into salon_private.owners values ('00000000-0000-0000-0000-000000000001');
 -- Simulate an appointment created before the scheduling migration.
 do $$

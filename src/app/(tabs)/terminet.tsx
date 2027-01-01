@@ -5,22 +5,25 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Ikona } from '@/components/Ikona';
 import KerkoHyrjen from '@/components/KerkoHyrjen';
 import DetajetETerminit from '@/components/terminet/DetajetETerminit';
 import KartaTerminit from '@/components/terminet/KartaTerminit';
 import Butoni from '@/components/ui/Butoni';
+import GjendjaBosh from '@/components/ui/GjendjaBosh';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { SkeletonKarta } from '@/components/ui/Skeleton';
 import PaneliPoshte from '@/components/ui/PaneliPoshte';
 import { useToast } from '@/components/ui/Toast';
 import { anuloTerminin, merrArsyet, merrTerminetEMia, type MbylljaETerminit, type Termini } from '@/data/api';
+import { merrShenimetEMia, type ShenimiIm } from '@/data/ndryshimi';
+import { merrVleresimetEMia, type VleresimiIm } from '@/data/vleresimet';
 import { neShqip } from '@/lib/gabimet';
 import { sinkronizoKujtesat } from '@/lib/kujtesat';
 import { useSinjaliITermineve } from '@/lib/njoftimet';
 import { useSesioni } from '@/lib/sesioni';
+import { tjeratNeVizite } from '@/lib/vizita';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
+import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
 type Skeda = 'ardhshme' | 'kryera' | 'anuluara';
 
@@ -85,6 +88,8 @@ function ListaETermineve() {
   const { emri: emriSallonit } = useInformacioninPublik();
   const [terminet, setTerminet] = useState<Termini[]>([]);
   const [arsyet, setArsyet] = useState<MbylljaETerminit[]>([]);
+  const [shenimet, setShenimet] = useState<ShenimiIm[] | null>(null);
+  const [vleresimet, setVleresimet] = useState<VleresimiIm[] | null>(null);
   const [skeda, setSkeda] = useState<Skeda>('ardhshme');
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [dukeRifreskuar, setDukeRifreskuar] = useState(false);
@@ -101,10 +106,15 @@ function ListaETermineve() {
     kerkesa.current = kontrolli;
     try {
       setGabimi(null);
-      const [lista, mbylljet] = await Promise.all([merrTerminetEMia(kontrolli.signal), merrArsyet(kontrolli.signal)]);
+      const [lista, mbylljet, vleresime, shenime] = await Promise.all([
+        merrTerminetEMia(kontrolli.signal), merrArsyet(kontrolli.signal), merrVleresimetEMia(kontrolli.signal),
+        merrShenimetEMia(kontrolli.signal),
+      ]);
       if (kontrolli.signal.aborted) return;
       setTerminet(lista);
       setArsyet(mbylljet);
+      setVleresimet(vleresime);
+      setShenimet(shenime);
       const identiteti = njoftimi ?? termini;
       const gjetur = termini && hapur.current !== identiteti ? lista.find(t => String(t.id) === termini) : undefined;
       if (gjetur) {
@@ -212,25 +222,15 @@ function ListaETermineve() {
         )}
 
         {!dukeNgarkuar && !gabimi && teSkedes.length === 0 && (
-          <View style={styles.bosh}>
-            <View style={styles.boshRrethi}>
-              <Ikona emri="kalendari" ngjyra={n.kryesorja} madhesia={28} />
-            </View>
-            <Text style={styles.boshTitulli}>{aktive.boshTitulli}</Text>
-            <Text style={styles.boshTeksti}>{aktive.boshTeksti}</Text>
+          <GjendjaBosh ikona="kalendari" titulli={aktive.boshTitulli} teksti={aktive.boshTeksti}>
             {skeda === 'ardhshme' && (
-              <Butoni
-                teksti="Rezervo termin"
-                ikona="kalendari"
-                onPress={() => router.navigate('/termin-i-ri')}
-                style={styles.boshButoni}
-              />
+              <Butoni teksti="Rezervo termin" ikona="kalendari" onPress={() => router.navigate('/termin-i-ri')} />
             )}
-          </View>
+          </GjendjaBosh>
         )}
 
         {teSkedes.map((t) => (
-          <KartaTerminit key={t.id} t={t} onPress={() => setZgjedhur(t)} />
+          <KartaTerminit key={t.id} t={t} tani={tani} onPress={() => setZgjedhur(t)} />
         ))}
       </ScrollView>
 
@@ -240,9 +240,23 @@ function ListaETermineve() {
             <DetajetETerminit
               key={zgjedhur.id}
               t={zgjedhur}
+              vizita={tjeratNeVizite(zgjedhur, terminet)}
               mbyllja={arsyet.find((a) => a.appointment_id === zgjedhur.id)}
               tani={tani}
               dukeAnuluar={dukeAnuluar}
+              vleresimi={vleresimet?.find((v) => v.appointment_id === zgjedhur.id)}
+              shenimi={shenimet?.find((x) => x.appointment_id === zgjedhur.id)?.note}
+              onNdrysho={shenimet === null ? undefined : () => {
+                const params = { id: String(zgjedhur.id), fillimi: zgjedhur.starts_at, emri: zgjedhur.services?.name ?? '',
+                  konfirmuar: zgjedhur.status === 'konfirmuar' ? '1' : '0' };
+                mbyll(() => router.push({ pathname: '/ndrysho/[id]', params }));
+              }}
+              pretKryerjen={vleresimet !== null && zgjedhur.status === 'konfirmuar' && !zgjedhur.completed_at
+                && tani > 0 && Date.parse(zgjedhur.ends_at) <= tani}
+              onVlereso={vleresimet === null || !zgjedhur.completed_at ? undefined : () => {
+                const params = { id: String(zgjedhur.id), emri: zgjedhur.services?.name ?? '' };
+                mbyll(() => router.push({ pathname: '/vlereso/[id]', params }));
+              }}
               onAnulo={() => anulo(zgjedhur, mbyll)}
               onRezervoPerseri={() => {
                 const id = zgjedhur.service_id;
@@ -269,31 +283,18 @@ const useStilet = krijoStilet((n) => ({
     flexDirection: 'row',
     marginHorizontal: hapesira.l,
     marginTop: hapesira.m,
-    padding: 4,
-    gap: 4,
+    padding: hapesira.xxs,
+    gap: hapesira.xxs,
     backgroundColor: n.siperfaqja,
     borderColor: n.kufiri,
     borderWidth: 1,
-    borderRadius: rrezja.mesatare + 4,
+    borderRadius: rrezja.mesatare + hapesira.xxs,
   },
-  skeda: { flex: 1, minHeight: 40, justifyContent: 'center', borderRadius: rrezja.mesatare, alignItems: 'center' },
+  skeda: { flex: 1, minHeight: prekjaMin, justifyContent: 'center', borderRadius: rrezja.mesatare, alignItems: 'center' },
   skedaZgjedhur: { backgroundColor: n.kryesorjaEButë },
   skedaTeksti: { fontSize: 13, fontFamily: fontet.mesatar, color: n.tekstiDyte },
   skedaTekstiZgjedhur: { color: n.kryesorja, fontFamily: fontet.iTrashe },
   permbajtja: { padding: hapesira.l, paddingBottom: hapesira.xxxl },
   ngarkimi: { marginTop: hapesira.xl },
   gabimi: { ...tipografia.gabimi, color: n.gabim, marginTop: hapesira.m },
-  bosh: { alignItems: 'center', marginTop: hapesira.xxl, gap: hapesira.xs, paddingHorizontal: hapesira.m },
-  boshRrethi: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: n.kryesorjaEButë,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: hapesira.xs,
-  },
-  boshTitulli: { ...tipografia.titulliSeksionit, color: n.teksti, textAlign: 'center' },
-  boshTeksti: { ...tipografia.pershkrimi, color: n.tekstiDyte, textAlign: 'center' },
-  boshButoni: { marginTop: hapesira.m },
 }));

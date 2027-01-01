@@ -6,7 +6,7 @@ import type { Termini } from '@/data/api';
 import { dataShkurt, emriDites, kohezgjatja, ora } from '@/lib/koha';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
+import { hapesira, rrezja, tipografia } from '@/theme/tokenat';
 
 // Termini më i afërt i klientes, në Kreu. Shfaqet vetëm kur ekziston (asnjë kartë bosh).
 export default function TerminiIArdhshem({ t }: { t: Termini }) {
@@ -38,7 +38,7 @@ export default function TerminiIArdhshem({ t }: { t: Termini }) {
           {ora(fillimi)} – {ora(fundi)} · {kohezgjatja(minuta)}
         </Text>
         <View style={[styles.statusi, { backgroundColor: konfirmuar ? n.suksesSfondi : n.pritjeSfondi }]}>
-          <Ikona emri={konfirmuar ? 'ok' : 'pritje'} ngjyra={konfirmuar ? n.sukses : n.pritje} madhesia={12} />
+          <Ikona emri={konfirmuar ? 'ok' : 'pritje'} ngjyra={konfirmuar ? n.sukses : n.pritje} madhesia={14} />
           <Text style={[styles.statusiTeksti, { color: konfirmuar ? n.sukses : n.pritje }]}>
             {konfirmuar ? 'I konfirmuar' : 'Në pritje'}
           </Text>
@@ -71,20 +71,20 @@ const useStilet = krijoStilet((n) => ({
     alignItems: 'center',
   },
   dita: { ...tipografia.etiketa, color: n.kryesorja, textTransform: 'uppercase' },
-  numri: { fontFamily: fontet.serif, fontSize: 26, lineHeight: 30, color: n.teksti },
-  mesi: { flex: 1, gap: 4 },
+  numri: { ...tipografia.numri, color: n.teksti },
+  mesi: { flex: 1, gap: hapesira.xxs },
   emri: { ...tipografia.emriSherbimit, color: n.teksti },
   koha: { ...tipografia.pershkrimi, color: n.tekstiDyte },
   statusi: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: hapesira.xxs,
     paddingHorizontal: hapesira.xs,
-    paddingVertical: 3,
+    paddingVertical: hapesira.xxs,
     borderRadius: rrezja.plote,
-    marginTop: 2,
+    marginTop: hapesira.xxs,
   },
   statusiTeksti: { ...tipografia.statusi },
-  ikona: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  ikona: { width: 44, height: 44, borderRadius: rrezja.mesatare, alignItems: 'center', justifyContent: 'center' },
 }));

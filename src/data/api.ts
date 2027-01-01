@@ -70,6 +70,10 @@ export type Termini = {
   ends_at: string;
   status: Statusi;
   booked_price?: number | null;
+  /** I njëjtë te terminet që u kërkuan bashkë; bosh kur ka vetëm një shërbim. */
+  visit_id?: string | null;
+  /** Kur salloni e shënoi terminin si të kryer. */
+  completed_at?: string | null;
   services: { name: string; price?: number | null; categories: { name: string } | null } | null;
 };
 
@@ -101,11 +105,22 @@ export async function rezervo(sherbimi: Sherbimi, fillimi: Date): Promise<void> 
     ends_at: fundi.toISOString(),
   });
 
-  if (error) {
-    // 23P01 = kufizimi "pa mbivendosje": dikush tjetër e zuri këtë orë ndërkohë.
-    if (error.code === '23P01') throw new Error('Kjo orë sapo u zu. Zgjidh një orë tjetër.');
-    throw error;
-  }
+  if (error) hidhGabiminERezervimit(error);
+}
+
+/** Disa shërbime njëri pas tjetrit. Databaza i ruan të gjitha ose asnjërin. */
+export async function rezervoViziten(sherbimet: number[], fillimi: Date, shenimi = ''): Promise<void> {
+  const { error } = await supabase.rpc('rezervo_viziten', {
+    sherbimet, fillimi: fillimi.toISOString(), ...(shenimi ? { shenimi } : {}),
+  });
+  if (error?.code === 'PGRST202' && shenimi) throw new Error('Shënimi për sallonin nuk është ende aktiv. Provo pa shënim.');
+  if (error) hidhGabiminERezervimit(error);
+}
+
+function hidhGabiminERezervimit(error: { code?: string }): never {
+  // 23P01 = kufizimi "pa mbivendosje": dikush tjetër e zuri këtë orë ndërkohë.
+  if (error.code === '23P01') throw new Error('Kjo orë sapo u zu. Zgjidh një orë tjetër.');
+  throw error;
 }
 
 /** RLS-i kujdeset që klientja të marrë vetëm terminet e veta. */
@@ -123,7 +138,9 @@ export async function merrTerminetEMia(signal?: AbortSignal): Promise<Termini[]>
     return signal ? query.abortSignal(signal) : query;
   };
 
-  let { data, error } = await lexo(projection + ', booked_price');
+  // 42703 = kolona nuk ekziston ende në këtë databazë: provohet pa të.
+  let { data, error } = await lexo(projection + ', booked_price, visit_id, completed_at');
+  if (error?.code === '42703') ({ data, error } = await lexo(projection + ', booked_price'));
   if (error?.code === '42703') ({ data, error } = await lexo(projection));
   if (error) throw error;
   return data as unknown as Termini[];

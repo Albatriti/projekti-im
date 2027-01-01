@@ -12,6 +12,10 @@ test.each([
   expect(cmimiTerminit(historical, current)).toEqual({ etiketa, vlera: amount === null ? null : formatoEuro(amount) });
 });
 
+test.each([[0, '0 €'], [15, '15 €'], [12.5, '12,50 €'], [1640.5, '1 640,50 €']])('çmimi %s shkruhet %s', (vlera, teksti) => {
+  expect(formatoEuro(vlera).replace(/\u00a0/g, ' ')).toBe(teksti);
+});
+
 const intervali = (from: string, to: string) => ({
   fillimi: '2027-01-04T' + from + ':00Z', fundi: '2027-01-04T' + to + ':00Z',
 });

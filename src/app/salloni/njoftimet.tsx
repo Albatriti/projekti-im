@@ -14,6 +14,7 @@ import { useSesioni } from '@/lib/sesioni';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, tipografia } from '@/theme/tokenat';
 
+const NDRYSHIMI = { teksti: 'Klientja kërkon orë tjetër', ikona: 'pritje' as EmriIkones };
 const PAMJA: Record<string, { teksti: string; ikona: EmriIkones }> = {
   request: { teksti: 'Kërkesë e re për termin', ikona: 'pritje' },
   confirmed: { teksti: 'Termini u pranua', ikona: 'ok' },
@@ -59,7 +60,8 @@ function Lista({ id }: { id: string }) {
       {!!mesazhi && <Mesazhi gabim>{mesazhi}</Mesazhi>}
       {!!data?.lista.length && <ListaNeKarte>
         {data.lista.map((x) => {
-          const p = PAMJA[x.kind] ?? { teksti: 'Njoftim', ikona: 'zilja' as const };
+          // Zhvendosja me shënim vjen nga klientja dhe pret vendimin e sallonit.
+          const p = x.kind === 'rescheduled' && x.note ? NDRYSHIMI : PAMJA[x.kind] ?? { teksti: 'Njoftim', ikona: 'zilja' as const };
           const kur = `${ditaMeFjale(ditaESallonit(new Date(x.created_at)))} · ${oraESallonit(x.created_at)}`;
           return (
             <Pressable key={x.id} disabled={dukeRuajtur} onPress={() => void hap(x)} accessibilityRole="button"

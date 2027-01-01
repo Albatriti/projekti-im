@@ -30,6 +30,7 @@ export default function MeShume() {
       <Seksioni titulli="Çfarë shohin klientet" />
       <ListaNeKarte>
         <Rreshti ikona="foto" teksti="Galeria" pershkrimi="Fotot e punës" onPress={() => router.push('/salloni/galeria')} />
+        <Rreshti ikona="ylli" teksti="Vlerësimet" pershkrimi="Yjet dhe komentet pas vizitës" onPress={() => router.push('/salloni/vleresimet')} />
         <Rreshti ikona="info" teksti="Informacioni i sallonit" pershkrimi="Emri, përshkrimi, adresa" onPress={() => router.push('/salloni/informacioni')} />
         <Rreshti ikona="syri" teksti="Shiko si klientja" pershkrimi="Hap faqen kryesore të aplikacionit" onPress={() => router.navigate('/')} />
       </ListaNeKarte>

@@ -20,6 +20,14 @@ export function gabimIFjalekalimit(fjalekalimi: string, menyra: 'hyr' | 'krijo')
   return null;
 }
 
+/** Kodi i rikuperimit. Supabase lejon 6–10 shifra, sipas konfigurimit. */
+export function gabimIKodit(kodi: string): string | null {
+  const paster = kodi.trim();
+  if (!paster) return 'Shkruaj kodin që të erdhi në email.';
+  if (!/^\d{6,10}$/.test(paster)) return 'Kodi nuk është i plotë. Kontrolloje te email-i.';
+  return null;
+}
+
 // Profili (rregullat janë të njëjta me kontrollet në databazë, j9-profili-preferuarit.sql)
 export function gabimIEmrit(emri: string): string | null {
   const paster = emri.trim();

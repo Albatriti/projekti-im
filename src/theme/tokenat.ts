@@ -42,7 +42,7 @@ export const errët: Ngjyrat = {
   kufiri: '#332C3D',
   teksti: '#FAF7FC',
   tekstiDyte: '#B7AFBF',
-  tekstiZbehte: '#8C8396', // kontrast 5.3:1 mbi sfondin
+  tekstiZbehte: '#91889B', // kontrast mbi 4.5:1 në çdo sfond
   kryesorja: '#C3A6F4', // lavandë
   mbiKryesoren: '#1B1423', // tekst i errët mbi lavandë (kontrast 9:1)
   kryesorjaEButë: 'rgba(195,166,244,0.14)',
@@ -71,21 +71,21 @@ export const çelët: Ngjyrat = {
   kufiri: '#E7E0ED',
   teksti: '#241B2B',
   tekstiDyte: '#6E6177', // kontrast 5.9:1 mbi të bardhë
-  tekstiZbehte: '#857A8C', // kontrast 4.5:1
+  tekstiZbehte: '#74697B', // kontrast mbi 4.5:1 në çdo sfond
   kryesorja: '#72459B',
   mbiKryesoren: '#FFFFFF', // kontrast 7.6:1
   kryesorjaEButë: 'rgba(114,69,155,0.09)',
-  theksi: '#B87589',
+  theksi: '#B87589', // vetëm dekor: si tekst nuk lexohet mjaftueshëm
   theksiEButë: 'rgba(184,117,137,0.10)',
   gradientiFillim: '#72459B',
   gradientiFund: '#A2566D', // trëndafil i thellë: teksti i bardhë lexohet (kontrast mbi 5:1)
   pritje: '#8A5A00',
   pritjeSfondi: 'rgba(214,150,20,0.13)',
-  sukses: '#1F7A55',
+  sukses: '#1A6B4A',
   suksesSfondi: 'rgba(31,122,85,0.10)',
   gabim: '#B23A48',
   gabimSfondi: 'rgba(178,58,72,0.09)',
-  neutral: '#6E6177',
+  neutral: '#685B71',
   neutralSfondi: 'rgba(110,97,119,0.10)',
   hijeja: '#3A2350',
   mbiFoto: '#FFFFFF',
@@ -108,7 +108,7 @@ export const hapesira = {
 
 export const rrezja = {
   e_vogel: 8, // etiketa të vogla
-  mesatare: 12, // butona, fusha, orare
+  mesatare: 14, // butona, fusha, orare, kutitë e ikonave
   e_madhe: 16, // karta
   shume_e_madhe: 24, // bottom sheet, foto
   plote: 999, // pill, rreth
@@ -142,10 +142,15 @@ export const tipografia = {
   hero: { fontFamily: fontet.serif, fontSize: 40, lineHeight: 44, letterSpacing: -0.4 },
   titulliEkranit: { fontFamily: fontet.serif, fontSize: 32, lineHeight: 36, letterSpacing: -0.3 },
   titulliSeksionit: { fontFamily: fontet.serif, fontSize: 24, lineHeight: 28 },
+  titulliIVogel: { fontFamily: fontet.serif, fontSize: 20, lineHeight: 24 },
+  // Numrat (data, totali) në serif, si titujt: zgjedhje e ekipit
+  numri: { fontFamily: fontet.serif, fontSize: 26, lineHeight: 30 },
+  numriIMadh: { fontFamily: fontet.serif, fontSize: 28, lineHeight: 32 },
   emriSherbimit: { fontFamily: fontet.gjysmeITrashe, fontSize: 16, lineHeight: 22 },
   cmimi: { fontFamily: fontet.iTrashe, fontSize: 16, lineHeight: 22 },
   teksti: { fontFamily: fontet.normal, fontSize: 15, lineHeight: 22 },
   pershkrimi: { fontFamily: fontet.normal, fontSize: 14, lineHeight: 20 },
+  ndihmes: { fontFamily: fontet.normal, fontSize: 13, lineHeight: 18 },
   etiketa: { fontFamily: fontet.mesatar, fontSize: 12, lineHeight: 16, letterSpacing: 0.2 },
   mbititull: { fontFamily: fontet.gjysmeITrashe, fontSize: 11, lineHeight: 14, letterSpacing: 1.4 },
   butoni: { fontFamily: fontet.gjysmeITrashe, fontSize: 16, lineHeight: 20 },
@@ -166,6 +171,9 @@ export function hija(ngjyrat: Ngjyrat, niveli: 1 | 2 = 1) {
   };
 }
 // #endregion
+
+/** Ngjyrat zyrtare të logos së Google; nuk ndryshojnë me temën. */
+export const ngjyratGoogle = { kuqe: '#EA4335', kaltër: '#4285F4', verdhë: '#FBBC05', gjelbër: '#34A853' } as const;
 
 export type Tema = {
   emri: 'errët' | 'çelët';

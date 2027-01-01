@@ -1,6 +1,7 @@
 -- Vetëm në Postgres të izoluar, pas migrimit 20261224001100. Kthehet mbrapsht në fund.
 \set ON_ERROR_STOP on
 begin;
+set constraints all immediate; -- kontrolli i listës së pritjes kryhet menjëherë, që prova të mund të ndryshojë tabelat
 insert into auth.users(id, email) values ('00000000-0000-0000-0000-000000000004', 'pronari-2@example.test');
 insert into salon_private.owners values ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000004');
 insert into public.profiles(id, emri, telefoni) values ('00000000-0000-0000-0000-000000000002', 'Klientja A', '+383 44 000 000')

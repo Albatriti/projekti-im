@@ -40,7 +40,7 @@ export default function ZemraEPreferuar({ serviceId, emri }: { serviceId: number
       accessibilityLabel={ePreferuar ? `Hiq ${emri} nga të preferuarit` : `Shto ${emri} te të preferuarit`}
     >
       <Animated.View style={stiliZemres}>
-        <Ikona emri={ePreferuar ? 'zemraPlote' : 'zemra'} ngjyra={ePreferuar ? n.theksi : n.tekstiDyte} madhesia={24} />
+        <Ikona emri={ePreferuar ? 'zemraPlote' : 'zemra'} ngjyra={ePreferuar ? n.theksi : n.tekstiDyte} madhesia={22} />
       </Animated.View>
     </Pressable>
   );

@@ -8,6 +8,7 @@ import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import HyrjaEAnimuar from '@/components/HyrjaEAnimuar';
 import HyrjaAutomatikeEPronarit from '@/components/salloni/HyrjaAutomatikeEPronarit';
@@ -67,6 +68,7 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
   const { tema, dukeLexuar: dukeLexuarTemen } = useTema();
   const { ePare, dukeLexuar: dukeLexuarPrezantimin } = useMireseerdhja();
   const n = tema.ngjyrat;
+  const pakLevizje = useReducedMotion();
 
   // Splash-i fshihet vetëm kur dihet sesioni, tema, prezantimi dhe fontet: pa "dridhje" në hapje.
   const gati = !dukeLexuar && !dukeLexuarTemen && !dukeLexuarPrezantimin && fontetGati;
@@ -78,9 +80,11 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
       <StatusBar style={tema.emri === 'errët' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
+          // E njëjta lëvizje në iPhone dhe Android; pa lëvizje kur telefoni e kërkon
+          animation: pakLevizje ? 'none' : 'slide_from_right',
           headerStyle: { backgroundColor: n.sfondi },
           headerTintColor: n.teksti,
-          headerTitleStyle: { fontFamily: fontet.gjysmeITrashe, fontSize: 17 },
+          headerTitleStyle: { fontFamily: fontet.serif, fontSize: 20 },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: n.sfondi },
         }}
@@ -95,15 +99,18 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
           {/* Detajet e shërbimit dhe rezervimi shihen pa llogari; hyrja kërkohet vetëm në hapin e fundit. */}
           <Stack.Screen name="sherbimi/[id]" options={{ title: '' }} />
           <Stack.Screen name="rezervo/[id]" options={{ title: 'Rezervo' }} />
+          <Stack.Screen name="vleresimet" options={{ title: 'Vlerësimet' }} />
           <Stack.Protected guard={perdoruesi !== null}>
-            <Stack.Screen name="njoftimet" options={{ headerShown: false }} />
-            <Stack.Screen name="pritja" options={{ title: "Lista e pritjes" }} />
+            <Stack.Screen name="njoftimet" options={{ title: 'Njoftimet' }} />
+            <Stack.Screen name="pritja" options={{ title: 'Lista e pritjes' }} />
+            <Stack.Screen name="ndrysho/[id]" options={{ title: 'Ndrysho orën' }} />
+            <Stack.Screen name="vlereso/[id]" options={{ title: 'Vlerëso' }} />
             <Stack.Screen name="termini-u-dergua" options={{ headerShown: false, gestureEnabled: false }} />
           </Stack.Protected>
           <Stack.Protected guard={perdoruesi === null}>
             <Stack.Screen
               name="hyrja"
-              options={{ headerShown: false, presentation: 'modal' }}
+              options={{ headerShown: false, presentation: 'modal', animation: pakLevizje ? 'none' : 'slide_from_bottom' }}
             />
           </Stack.Protected>
         </Stack.Protected>

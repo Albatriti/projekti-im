@@ -1,6 +1,7 @@
 -- Run only against disposable PostgreSQL after migration 001000.
 \set ON_ERROR_STOP on
 begin;
+set constraints all immediate; -- kontrolli i listës së pritjes kryhet menjëherë, që prova të mund të ndryshojë tabelat
 insert into salon_private.owners values ('00000000-0000-0000-0000-000000000001');
 do $$
 declare

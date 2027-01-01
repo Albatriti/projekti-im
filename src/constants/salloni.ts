@@ -7,6 +7,8 @@
 export const aplikacioni = {
   emri: 'Bellora', // i njëjti emër duhet edhe te app.json ("name")
   versioni: '1.0.0',
+  /** I njëjti email që është te politika e privatësisë. */
+  emailiIKontaktit: 'albatritalushaj10@gmail.com',
   /** Faqja e privatësisë: docs/privatesia.html, e publikuar me GitHub Pages. */
   linkuIPrivatesise: 'https://albatriti.github.io/projekti-im/privatesia.html' as string | null,
 } as const;

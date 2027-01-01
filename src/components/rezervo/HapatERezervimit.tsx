@@ -38,7 +38,7 @@ export default function HapatERezervimit({ hapi, onZgjidh }: { hapi: 2 | 3 | 4; 
 
 const useStilet = krijoStilet((n) => ({
   rreshti: { flexDirection: 'row', gap: hapesira.xs },
-  hapi: { flex: 1, gap: 6 },
+  hapi: { flex: 1, gap: hapesira.xs },
   vija: { height: 4, borderRadius: rrezja.plote, backgroundColor: n.kufiri, overflow: 'hidden' },
   emri: { fontFamily: fontet.mesatar, fontSize: 11, color: n.tekstiZbehte },
   emriAktiv: { fontFamily: fontet.iTrashe, color: n.teksti },

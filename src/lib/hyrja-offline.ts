@@ -32,6 +32,10 @@ export async function krijoLlogari(email: string, fjalekalimi: string): Promise<
   return "hyri";
 }
 
+// Pa internet llogaria krijohet pa konfirmim, prandaj këto nuk thirren.
+export async function konfirmoEmailin(_email: string, _kodi: string): Promise<void> {}
+export async function dergoKodinEKonfirmimit(_email: string): Promise<void> {}
+
 export async function dil(): Promise<void> {
   aktuali = null;
   njofto();

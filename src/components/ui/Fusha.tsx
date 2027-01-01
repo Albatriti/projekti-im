@@ -57,7 +57,7 @@ const Fusha = forwardRef<InstancaEFushes, Props>(function Fusha(
             accessibilityRole="button"
             accessibilityLabel={shfaq ? 'Fshih fjalëkalimin' : 'Shfaq fjalëkalimin'}
           >
-            <Ikona emri={shfaq ? 'syriMbyllur' : 'syri'} ngjyra={n.tekstiDyte} madhesia={20} />
+            <Ikona emri={shfaq ? 'syriMbyllur' : 'syri'} ngjyra={n.tekstiDyte} madhesia={18} />
           </Pressable>
         )}
       </View>
@@ -75,7 +75,7 @@ const Fusha = forwardRef<InstancaEFushes, Props>(function Fusha(
 export default Fusha;
 
 const useStilet = krijoStilet((n) => ({
-  mbajtesi: { gap: 6 },
+  mbajtesi: { gap: hapesira.xs },
   etiketa: { fontFamily: fontet.gjysmeITrashe, fontSize: 13, color: n.tekstiDyte },
   kutia: {
     flexDirection: 'row',
@@ -83,7 +83,7 @@ const useStilet = krijoStilet((n) => ({
     gap: hapesira.s,
     minHeight: prekjaMin + 4,
     paddingHorizontal: hapesira.m,
-    borderRadius: rrezja.mesatare + 2,
+    borderRadius: rrezja.mesatare,
     borderWidth: 1.5,
     borderColor: n.kufiri,
     backgroundColor: n.siperfaqja,

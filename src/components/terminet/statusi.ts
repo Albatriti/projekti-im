@@ -43,6 +43,18 @@ export function pamjaEStatusit(
   }
 }
 
+/** Si statusi, por një termin i konfirmuar që ka mbaruar i shfaqet klientes si i përfunduar. */
+export function pamjaETerminit(t: { status: Statusi; ends_at: string }, n: Ngjyrat, tani: number) {
+  if (t.status !== 'konfirmuar' || tani === 0 || Date.parse(t.ends_at) > tani) return pamjaEStatusit(t.status, n);
+  return {
+    teksti: 'I përfunduar',
+    ngjyra: n.kryesorja,
+    sfondi: n.kryesorjaEButë,
+    ikona: 'shkendija' as EmriIkones,
+    shpjegimi: 'Ky termin ka kaluar. Mund ta rezervosh përsëri kur të duash.',
+  };
+}
+
 /** Termini mund të anulohet vetëm kur është aktiv dhe ende s'ka filluar. */
 export function mundTeAnulohet(status: Statusi, fillimi: string, tani: number): boolean {
   return (status === 'ne_pritje' || status === 'konfirmuar') && Date.parse(fillimi) > tani;

@@ -1,8 +1,9 @@
-import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import type { InfoSalloni } from '@/data/saloniPublik';
 import { salloni } from '@/constants/salloni';
+import { hapLidhjen } from '@/lib/lidhjet';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
@@ -14,15 +15,29 @@ export default function InfoESallonit({ info, orari }: { info?: InfoSalloni | nu
 
   const vendi = [info?.address ?? salloni.adresa, salloni.qyteti].filter(Boolean).join(', ');
 
-  const veprimet: { ikona: EmriIkones; teksti: string; url: string }[] = [];
-  if (salloni.telefoni) veprimet.push({ ikona: 'telefono', teksti: 'Telefono', url: `tel:${salloni.telefoni}` });
+  const veprimet: { ikona: EmriIkones; teksti: string; adresat: string[]; ndihma: string }[] = [];
+  if (salloni.telefoni) {
+    veprimet.push({
+      ikona: 'telefono',
+      teksti: 'Telefono',
+      adresat: [`tel:${salloni.telefoni}`],
+      ndihma: `Telefonoje sallonin në numrin ${salloni.telefoni}.`,
+    });
+  }
   if (salloni.lokacioni) {
     const { lat, lng } = salloni.lokacioni;
-    const url = Platform.OS === 'ios' ? `maps:0,0?q=${lat},${lng}` : `geo:${lat},${lng}?q=${lat},${lng}`;
-    veprimet.push({ ikona: 'harta', teksti: 'Harta', url });
+    const uebi = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+    // Pa aplikacion harte në telefon, harta hapet në shfletues.
+    const adresat = Platform.OS === 'ios' ? [`https://maps.apple.com/?q=${lat},${lng}`, uebi] : [`geo:${lat},${lng}?q=${lat},${lng}`, uebi];
+    veprimet.push({ ikona: 'harta', teksti: 'Harta', adresat, ndihma: `Salloni është te: ${vendi}.` });
   }
   if (salloni.instagram) {
-    veprimet.push({ ikona: 'kamera', teksti: 'Instagram', url: `https://instagram.com/${salloni.instagram}` });
+    veprimet.push({
+      ikona: 'kamera',
+      teksti: 'Instagram',
+      adresat: [`https://instagram.com/${salloni.instagram}`],
+      ndihma: `Kërkoje në Instagram: ${salloni.instagram}`,
+    });
   }
 
   return (
@@ -37,7 +52,7 @@ export default function InfoESallonit({ info, orari }: { info?: InfoSalloni | nu
           {veprimet.map((v) => (
             <Pressable
               key={v.teksti}
-              onPress={() => Linking.openURL(v.url).catch(() => {})}
+              onPress={() => void hapLidhjen(v.adresat, `${v.teksti}: nuk u hap`, v.ndihma)}
               style={({ pressed }) => [styles.veprimi, pressed && { opacity: 0.7 }]}
               accessibilityRole="button"
             >
@@ -56,7 +71,7 @@ function Rreshti({ ikona, teksti }: { ikona: EmriIkones; teksti: string }) {
   const n = useTema().tema.ngjyrat;
   return (
     <View style={styles.rreshti}>
-      <Ikona emri={ikona} ngjyra={n.tekstiDyte} madhesia={16} />
+      <Ikona emri={ikona} ngjyra={n.tekstiDyte} madhesia={18} />
       <Text style={styles.rreshtiTeksti}>{teksti}</Text>
     </View>
   );
@@ -81,7 +96,7 @@ const useStilet = krijoStilet((n) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: hapesira.xs,
     borderRadius: rrezja.mesatare,
     backgroundColor: n.kryesorjaEButë,
   },

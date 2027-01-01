@@ -51,7 +51,7 @@ function Pamja({ njoftimi }: { njoftimi: Njoftimi }) {
       style={[styles.toast, { bottom: insets.bottom + 72 }]}
       pointerEvents="none"
     >
-      <Ikona emri={njoftimi.lloji === 'sukses' ? 'ok' : 'pritje'} ngjyra={n.sfondi} madhesia={16} />
+      <Ikona emri={njoftimi.lloji === 'sukses' ? 'ok' : 'pritje'} ngjyra={n.sfondi} madhesia={18} />
       <Text style={styles.teksti}>{njoftimi.teksti}</Text>
     </Animated.View>
   );

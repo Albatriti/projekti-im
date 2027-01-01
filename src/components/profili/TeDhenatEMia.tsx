@@ -12,7 +12,11 @@ import { krijoStilet } from '@/theme/Tema';
 import { hapesira, rrezja, tipografia } from '@/theme/tokenat';
 
 // Emri dhe telefoni i klientes (tabela profiles). Salloni do t'i përdorë për ta njohur kush ka rezervuar.
-export default function TeDhenatEMia({ perdoruesiId }: { perdoruesiId: string }) {
+export default function TeDhenatEMia({ perdoruesiId, onEmri }: {
+  perdoruesiId: string;
+  /** Emri i ruajtur, që koka e profilit ta shfaqë. */
+  onEmri: (emri: string) => void;
+}) {
   const styles = useStilet();
   const shfaqToast = useToast();
   const [emri, setEmri] = useState('');
@@ -26,11 +30,12 @@ export default function TeDhenatEMia({ perdoruesiId }: { perdoruesiId: string })
     merrProfilin()
       .then((p) => {
         setEmri(p?.emri ?? '');
+        onEmri(p?.emri ?? '');
         setTelefoni(p?.telefoni ?? '');
       })
       .catch((e) => setGabimi(neShqip(e)))
       .finally(() => setDukeLexuar(false));
-  }, []);
+  }, [onEmri]);
 
   const gabimEmri = gabimIEmrit(emri);
   const gabimTelefoni = gabimITelefonit(telefoni);
@@ -42,6 +47,7 @@ export default function TeDhenatEMia({ perdoruesiId }: { perdoruesiId: string })
     setDukeRuajtur(true);
     try {
       await ruajProfilin(perdoruesiId, { emri: emri.trim(), telefoni: telefoni.trim() || null });
+      onEmri(emri.trim());
       setProvoi(false);
       shfaqToast('Të dhënat u ruajtën');
     } catch (e) {
@@ -100,7 +106,7 @@ const useStilet = krijoStilet((n) => ({
   karta: {
     gap: hapesira.m,
     padding: hapesira.m,
-    borderRadius: rrezja.e_madhe + 4,
+    borderRadius: rrezja.shume_e_madhe,
     backgroundColor: n.siperfaqja,
     borderWidth: 1,
     borderColor: n.kufiri,

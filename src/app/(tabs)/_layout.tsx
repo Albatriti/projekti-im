@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router';
 import { Pressable, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { Ikona } from '@/components/Ikona';
 import Gradienti from '@/components/ui/Gradienti';
@@ -13,6 +14,7 @@ import { fontet, hija } from '@/theme/tokenat';
 export default function TabsLayout() {
   const styles = useStilet();
   const n = useTema().tema.ngjyrat;
+  const pakLevizje = useReducedMotion();
 
   return (
     <Tabs
@@ -20,6 +22,7 @@ export default function TabsLayout() {
       screenListeners={{ tabPress: () => Haptics.selectionAsync().catch(() => {}) }}
       screenOptions={{
         headerShown: false,
+        animation: pakLevizje ? 'none' : 'fade',
         sceneStyle: { backgroundColor: n.sfondi },
         tabBarActiveTintColor: n.kryesorja,
         tabBarInactiveTintColor: n.tekstiZbehte,
@@ -50,7 +53,7 @@ export default function TabsLayout() {
           tabBarIcon: () => (
             <View style={styles.rrethi}>
               <Gradienti rrezja={26} />
-              <Ikona emri="plus" ngjyra={n.mbiKryesoren} madhesia={26} />
+              <Ikona emri="plus" ngjyra={n.mbiKryesoren} madhesia={28} />
             </View>
           ),
           tabBarButton: ({ children, onPress, accessibilityState, accessibilityLabel, testID }) => (

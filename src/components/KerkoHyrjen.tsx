@@ -1,9 +1,10 @@
-import { Link } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Text, View } from 'react-native';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
+import Butoni from '@/components/ui/Butoni';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet } from '@/theme/tokenat';
+import { hapesira, tipografia } from '@/theme/tokenat';
 
 // Kur vizitori pa llogari hap Terminet ose Profilin: shpjegim i shkurtër dhe butoni "Hyr".
 export default function KerkoHyrjen({
@@ -21,21 +22,17 @@ export default function KerkoHyrjen({
   return (
     <View style={styles.qendra}>
       <View style={styles.rrethi}>
-        <Ikona emri={ikona} ngjyra={n.kryesorja} madhesia={30} />
+        <Ikona emri={ikona} ngjyra={n.kryesorja} madhesia={28} />
       </View>
-      <Text style={styles.titulli}>{titulli}</Text>
+      <Text style={styles.titulli} accessibilityRole="header">{titulli}</Text>
       <Text style={styles.teksti}>{teksti}</Text>
-      <Link href="/hyrja" asChild>
-        <Pressable style={styles.butoni} accessibilityRole="button">
-          <Text style={styles.butoniTeksti}>Hyr ose krijo llogari</Text>
-        </Pressable>
-      </Link>
+      <Butoni teksti="Hyr ose krijo llogari" onPress={() => router.push('/hyrja')} style={styles.butoni} />
     </View>
   );
 }
 
 const useStilet = krijoStilet((n) => ({
-  qendra: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 10 },
+  qendra: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: hapesira.xxl, gap: hapesira.s },
   rrethi: {
     width: 72,
     height: 72,
@@ -43,16 +40,9 @@ const useStilet = krijoStilet((n) => ({
     backgroundColor: n.kryesorjaEButë,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 6,
+    marginBottom: hapesira.xs,
   },
-  titulli: { fontSize: 20, fontFamily: fontet.iTrashe, color: n.teksti, textAlign: 'center' },
-  teksti: { fontFamily: fontet.normal, fontSize: 15, color: n.tekstiDyte, textAlign: 'center', lineHeight: 21 },
-  butoni: {
-    marginTop: 10,
-    backgroundColor: n.kryesorja,
-    borderRadius: 14,
-    paddingVertical: 13,
-    paddingHorizontal: 28,
-  },
-  butoniTeksti: { color: n.mbiKryesoren, fontSize: 16, fontFamily: fontet.iTrashe },
+  titulli: { ...tipografia.titulliSeksionit, color: n.teksti, textAlign: 'center' },
+  teksti: { ...tipografia.teksti, color: n.tekstiDyte, textAlign: 'center' },
+  butoni: { marginTop: hapesira.s },
 }));

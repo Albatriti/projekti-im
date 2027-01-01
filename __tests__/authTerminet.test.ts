@@ -1,12 +1,12 @@
 import { afterEach, expect, jest, test } from '@jest/globals';
 import { merrTerminetEMia } from '@/data/api';
-import { krijoLlogari, hyr } from '@/lib/hyrja';
+import { dergoKodinEKonfirmimit, hyr, konfirmoEmailin, krijoLlogari } from '@/lib/hyrja';
 import { supabase } from '@/lib/supabase';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: { getItem: jest.fn() } }));
 jest.mock('@/lib/supabase', () => ({
   supabase: {
-    auth: { signInWithPassword: jest.fn(), signUp: jest.fn(), getSession: jest.fn() },
+    auth: { signInWithPassword: jest.fn(), signUp: jest.fn(), verifyOtp: jest.fn(), resend: jest.fn(), getSession: jest.fn() },
     from: jest.fn(),
   },
 }));
@@ -30,6 +30,21 @@ test('ordinary signup still requests email confirmation without assigning privil
 
   await expect(krijoLlogari(hyrja.email, hyrja.password)).resolves.toBe('konfirmo');
   expect(auth.signUp).toHaveBeenCalledWith(hyrja);
+});
+
+test('email-i që ka llogari: mesazh, jo pritje për një kod që nuk vjen', async () => {
+  auth.signUp.mockResolvedValue({ data: { session: null, user: { id: 'x', identities: [] } }, error: null } as never);
+  await expect(krijoLlogari(hyrja.email, hyrja.password)).rejects.toThrow('User already registered');
+});
+
+test('konfirmimi: kodi verifikohet, mund të dërgohet përsëri dhe gabimet arrijnë te ekrani', async () => {
+  auth.verifyOtp.mockResolvedValueOnce({ error: null } as never).mockResolvedValueOnce({ error: { message: 'Token has expired or is invalid' } } as never);
+  auth.resend.mockResolvedValue({ error: null } as never);
+  await konfirmoEmailin(hyrja.email, '123456');
+  expect(auth.verifyOtp).toHaveBeenCalledWith({ email: hyrja.email, token: '123456', type: 'email' });
+  await expect(konfirmoEmailin(hyrja.email, '000000')).rejects.toThrow('Token has expired');
+  await dergoKodinEKonfirmimit(hyrja.email);
+  expect(auth.resend).toHaveBeenCalledWith({ type: 'signup', email: hyrja.email });
 });
 
 test('appointment reads select only the current customer UID explicitly', async () => {
@@ -66,11 +81,14 @@ test('legacy schemas retry the customer projection and continue to include curre
   const row = { id: 4, services: { name: 'Test', price: 0, categories: null } };
   const order = jest.fn()
     .mockReturnValueOnce(Promise.resolve({ data: null, error: { code: '42703' } }))
+    .mockReturnValueOnce(Promise.resolve({ data: null, error: { code: '42703' } }))
     .mockReturnValueOnce(Promise.resolve({ data: [row], error: null }));
   const select = jest.fn().mockReturnValue({ eq: () => ({ order }) });
   nga.mockReturnValue({ select } as unknown as ReturnType<typeof supabase.from>);
   await expect(merrTerminetEMia()).resolves.toEqual([row]);
-  expect(select).toHaveBeenNthCalledWith(1, expect.stringContaining('booked_price'));
-  expect(select).toHaveBeenNthCalledWith(2, expect.stringContaining('services(name, price, categories(name))'));
-  expect(select.mock.calls[1][0]).not.toContain('booked_price');
+  expect(select).toHaveBeenNthCalledWith(1, expect.stringContaining('booked_price, visit_id'));
+  expect(select).toHaveBeenNthCalledWith(2, expect.not.stringContaining('visit_id'));
+  expect(select).toHaveBeenNthCalledWith(2, expect.stringContaining('booked_price'));
+  expect(select).toHaveBeenNthCalledWith(3, expect.stringContaining('services(name, price, categories(name))'));
+  expect(select.mock.calls[2][0]).not.toContain('booked_price');
 });

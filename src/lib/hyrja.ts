@@ -23,8 +23,21 @@ export async function hyr(email: string, fjalekalimi: string): Promise<void> {
 export async function krijoLlogari(email: string, fjalekalimi: string): Promise<"hyri" | "konfirmo"> {
   const { data, error } = await supabase.auth.signUp({ email, password: fjalekalimi });
   if (error) throw new Error(error.message);
+  // Me konfirmim të ndezur, për email-in që ka llogari Supabase s'kthen gabim dhe s'dërgon kod: vetëm listë bosh.
+  if (data.user?.identities?.length === 0) throw new Error("User already registered");
   // Me "Confirm email" të fikur, Supabase e kthen sesionin menjëherë.
   return data.session ? "hyri" : "konfirmo";
+}
+
+/** Kodi nga email-i e konfirmon llogarinë e re dhe e hap sesionin. */
+export async function konfirmoEmailin(email: string, kodi: string): Promise<void> {
+  const { error } = await supabase.auth.verifyOtp({ email, token: kodi, type: "email" });
+  if (error) throw new Error(error.message);
+}
+
+export async function dergoKodinEKonfirmimit(email: string): Promise<void> {
+  const { error } = await supabase.auth.resend({ type: "signup", email });
+  if (error) throw new Error(error.message);
 }
 
 // TODO 3: supabase.auth.signOut.

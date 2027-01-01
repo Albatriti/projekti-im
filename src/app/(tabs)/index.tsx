@@ -17,6 +17,7 @@ import { SkeletonLista } from '@/components/ui/Skeleton';
 import Aura from '@/components/ui/Aura';
 import Gradienti from '@/components/ui/Gradienti';
 import TitulliSeksionit from '@/components/ui/TitulliSeksionit';
+import { KartaVleresimit, Mesatarja } from '@/components/vleresimet/PjesetEVleresimeve';
 import { salloni } from '@/constants/salloni';
 import {
   merrKategorite,
@@ -28,6 +29,7 @@ import {
   type Termini,
 } from '@/data/api';
 import { merrFotot, type FotoSalloni } from '@/data/saloniPublik';
+import { merrVleresimet, type Vleresimet } from '@/data/vleresimet';
 import { neShqip } from '@/lib/gabimet';
 import { statusiOraritPublik } from '@/lib/orariPublik';
 import { pershendetja } from '@/lib/koha';
@@ -37,7 +39,7 @@ import { useSesioni } from '@/lib/sesioni';
 import { useTePreferuarit } from '@/lib/tePreferuarit';
 import { pamjaEKategorise } from '@/theme/kategorite';
 import { krijoStilet, useTema } from '@/theme/Tema';
-import { fontet, hapesira, rrezja, tipografia } from '@/theme/tokenat';
+import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
 // Kreu: përshtypja e parë. Shihet edhe pa llogari.
 // Rendi: përshëndetja → hero me "Rezervo termin" → termini i ardhshëm (nëse ka) →
@@ -66,10 +68,12 @@ export default function Kreu() {
   const { ids: tePreferuarit } = useTePreferuarit();
   const { info, emri: emriSallonit, orari, pershkrimiOrarit, rifresko: rifreskoSallonin } = useInformacioninPublik();
   const [foto, setFoto] = useState<FotoSalloni[]>([]);
+  const [vleresimet, setVleresimet] = useState<Vleresimet | null>(null);
 
   const ngarko = useCallback(async (rifreskim = false) => {
     void rifreskoSallonin(rifreskim);
     void merrFotot().then(setFoto).catch(() => {});
+    void merrVleresimet({ sa: 3 }).then(setVleresimet).catch(() => {});
     try {
       setGabimi(null);
       const [k, s] = await Promise.all([merrKategorite(), merrSherbimet()]);
@@ -348,6 +352,19 @@ export default function Kreu() {
           </>
         )}
 
+        {/* Vlerësimet: vetëm kur ka të vërteta */}
+        {!!vleresimet?.count && (
+          <>
+            <TitulliSeksionit
+              titulli="Çfarë thonë klientet"
+              veprimi={vleresimet.count > vleresimet.list.length ? 'Të gjitha' : undefined}
+              onVeprimi={() => router.push('/vleresimet')}
+            />
+            <Mesatarja v={vleresimet} />
+            {vleresimet.list.map((v) => <KartaVleresimit key={v.id} v={v} />)}
+          </>
+        )}
+
         {/* Salloni */}
         <TitulliSeksionit titulli="Salloni" />
         <InfoESallonit info={info} orari={pershkrimiOrarit} />
@@ -361,18 +378,18 @@ const useStilet = krijoStilet((n, tema) => ({
   permbajtja: { paddingHorizontal: hapesira.l, paddingTop: hapesira.xs, paddingBottom: hapesira.xxxl },
   koka: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: hapesira.xl },
   marka: { flexDirection: 'row', alignItems: 'center', gap: hapesira.xs, flexShrink: 1 },
-  markaEmri: { fontFamily: fontet.serif, fontSize: 20, lineHeight: 24, color: n.teksti, flexShrink: 1 },
+  markaEmri: { ...tipografia.titulliIVogel, color: n.teksti, flexShrink: 1 },
   avatari: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: prekjaMin,
+    height: prekjaMin,
+    borderRadius: prekjaMin / 2,
     backgroundColor: n.kryesorjaEButë,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatariTeksti: { fontFamily: fontet.serif, fontSize: 20, color: n.kryesorja },
+  avatariTeksti: { ...tipografia.titulliIVogel, color: n.kryesorja },
   hyr: {
-    minHeight: 44,
+    minHeight: prekjaMin,
     paddingHorizontal: hapesira.m,
     borderRadius: rrezja.plote,
     borderWidth: 1,
@@ -386,7 +403,7 @@ const useStilet = krijoStilet((n, tema) => ({
     fontSize: 20,
     lineHeight: 26,
     color: tema.emri === 'errët' ? n.theksi : n.gradientiFund,
-    marginTop: 2,
+    marginTop: hapesira.xxs,
   },
   hero: {
     marginTop: hapesira.xl,
@@ -407,16 +424,16 @@ const useStilet = krijoStilet((n, tema) => ({
     left: hapesira.xl,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: hapesira.xs,
     paddingHorizontal: hapesira.s,
-    paddingVertical: 5,
+    paddingVertical: hapesira.xxs,
     borderRadius: rrezja.plote,
   },
   statusiPika: { width: 7, height: 7, borderRadius: 4 },
   statusiTeksti: { ...tipografia.statusi },
-  heroTitulli: { ...tipografia.hero, fontSize: 34, lineHeight: 38, color: n.teksti, marginTop: hapesira.xxxl },
+  heroTitulli: { ...tipografia.titulliEkranit, color: n.teksti, marginTop: hapesira.xxxl },
   // "për veten." me kursiv trëndafili, si motoja
-  heroKursiv: { fontFamily: fontet.serifKursiv, color: n.theksi },
+  heroKursiv: { fontFamily: fontet.serifKursiv, color: tema.emri === 'errët' ? n.theksi : n.gradientiFund },
   heroTeksti: { ...tipografia.pershkrimi, color: n.tekstiDyte, marginTop: hapesira.xs },
   // Teksti mbi foton e errësuar mbetet gjithmonë i çelët
   mbiFoto: { color: n.mbiFoto },
@@ -429,7 +446,7 @@ const useStilet = krijoStilet((n, tema) => ({
     minHeight: 132,
     padding: hapesira.m,
     gap: hapesira.xxs,
-    borderRadius: rrezja.e_madhe + 4,
+    borderRadius: rrezja.shume_e_madhe,
     overflow: 'hidden',
   },
   shtypur: { opacity: 0.75 },
