@@ -103,6 +103,7 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
           <Stack.Protected guard={perdoruesi !== null}>
             <Stack.Screen name="njoftimet" options={{ title: 'Njoftimet' }} />
             <Stack.Screen name="pritja" options={{ title: 'Lista e pritjes' }} />
+            <Stack.Screen name="ndrysho/[id]" options={{ title: 'Ndrysho orën' }} />
             <Stack.Screen name="vlereso/[id]" options={{ title: 'Vlerëso' }} />
             <Stack.Screen name="termini-u-dergua" options={{ headerShown: false, gestureEnabled: false }} />
           </Stack.Protected>

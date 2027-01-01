@@ -1,12 +1,12 @@
 import { router, type Href } from 'expo-router';
-import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import GjendjaEGabimit from '@/components/ui/GjendjaEGabimit';
 import { SkeletonKarta } from '@/components/ui/Skeleton';
-import { useTastiera } from '@/lib/salloni/useTastiera';
+import { useFushaMbiTastiere } from '@/lib/useFushaMbiTastiere';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { fontet, hapesira, prekjaMin, rrezja, tipografia } from '@/theme/tokenat';
 
@@ -80,30 +80,14 @@ export default function FaqjaESallonit({
     if (!duke) setTerheq(false);
   }
 
-  // Kur hapet tastiera, fusha ku po shkruhet del mbi tastierë dhe mbi shiritin poshtë.
-  const lista = useRef<ComponentRef<typeof ScrollView>>(null);
-  const dritarja = useRef<ComponentRef<typeof View>>(null);
-  const zhvendosja = useRef(0);
-  const tregoFushen = useCallback(() => {
-    setTimeout(() => {
-      const fusha = TextInput.State.currentlyFocusedInput();
-      if (!fusha || !dritarja.current) return;
-      dritarja.current.measureInWindow((_x, y, _gj, lartesia) => {
-        fusha.measureInWindow((_fx, fy, _fgj, fLartesia) => {
-          const mbuluar = fy + fLartesia + hapesira.l - (y + lartesia);
-          if (mbuluar > 0) lista.current?.scrollTo({ y: zhvendosja.current + mbuluar, animated: true });
-        });
-      });
-    }, 150);
-  }, []);
-  const tastieraHapur = useTastiera(tregoFushen) > 0;
+  const { lista, dritarja, onScroll, hapur: tastieraHapur } = useFushaMbiTastiere();
 
   return (
     <SafeAreaView style={s.ekran} edges={mbrapa && !poshte ? ['top', 'bottom'] : ['top']}>
       <KeyboardAvoidingView style={s.mbushe} behavior="padding">
         <View ref={dritarja} collapsable={false} style={s.mbushe}>
         <ScrollView ref={lista} contentContainerStyle={s.permbajtja} keyboardShouldPersistTaps="handled"
-          scrollEventThrottle={32} onScroll={(e) => { zhvendosja.current = e.nativeEvent.contentOffset.y; }}
+          scrollEventThrottle={32} onScroll={onScroll}
           refreshControl={rifresko && (
             <RefreshControl refreshing={terheq && !!duke} tintColor={n.kryesorja} colors={[n.kryesorja]}
               progressBackgroundColor={n.siperfaqja} onRefresh={() => { setTerheq(true); rifresko(); }} />

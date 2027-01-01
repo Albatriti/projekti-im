@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, Text } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GabimiIHyrjes } from '@/components/hyrja/PjesetEHyrjes';
@@ -9,6 +9,7 @@ import Fusha from '@/components/ui/Fusha';
 import { useToast } from '@/components/ui/Toast';
 import { ZgjidhYjet } from '@/components/vleresimet/Yjet';
 import { hiqVleresimin, KOMENTI_MAX, merrVleresimetEMia, vleresoTerminin } from '@/data/vleresimet';
+import { useFushaMbiTastiere } from '@/lib/useFushaMbiTastiere';
 import { useVeprim } from '@/lib/useVeprim';
 import { krijoStilet } from '@/theme/Tema';
 import { hapesira, tipografia } from '@/theme/tokenat';
@@ -22,7 +23,7 @@ export default function Vlereso() {
   const termini = Number(id);
   const shfaqToast = useToast();
   const { duke, gabimi, vepro } = useVeprim();
-  const lista = useRef<ComponentRef<typeof ScrollView>>(null);
+  const { lista, dritarja, onScroll, trego, hapur: tastieraHapur } = useFushaMbiTastiere();
   const [yje, setYje] = useState(0);
   const [komenti, setKomenti] = useState('');
   const [ekziston, setEkziston] = useState(false);
@@ -47,9 +48,11 @@ export default function Vlereso() {
   }
 
   return (
-    <SafeAreaView style={styles.ekrani} edges={['bottom']}>
+    <SafeAreaView style={styles.ekrani} edges={tastieraHapur ? [] : ['bottom']}>
       <KeyboardAvoidingView style={styles.ekrani} behavior="padding" keyboardVerticalOffset={100}>
-        <ScrollView ref={lista} contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
+        <View ref={dritarja} collapsable={false} style={styles.ekrani}>
+        <ScrollView ref={lista} contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={32} onScroll={onScroll}>
           <Text style={styles.titulli} accessibilityRole="header">Si ishte vizita?</Text>
           {!!emri && <Text style={styles.sherbimi}>{emri}</Text>}
           <ZgjidhYjet sa={yje} onZgjidh={setYje} ndalur={duke} />
@@ -62,7 +65,7 @@ export default function Vlereso() {
             value={komenti}
             onChangeText={setKomenti}
             editable={!duke}
-            onFocus={() => setTimeout(() => lista.current?.scrollToEnd({ animated: true }), 250)}
+            onContentSizeChange={trego}
           />
           <Text style={styles.shenim}>
             Vlerësimin e sheh kushdo që hap aplikacionin, bashkë me emrin tënd të parë. Mund ta ndryshosh ose ta heqësh kur të duash.
@@ -83,6 +86,7 @@ export default function Vlereso() {
               ])} />
           )}
         </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

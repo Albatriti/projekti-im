@@ -1,6 +1,6 @@
 import { useInformacioninPublik } from '@/lib/InformacioniPublik';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { cmimiTerminit } from '@/lib/cmimiTerminit';
 import { Ikona, type EmriIkones } from '@/components/Ikona';
@@ -29,6 +29,8 @@ export default function DetajetETerminit({
   vleresimi,
   onVlereso,
   pretKryerjen,
+  shenimi,
+  onNdrysho,
   onAnulo,
   onRezervoPerseri,
   onMbyll,
@@ -44,6 +46,10 @@ export default function DetajetETerminit({
   onVlereso?: () => void;
   /** Termini ka kaluar, por salloni ende s'e ka shënuar si të kryer. */
   pretKryerjen?: boolean;
+  /** Çfarë i shkroi klientja sallonit kur rezervoi. */
+  shenimi?: string;
+  /** Mungon kur databaza ende s'e ka ndryshimin e orës. */
+  onNdrysho?: () => void;
   onAnulo: () => void;
   onRezervoPerseri: () => void;
   onMbyll: () => void;
@@ -96,7 +102,8 @@ export default function DetajetETerminit({
   }
 
   return (
-    <View>
+    // Në telefona të vegjël detajet lëvizin, që butonat të mos priten poshtë.
+    <ScrollView style={styles.lista} showsVerticalScrollIndicator={false}>
       <View style={styles.koka}>
         <View style={[styles.ikona, { backgroundColor: pamja.sfondi }]}>
           <Ikona emri={pamja.ikona} ngjyra={pamja.ngjyra} madhesia={22} />
@@ -136,6 +143,7 @@ export default function DetajetETerminit({
             vlera={[...vizita].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
               .map((x) => `${x.services?.name ?? 'Shërbim'}, ${ora(new Date(x.starts_at))}`).join('\n')} />
         )}
+        {!!shenimi && <Rreshti ikona="info" titulli="Shënimi yt" vlera={shenimi} />}
       </View>
 
       {vleresimi && (
@@ -154,6 +162,9 @@ export default function DetajetETerminit({
           <Butoni teksti={vleresimi ? 'Ndrysho vlerësimin' : 'Vlerëso vizitën'} ikona="ylli"
             varianti={vleresimi ? 'dytesor' : 'kryesor'} iPlote onPress={onVlereso} />
         )}
+        {anulohet && onNdrysho && (
+          <Butoni teksti="Ndrysho ditën ose orën" ikona="ora" varianti="dytesor" iPlote onPress={onNdrysho} />
+        )}
         {anulohet && t.status === 'konfirmuar' && (
           <Butoni teksti="Shto në kalendar" ikona="kalendari" varianti="dytesor" iPlote onPress={shtoNeKalendar} />
         )}
@@ -164,7 +175,7 @@ export default function DetajetETerminit({
         )}
         <Butoni teksti="Mbyll" varianti="tekst" iPlote onPress={onMbyll} />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -181,6 +192,7 @@ function Rreshti({ ikona, titulli, vlera }: { ikona: EmriIkones; titulli: string
 }
 
 const useStilet = krijoStilet((n) => ({
+  lista: { flexGrow: 0 },
   koka: { flexDirection: 'row', alignItems: 'center', gap: hapesira.m },
   ikona: { width: 44, height: 44, borderRadius: rrezja.mesatare, alignItems: 'center', justifyContent: 'center' },
   kokaMesi: { flex: 1, gap: hapesira.xxs },

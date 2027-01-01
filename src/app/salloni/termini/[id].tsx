@@ -61,7 +61,7 @@ function titulliINgjarjes(h: Ngjarja) {
   if (h.kind === 'krijuar') return h.actor === 'salloni' ? 'E shtoi salloni' : 'Klientja e kërkoi';
   if (h.kind === 'konfirmuar') return 'Salloni e pranoi';
   if (h.kind === 'refuzuar') return 'Salloni e refuzoi';
-  if (h.kind === 'zhvendosur') return 'Salloni e zhvendosi';
+  if (h.kind === 'zhvendosur') return h.actor === 'klientja' ? 'Klientja kërkoi orë tjetër' : 'Salloni e zhvendosi';
   if (h.kind === 'kryer') return 'Termini u krye';
   if (h.actor === 'skadoi') return 'Skadoi pa përgjigje';
   return h.actor === 'salloni' ? 'Salloni e anuloi' : 'Klientja e anuloi';
@@ -93,6 +93,9 @@ function Detajet({ id, refuzo }: { id: number; refuzo: boolean }) {
   const lexoViziten = useCallback((signal: AbortSignal) =>
     rpcSalloni<PjesaEVizites[]>('vizita_e_terminit', { termini: id }, signal), [id]);
   const vizita = useLeximSalloni(lexoViziten, true);
+  const lexoShenimin = useCallback((signal: AbortSignal) =>
+    rpcSalloni<string | null>('shenimi_i_klientes', { termini: id }, signal), [id]);
+  const shenimi = useLeximSalloni(lexoShenimin, true);
   const kategorite = useKategoriteESallonit();
   const tani = useTani();
   const rifresko = async () => { await Promise.all([ngarko('rifreskim'), shtese.rifresko(), historia.rifresko()]); };
@@ -137,6 +140,10 @@ function Detajet({ id, refuzo }: { id: number; refuzo: boolean }) {
             onPress={() => telefono(shtese.data?.phone ?? '')} />}
           {!!shtese.data?.source && <Rreshti ikona="info" teksti={BURIMET[shtese.data.source] ?? 'Tjetër'} pershkrimi="Si u rezervua" />}
         </ListaNeKarte>
+        {!!shenimi.data && <View style={s.shenimi}>
+          <Text style={s.etiketa}>Shënimi i klientes</Text>
+          <Text style={s.teksti}>{shenimi.data}</Text>
+        </View>}
         {!!shtese.data?.notes && <View style={s.shenimi}>
           <Text style={s.etiketa}>Shënim privat, e sheh vetëm salloni</Text>
           <Text style={s.teksti}>{shtese.data.notes}</Text>

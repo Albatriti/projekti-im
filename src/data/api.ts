@@ -109,8 +109,11 @@ export async function rezervo(sherbimi: Sherbimi, fillimi: Date): Promise<void> 
 }
 
 /** Disa shërbime njëri pas tjetrit. Databaza i ruan të gjitha ose asnjërin. */
-export async function rezervoViziten(sherbimet: number[], fillimi: Date): Promise<void> {
-  const { error } = await supabase.rpc('rezervo_viziten', { sherbimet, fillimi: fillimi.toISOString() });
+export async function rezervoViziten(sherbimet: number[], fillimi: Date, shenimi = ''): Promise<void> {
+  const { error } = await supabase.rpc('rezervo_viziten', {
+    sherbimet, fillimi: fillimi.toISOString(), ...(shenimi ? { shenimi } : {}),
+  });
+  if (error?.code === 'PGRST202' && shenimi) throw new Error('Shënimi për sallonin nuk është ende aktiv. Provo pa shënim.');
   if (error) hidhGabiminERezervimit(error);
 }
 
