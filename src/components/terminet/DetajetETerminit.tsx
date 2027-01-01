@@ -5,8 +5,10 @@ import { Text, View } from 'react-native';
 import { cmimiTerminit } from '@/lib/cmimiTerminit';
 import { Ikona, type EmriIkones } from '@/components/Ikona';
 import Butoni from '@/components/ui/Butoni';
+import { Yjet } from '@/components/vleresimet/Yjet';
 import { salloni } from '@/constants/salloni';
 import type { MbylljaETerminit, Termini } from '@/data/api';
+import type { VleresimiIm } from '@/data/vleresimet';
 import { dataShkurt, emriDites, kohezgjatja, ora } from '@/lib/koha';
 import { hapLidhjen, lidhjaEKalendarit } from '@/lib/lidhjet';
 import { pamjaEKategorise } from '@/theme/kategorite';
@@ -24,6 +26,9 @@ export default function DetajetETerminit({
   mbyllja,
   tani,
   dukeAnuluar,
+  vleresimi,
+  onVlereso,
+  pretKryerjen,
   onAnulo,
   onRezervoPerseri,
   onMbyll,
@@ -34,6 +39,11 @@ export default function DetajetETerminit({
   mbyllja?: MbylljaETerminit;
   tani: number;
   dukeAnuluar: boolean;
+  vleresimi?: VleresimiIm;
+  /** Vetëm kur termini është kryer. */
+  onVlereso?: () => void;
+  /** Termini ka kaluar, por salloni ende s'e ka shënuar si të kryer. */
+  pretKryerjen?: boolean;
   onAnulo: () => void;
   onRezervoPerseri: () => void;
   onMbyll: () => void;
@@ -128,14 +138,29 @@ export default function DetajetETerminit({
         )}
       </View>
 
+      {vleresimi && (
+        <View style={styles.vleresimi}>
+          <Yjet sa={vleresimi.stars} />
+          <Text style={styles.statusiTeksti}>{vleresimi.comment ?? 'Vlerësimi yt'}</Text>
+        </View>
+      )}
+
+      {pretKryerjen && (
+        <Text style={[styles.statusiTeksti, styles.vleresimi]}>Mund ta vlerësosh vizitën sapo salloni ta shënojë si të kryer.</Text>
+      )}
+
       <View style={styles.butonat}>
+        {onVlereso && (
+          <Butoni teksti={vleresimi ? 'Ndrysho vlerësimin' : 'Vlerëso vizitën'} ikona="ylli"
+            varianti={vleresimi ? 'dytesor' : 'kryesor'} iPlote onPress={onVlereso} />
+        )}
         {anulohet && t.status === 'konfirmuar' && (
           <Butoni teksti="Shto në kalendar" ikona="kalendari" varianti="dytesor" iPlote onPress={shtoNeKalendar} />
         )}
         {anulohet ? (
           <Butoni teksti="Anulo terminin" varianti="rrezik" iPlote onPress={() => setPoPyet(true)} />
         ) : (
-          <Butoni teksti="Rezervo përsëri" ikona="kalendari" iPlote onPress={onRezervoPerseri} />
+          <Butoni teksti="Rezervo përsëri" ikona="kalendari" iPlote varianti={onVlereso && !vleresimi ? 'dytesor' : 'kryesor'} onPress={onRezervoPerseri} />
         )}
         <Butoni teksti="Mbyll" varianti="tekst" iPlote onPress={onMbyll} />
       </View>
@@ -176,6 +201,7 @@ const useStilet = krijoStilet((n) => ({
   rreshti: { flexDirection: 'row', alignItems: 'center', gap: hapesira.s },
   rreshtiTitulli: { ...tipografia.pershkrimi, color: n.tekstiDyte, width: 92 },
   rreshtiVlera: { flex: 1, fontFamily: fontet.gjysmeITrashe, fontSize: 15, color: n.teksti },
+  vleresimi: { gap: hapesira.xs, marginTop: hapesira.l },
   butonat: { gap: hapesira.xs, marginTop: hapesira.xl },
   pyetja: { alignItems: 'center', gap: hapesira.s },
   rrethi: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },

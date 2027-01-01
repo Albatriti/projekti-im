@@ -99,9 +99,11 @@ function Harta({ fontetGati }: { fontetGati: boolean }) {
           {/* Detajet e shërbimit dhe rezervimi shihen pa llogari; hyrja kërkohet vetëm në hapin e fundit. */}
           <Stack.Screen name="sherbimi/[id]" options={{ title: '' }} />
           <Stack.Screen name="rezervo/[id]" options={{ title: 'Rezervo' }} />
+          <Stack.Screen name="vleresimet" options={{ title: 'Vlerësimet' }} />
           <Stack.Protected guard={perdoruesi !== null}>
             <Stack.Screen name="njoftimet" options={{ title: 'Njoftimet' }} />
             <Stack.Screen name="pritja" options={{ title: 'Lista e pritjes' }} />
+            <Stack.Screen name="vlereso/[id]" options={{ title: 'Vlerëso' }} />
             <Stack.Screen name="termini-u-dergua" options={{ headerShown: false, gestureEnabled: false }} />
           </Stack.Protected>
           <Stack.Protected guard={perdoruesi === null}>

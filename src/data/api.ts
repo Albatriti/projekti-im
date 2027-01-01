@@ -72,6 +72,8 @@ export type Termini = {
   booked_price?: number | null;
   /** I njëjtë te terminet që u kërkuan bashkë; bosh kur ka vetëm një shërbim. */
   visit_id?: string | null;
+  /** Kur salloni e shënoi terminin si të kryer. */
+  completed_at?: string | null;
   services: { name: string; price?: number | null; categories: { name: string } | null } | null;
 };
 
@@ -134,7 +136,7 @@ export async function merrTerminetEMia(signal?: AbortSignal): Promise<Termini[]>
   };
 
   // 42703 = kolona nuk ekziston ende në këtë databazë: provohet pa të.
-  let { data, error } = await lexo(projection + ', booked_price, visit_id');
+  let { data, error } = await lexo(projection + ', booked_price, visit_id, completed_at');
   if (error?.code === '42703') ({ data, error } = await lexo(projection + ', booked_price'));
   if (error?.code === '42703') ({ data, error } = await lexo(projection));
   if (error) throw error;

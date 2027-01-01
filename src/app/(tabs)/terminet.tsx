@@ -15,6 +15,7 @@ import { SkeletonKarta } from '@/components/ui/Skeleton';
 import PaneliPoshte from '@/components/ui/PaneliPoshte';
 import { useToast } from '@/components/ui/Toast';
 import { anuloTerminin, merrArsyet, merrTerminetEMia, type MbylljaETerminit, type Termini } from '@/data/api';
+import { merrVleresimetEMia, type VleresimiIm } from '@/data/vleresimet';
 import { neShqip } from '@/lib/gabimet';
 import { sinkronizoKujtesat } from '@/lib/kujtesat';
 import { useSinjaliITermineve } from '@/lib/njoftimet';
@@ -86,6 +87,7 @@ function ListaETermineve() {
   const { emri: emriSallonit } = useInformacioninPublik();
   const [terminet, setTerminet] = useState<Termini[]>([]);
   const [arsyet, setArsyet] = useState<MbylljaETerminit[]>([]);
+  const [vleresimet, setVleresimet] = useState<VleresimiIm[] | null>(null);
   const [skeda, setSkeda] = useState<Skeda>('ardhshme');
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [dukeRifreskuar, setDukeRifreskuar] = useState(false);
@@ -102,10 +104,13 @@ function ListaETermineve() {
     kerkesa.current = kontrolli;
     try {
       setGabimi(null);
-      const [lista, mbylljet] = await Promise.all([merrTerminetEMia(kontrolli.signal), merrArsyet(kontrolli.signal)]);
+      const [lista, mbylljet, vleresime] = await Promise.all([
+        merrTerminetEMia(kontrolli.signal), merrArsyet(kontrolli.signal), merrVleresimetEMia(kontrolli.signal),
+      ]);
       if (kontrolli.signal.aborted) return;
       setTerminet(lista);
       setArsyet(mbylljet);
+      setVleresimet(vleresime);
       const identiteti = njoftimi ?? termini;
       const gjetur = termini && hapur.current !== identiteti ? lista.find(t => String(t.id) === termini) : undefined;
       if (gjetur) {
@@ -235,6 +240,13 @@ function ListaETermineve() {
               mbyllja={arsyet.find((a) => a.appointment_id === zgjedhur.id)}
               tani={tani}
               dukeAnuluar={dukeAnuluar}
+              vleresimi={vleresimet?.find((v) => v.appointment_id === zgjedhur.id)}
+              pretKryerjen={vleresimet !== null && zgjedhur.status === 'konfirmuar' && !zgjedhur.completed_at
+                && tani > 0 && Date.parse(zgjedhur.ends_at) <= tani}
+              onVlereso={vleresimet === null || !zgjedhur.completed_at ? undefined : () => {
+                const params = { id: String(zgjedhur.id), emri: zgjedhur.services?.name ?? '' };
+                mbyll(() => router.push({ pathname: '/vlereso/[id]', params }));
+              }}
               onAnulo={() => anulo(zgjedhur, mbyll)}
               onRezervoPerseri={() => {
                 const id = zgjedhur.service_id;

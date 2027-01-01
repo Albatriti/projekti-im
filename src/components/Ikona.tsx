@@ -21,6 +21,7 @@ const IKONAT = {
   hena: { ios: 'moon', android: 'dark_mode', web: 'dark_mode' },
   zemra: { ios: 'heart', android: 'favorite_border', web: 'favorite_border' },
   zemraPlote: { ios: 'heart.fill', android: 'favorite', web: 'favorite' },
+  ylli: { ios: 'star', android: 'star_border', web: 'star_border' },
   zilja: { ios: 'bell', android: 'notifications', web: 'notifications' },
   syri: { ios: 'eye', android: 'visibility', web: 'visibility' },
   syriMbyllur: { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' },

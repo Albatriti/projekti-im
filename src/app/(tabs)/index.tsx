@@ -17,6 +17,7 @@ import { SkeletonLista } from '@/components/ui/Skeleton';
 import Aura from '@/components/ui/Aura';
 import Gradienti from '@/components/ui/Gradienti';
 import TitulliSeksionit from '@/components/ui/TitulliSeksionit';
+import { KartaVleresimit, Mesatarja } from '@/components/vleresimet/PjesetEVleresimeve';
 import { salloni } from '@/constants/salloni';
 import {
   merrKategorite,
@@ -28,6 +29,7 @@ import {
   type Termini,
 } from '@/data/api';
 import { merrFotot, type FotoSalloni } from '@/data/saloniPublik';
+import { merrVleresimet, type Vleresimet } from '@/data/vleresimet';
 import { neShqip } from '@/lib/gabimet';
 import { statusiOraritPublik } from '@/lib/orariPublik';
 import { pershendetja } from '@/lib/koha';
@@ -66,10 +68,12 @@ export default function Kreu() {
   const { ids: tePreferuarit } = useTePreferuarit();
   const { info, emri: emriSallonit, orari, pershkrimiOrarit, rifresko: rifreskoSallonin } = useInformacioninPublik();
   const [foto, setFoto] = useState<FotoSalloni[]>([]);
+  const [vleresimet, setVleresimet] = useState<Vleresimet | null>(null);
 
   const ngarko = useCallback(async (rifreskim = false) => {
     void rifreskoSallonin(rifreskim);
     void merrFotot().then(setFoto).catch(() => {});
+    void merrVleresimet({ sa: 3 }).then(setVleresimet).catch(() => {});
     try {
       setGabimi(null);
       const [k, s] = await Promise.all([merrKategorite(), merrSherbimet()]);
@@ -345,6 +349,19 @@ export default function Kreu() {
                 />
               ))}
             </ScrollView>
+          </>
+        )}
+
+        {/* Vlerësimet: vetëm kur ka të vërteta */}
+        {!!vleresimet?.count && (
+          <>
+            <TitulliSeksionit
+              titulli="Çfarë thonë klientet"
+              veprimi={vleresimet.count > vleresimet.list.length ? 'Të gjitha' : undefined}
+              onVeprimi={() => router.push('/vleresimet')}
+            />
+            <Mesatarja v={vleresimet} />
+            {vleresimet.list.map((v) => <KartaVleresimit key={v.id} v={v} />)}
           </>
         )}
 
