@@ -6,7 +6,7 @@ export type Njoftimi = {
   appointment_id: number | null;
   created_at: string;
   read_at: string | null;
-  /** Vetëm për pronarin: teksti i terminit që u fshi bashkë me llogarinë. */
+  /** Hollësia e njoftimit, p.sh. shërbimi dhe ora e parë e lirë. */
   note?: string | null;
 };
 
@@ -16,7 +16,7 @@ export const MADHESIA_E_FAQES_SE_NJOFTIMEVE = 40;
 export async function merrNjoftimet(kutia: KutiaENjoftimeve, pas: number | null, signal: AbortSignal) {
   const { id, audience } = kutia;
   const page = supabase.from('salon_notifications')
-    .select(audience === 'owner' ? 'id,kind,appointment_id,created_at,read_at,note' : 'id,kind,appointment_id,created_at,read_at')
+    .select('id,kind,appointment_id,created_at,read_at,note')
     .eq('recipient', id).eq('audience', audience)
     .order('id', { ascending: false }).limit(MADHESIA_E_FAQES_SE_NJOFTIMEVE);
   const [rows, unread] = await Promise.all([

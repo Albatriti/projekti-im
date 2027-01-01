@@ -1,6 +1,7 @@
 -- Vetëm në Postgres të izoluar, pas migrimit 20270101001600 dhe te-dhenat-e-sallonit.sql. Kthehet mbrapsht në fund.
 \set ON_ERROR_STOP on
 begin;
+set constraints all immediate; -- kontrolli i listës së pritjes kryhet menjëherë, që prova të mund të ndryshojë tabelat
 insert into salon_private.owners values ('00000000-0000-0000-0000-000000000001') on conflict do nothing;
 delete from public.appointments;
 delete from public.salon_notifications;

@@ -13,7 +13,7 @@ import { useVeprim } from '@/lib/useVeprim';
 import { krijoStilet, useTema } from '@/theme/Tema';
 import { hapesira, rrezja, tipografia } from '@/theme/tokenat';
 
-type Rreshti = { id: number; service_name: string; day: string; first_slot: string | null };
+type Rreshti = { id: number; service_name: string; day: string; first_slot: string | null; service_id?: number };
 const MADHESIA_E_FAQES = 50; // si te funksioni lista_e_pritjes
 
 // Ditët që klientja po pret të lirohen. Rezervimi bëhet veçmas, prandaj ora këtu nuk është e rezervuar.
@@ -41,7 +41,7 @@ export default function Pritja() {
         <GjendjaEGabimit titulli="Nuk u ngarkua lista" gabimi="Kontrollo internetin dhe provo sërish."
           onProvo={() => void rifresko()} />
       )}
-      {!!data?.length && <Text style={styles.shpjegimi}>Këtu e sheh kur lirohet një orë. Ora nuk ruhet për ty derisa ta rezervosh.</Text>}
+      {!!data?.length && <Text style={styles.shpjegimi}>Të vjen njoftim në aplikacion kur lirohet një orë. Ora nuk ruhet për ty derisa ta rezervosh.</Text>}
       {data?.map((r) => (
         <View key={r.id} style={styles.karta}>
           <Text style={styles.emri}>{r.service_name}</Text>
@@ -52,7 +52,11 @@ export default function Pritja() {
               {r.first_slot ? `Ka orë të lirë nga ${oraESallonit(r.first_slot)}` : 'Ende pa orë të lirë'}
             </Text>
           </View>
-          <Butoni teksti="Hiqe nga lista" varianti="dytesor" iPlote joAktiv={dukeRuajtur} style={styles.hiqe}
+          {!!r.first_slot && !!r.service_id && (
+            <Butoni teksti="Rezervo" iPlote joAktiv={dukeRuajtur} style={styles.hiqe}
+              onPress={() => router.push({ pathname: '/rezervo/[id]', params: { id: String(r.service_id), dita: r.day } })} />
+          )}
+          <Butoni teksti="Hiqe nga lista" varianti={r.first_slot ? 'tekst' : 'dytesor'} iPlote joAktiv={dukeRuajtur} style={styles.hiqe}
             onPress={() => void vepro(async () => {
               await rpcSalloni('mbyll_pritjen', { rreshti: r.id, pronari: false });
               await rifresko();

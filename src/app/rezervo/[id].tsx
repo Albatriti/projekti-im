@@ -50,7 +50,8 @@ export default function Rezervo() {
   const { tema } = useTema();
   const n = tema.ngjyrat;
   const { perdoruesi } = useSesioni();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `dita` (VVVV-MM-DD) vjen nga lista e pritjes: hapen drejt orët e asaj dite.
+  const { id, dita: ditaEKerkuar } = useLocalSearchParams<{ id: string; dita?: string }>();
   const ditetLokale = useMemo(() => ditetEPunes(), []);
   const [server, setServer] = useState(false);
   const [oraretServer, setOraretServer] = useState(new Map<number, Date[]>());
@@ -61,11 +62,12 @@ export default function Rezervo() {
   const oraEkranit = (d: Date) => server ? oraESallonit(d.toISOString()) : ora(d);
   const ditaEkranit = (d: Date) => server ? new Date(ditaESallonit(d) + 'T12:00:00') : d;
 
-  const [hapi, setHapi] = useState<Hapi>(2);
+  const ditaFillimi = ditetESallonit.find((d) => ditaESallonit(d) === ditaEKerkuar) ?? null;
+  const [hapi, setHapi] = useState<Hapi>(ditaFillimi ? 3 : 2);
   const [sherbimet, setSherbimet] = useState<SherbimiMeKategori[]>([]);
   const [shton, setShton] = useState(false);
   const [teZena, setTeZena] = useState<Intervali[]>([]);
-  const [dita, setDita] = useState<Date | null>(null);
+  const [dita, setDita] = useState<Date | null>(ditaFillimi);
   const [oraZgjedhur, setOraZgjedhur] = useState<Date | null>(null);
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [dukeRuajtur, setDukeRuajtur] = useState(false);

@@ -24,7 +24,7 @@ export default function OraretAlternative({ service, day, zgjidh }: { service:nu
       const {data,error}=pritja ? await supabase.rpc('ruaj_pritjen',{sherbimi:service,data:day})
         : await supabase.rpc('alternativa_termini',{sherbimi:service,preferuar:kohaESallonit(day, '12:00')});
       if(error) {setStatus(error.code==='PGRST202'?'Ky funksion nuk është ende aktiv.':error.code==='PT409'?'Ka orare të lira. Rifresko listën.':'Kërkesa nuk u krye.');return;}
-      if(pritja)setStatus('Kërkesa u shtua në listën e pritjes.');
+      if(pritja)setStatus('U shtua në listën e pritjes. Të vjen njoftim në aplikacion kur lirohet një orë.');
       else setLista(data);
     } catch {setStatus('Kërkesa nuk u krye.');} finally {lock.current=false;setBusy(false);}
   }

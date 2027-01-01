@@ -21,6 +21,7 @@ const PAMJA: Record<string, Pamja> = {
   rejected: { teksti: 'Termini nuk u pranua', ikona: 'x', ngjyra: 'gabim', sfondi: 'gabimSfondi' },
   cancelled: { teksti: 'Termini u anulua', ikona: 'x', ngjyra: 'neutral', sfondi: 'neutralSfondi' },
   completed: { teksti: 'Termini përfundoi', ikona: 'shkendija', ngjyra: 'kryesorja', sfondi: 'kryesorjaEButë' },
+  slot_free: { teksti: 'U lirua një orë', ikona: 'ora', ngjyra: 'sukses', sfondi: 'suksesSfondi' },
   rescheduled: { teksti: 'Termini u zhvendos', ikona: 'kalendari', ngjyra: 'pritje', sfondi: 'pritjeSfondi' },
 };
 const TJETER: Pamja = { teksti: 'Njoftim', ikona: 'zilja', ngjyra: 'kryesorja', sfondi: 'kryesorjaEButë' };
@@ -58,7 +59,8 @@ function Lista({ id }: { id: string }) {
     if (!x.read_at && !await sheno(x.id)) return;
     if (x.appointment_id !== null && fokusuar.current) {
       hapTerminin(x);
-    } else await rifresko();
+    } else if (x.kind === 'slot_free' && fokusuar.current) router.push('/pritja');
+    else await rifresko();
   }
 
   return (
@@ -99,18 +101,19 @@ function Lista({ id }: { id: string }) {
                 disabled={dukeRuajtur}
                 style={({ pressed }) => [styles.rreshti, i > 0 && styles.vija, pressed && styles.shtypur]}
                 accessibilityRole="button"
-                accessibilityLabel={`${p.teksti}, ${koha}${x.read_at ? '' : ', pa lexuar'}`}
-                accessibilityHint={x.appointment_id === null ? undefined : 'Hap terminin'}
+                accessibilityLabel={`${p.teksti}, ${x.note ? `${x.note}, ` : ''}${koha}${x.read_at ? '' : ', pa lexuar'}`}
+                accessibilityHint={x.appointment_id !== null ? 'Hap terminin' : x.kind === 'slot_free' ? 'Hap listën e pritjes' : undefined}
               >
                 <View style={[styles.ikona, { backgroundColor: n[p.sfondi] }]}>
                   <Ikona emri={p.ikona} ngjyra={n[p.ngjyra]} madhesia={18} />
                 </View>
                 <View style={styles.mesi}>
                   <Text style={[styles.titulli, !x.read_at && styles.titulliIRi]}>{p.teksti}</Text>
+                  {!!x.note && <Text style={styles.koha}>{x.note}</Text>}
                   <Text style={styles.koha}>{koha}</Text>
                 </View>
                 {!x.read_at && <View style={styles.pika} />}
-                {x.appointment_id !== null && <Ikona emri="djathtas" ngjyra={n.tekstiZbehte} madhesia={18} />}
+                {(x.appointment_id !== null || x.kind === 'slot_free') && <Ikona emri="djathtas" ngjyra={n.tekstiZbehte} madhesia={18} />}
               </Pressable>
             );
           })}
@@ -118,7 +121,7 @@ function Lista({ id }: { id: string }) {
       )}
       {data?.lista.length === 0 && pas === null && (
         <GjendjaBosh ikona="zilja" titulli="Asnjë njoftim ende"
-          teksti="Kur salloni ta pranojë ose ta ndryshojë terminin tënd, e sheh këtu." />
+          teksti="Këtu e sheh kur salloni e pranon ose e ndryshon terminin, dhe kur lirohet një orë që pret." />
       )}
       {pas !== null && <Butoni teksti="Faqja e parë" varianti="tekst" onPress={() => setPas(null)} />}
       {data?.lista.length === MADHESIA_E_FAQES_SE_NJOFTIMEVE && (

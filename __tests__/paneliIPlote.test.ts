@@ -59,7 +59,7 @@ test('telefoni pranon të njëjtin format si databaza', () => {
   expect(telefoniOk('044-123-456')).toBe(false);
 });
 
-test('klientja nuk e kërkon kolonën e re të njoftimeve', async () => {
+test('klientja dhe pronarja e lexojnë hollësinë e njoftimit', async () => {
   const kolonat: string[] = [];
   const q: Record<string, unknown> = {};
   for (const m of ['eq', 'order', 'limit', 'is', 'lt']) q[m] = () => q;
@@ -69,6 +69,6 @@ test('klientja nuk e kërkon kolonën e re të njoftimeve', async () => {
   const signal = new AbortController().signal;
   await merrNjoftimet({ id: 'k', audience: 'customer' }, null, signal);
   await merrNjoftimet({ id: 'p', audience: 'owner' }, null, signal);
-  expect(kolonat[0]).not.toContain('note');
+  expect(kolonat[0]).toContain('note');
   expect(kolonat[2]).toContain('note');
 });
