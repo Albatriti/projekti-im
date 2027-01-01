@@ -1,32 +1,33 @@
 -- Të dhënat e vërteta të Sibel Glam Studio, sipas përgjigjeve të pronares (dhjetor 2026).
+-- Përshkrimet e shërbimeve u propozuan me ndihmën e AI dhe i miratoi pronarja (janar 2027).
 -- Ekzekutohet pas migrimit 20261230001300. Mund të ekzekutohet përsëri pa krijuar dyfishime.
 -- Terminet ekzistuese nuk ndryshojnë: ruajnë kohën dhe çmimin që kishin.
 begin;
 
 create temp table te_rejat on commit drop as
 select c.id as category_id, v.* from (values
-  ('Flokë', 'Prerje flokësh',      8, 30, 1, null),
-  ('Flokë', 'Fenirim',             5, 30, 2, null),
-  ('Flokë', 'Ngjyrosje flokësh',  20, 120, 3, 'Çmimi ndryshon sipas gjatësisë dhe dendësisë së flokëve. Çmimin e saktë ta thotë salloni.'),
-  ('Flokë', 'Balayage',           90, 180, 4, 'Çmimi ndryshon sipas gjatësisë dhe dendësisë së flokëve. Çmimin e saktë ta thotë salloni.'),
-  ('Flokë', 'Shatir',             35, 150, 5, 'Çmimi ndryshon sipas gjatësisë dhe dendësisë së flokëve. Çmimin e saktë ta thotë salloni.'),
-  ('Flokë', 'Ondulim flokësh',    15, 45, 6, null),
-  ('Flokë', 'Frizurë solemne',    20, 60, 7, null),
-  ('Grim', 'Grim dite',           20, 45, 1, null),
-  ('Grim', 'Grim mbrëmjeje',      30, 60, 2, null),
-  ('Grim', 'Grim nusërie',       200, 90, 3, null),
-  ('Thonj', 'Manikyr klasik',     10, 30, 1, null),
-  ('Thonj', 'Manikyr me xhel',    15, 90, 2, null),
-  ('Thonj', 'Pedikyr',            20, 45, 3, null),
-  ('Thonj', 'Zgjatje thonjsh',    25, 120, 4, null),
-  ('Thonj', 'Rimbushje thonjsh',  18, 90, 5, null),
-  ('Thonj', 'Heqje manikyri',      5, 15, 6, null),
-  ('Vetulla & qerpikë', 'Rregullim vetullash',  5, 15, 1, null),
-  ('Vetulla & qerpikë', 'Laminim vetullash',   10, 45, 2, null),
-  ('Vetulla & qerpikë', 'Ngjyrosje vetullash',  5, 15, 3, null),
-  ('Vetulla & qerpikë', 'Zgjatje qerpikësh',   35, 120, 4, null),
-  ('Vetulla & qerpikë', 'Laminim qerpikësh',   20, 45, 5, null),
-  ('Vetulla & qerpikë', 'Depilim fytyre',       8, 20, 6, null)
+  ('Flokë', 'Prerje flokësh',      8, 30, 1, 'Prerje sipas formës dhe gjatësisë që dëshiron.'),
+  ('Flokë', 'Fenirim',             5, 30, 2, 'Tharje dhe formësim i flokëve me fen, për pamje të rregullt dhe me volum.'),
+  ('Flokë', 'Ngjyrosje flokësh',  20, 120, 3, 'Ngjyrosje në nuancën që zgjedh bashkë me stilisten. Çmimi ndryshon sipas gjatësisë dhe dendësisë së flokëve. Çmimin e saktë ta thotë salloni.'),
+  ('Flokë', 'Balayage',           90, 180, 4, 'Zbardhje graduale e flokëve, me kalim të butë nga rrënjët te majat. Çmimi ndryshon sipas gjatësisë dhe dendësisë së flokëve. Çmimin e saktë ta thotë salloni.'),
+  ('Flokë', 'Shatir',             35, 150, 5, 'Fije më të çelëta nëpër flokë, për më shumë dritë dhe thellësi. Çmimi ndryshon sipas gjatësisë dhe dendësisë së flokëve. Çmimin e saktë ta thotë salloni.'),
+  ('Flokë', 'Ondulim flokësh',    15, 45, 6, 'Valë ose kaçurrela, të buta ose më të theksuara, sipas dëshirës.'),
+  ('Flokë', 'Frizurë solemne',    20, 60, 7, 'Frizurë për dasmë, fejesë ose festë, e përshtatur me veshjen dhe rastin.'),
+  ('Grim', 'Grim dite',           20, 45, 1, 'Grim i lehtë dhe natyral, për punë, takime ose gjatë ditës.'),
+  ('Grim', 'Grim mbrëmjeje',      30, 60, 2, 'Grim më i theksuar, për festa dhe dalje në mbrëmje.'),
+  ('Grim', 'Grim nusërie',       200, 90, 3, 'Grim për ditën e dasmës, i përshtatur me fustanin dhe stilin tënd.'),
+  ('Thonj', 'Manikyr klasik',     10, 30, 1, 'Rregullim i thonjve dhe i kutikulave në duar.'),
+  ('Thonj', 'Manikyr me xhel',    15, 90, 2, 'Manikyr me xhel, në ngjyrën që zgjedh vetë.'),
+  ('Thonj', 'Pedikyr',            20, 45, 3, 'Rregullim i thonjve dhe kujdes për këmbët.'),
+  ('Thonj', 'Zgjatje thonjsh',    25, 120, 4, 'Thonj më të gjatë, në formën dhe gjatësinë që dëshiron.'),
+  ('Thonj', 'Rimbushje thonjsh',  18, 90, 5, 'Mbushje e pjesës së rritur te thonjtë e zgjatur.'),
+  ('Thonj', 'Heqje manikyri',      5, 15, 6, 'Heqje e kujdesshme e materialit të vjetër nga thonjtë.'),
+  ('Vetulla & qerpikë', 'Rregullim vetullash',  5, 15, 1, 'Formësim i vetullave sipas tipareve të fytyrës.'),
+  ('Vetulla & qerpikë', 'Laminim vetullash',   10, 45, 2, 'Qimet e vetullave drejtohen dhe fiksohen, që vetullat të duken më të plota.'),
+  ('Vetulla & qerpikë', 'Ngjyrosje vetullash',  5, 15, 3, 'Ngjyrë që i bën vetullat më të dukshme, në nuancën që të shkon.'),
+  ('Vetulla & qerpikë', 'Zgjatje qerpikësh',   35, 120, 4, 'Qerpikë të vendosur mbi të tutë, për pamje më të gjatë dhe më të plotë.'),
+  ('Vetulla & qerpikë', 'Laminim qerpikësh',   20, 45, 5, 'Ngre dhe lakon qerpikët e tu natyralë, pa zgjatje.'),
+  ('Vetulla & qerpikë', 'Depilim fytyre',       8, 20, 6, 'Heqje e qimeve të padëshiruara nga fytyra.')
 ) v(kategoria, emri, cmimi, minuta, renditja, pershkrimi)
 left join public.categories c on c.name = v.kategoria;
 
