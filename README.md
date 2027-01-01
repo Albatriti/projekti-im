@@ -8,15 +8,15 @@ Aplikacion mobil për një beauty sallon: **Sibel Glam Studio, Istog**. Klientja
 
 ## Provoje
 
-- **APK për Android:** [Bellora 1.0.0, versioni kandidat 1](https://github.com/Albatriti/projekti-im/releases/tag/v1.0.0-rc1)
+- **APK për Android:** [Bellora 1.0.0, versioni kandidat 2](https://github.com/Albatriti/projekti-im/releases/tag/v1.0.0-rc2)
 - **Politika e privatësisë:** https://albatriti.github.io/projekti-im/privatesia.html
 
 ## Çfarë bën
 
 **Klientja**
 - sheh shërbimet pa llogari; llogaria duhet vetëm për të rezervuar
-- zgjedh ditën dhe orën nga orët vërtet të lira
-- i ndjek dhe i anulon terminet; e sheh arsyen kur salloni e refuzon ose e anulon
+- zgjedh një ose disa shërbime, ditën dhe orën nga orët vërtet të lira; i shkruan sallonit një shënim
+- i ndjek, i ndryshon dhe i anulon terminet; i vlerëson pasi kryhen; e sheh arsyen kur salloni e refuzon ose e anulon
 - ka të preferuarit, listën e pritjes dhe dy kujtesa para terminit (24 dhe 2 orë)
 - e fshin vetë llogarinë bashkë me të dhënat
 
