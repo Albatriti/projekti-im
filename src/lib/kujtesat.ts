@@ -8,12 +8,12 @@ import { Platform } from 'react-native';
 
 import { salloni } from '@/constants/salloni';
 import type { Termini } from '@/data/api';
-import { kohaEKujteses, ora } from '@/lib/koha';
+import { kohetEKujteses, ora } from '@/lib/koha';
 import { tjeratNeVizite } from '@/lib/vizita';
 
 const CELESI = 'fixit.kujtesat'; // 'po' / 'jo'
 const KANALI = 'terminet';
-const PARASHTESA = 'termini-'; // identifikuesi i njoftimit: termini-<id>
+const PARASHTESA = 'termini-'; // identifikuesi i njoftimit: termini-<id>-<orë para>
 
 // Si shfaqet njoftimi kur aplikacioni është i hapur.
 Notifications.setNotificationHandler({
@@ -24,6 +24,15 @@ Notifications.setNotificationHandler({
     shouldSetBadge: false,
   }),
 });
+
+// Kreu dhe Terminet mund të sinkronizojnë njëkohësisht: punët kryhen me radhë, që një lexim
+// i vjetër të mos lërë kujtesën e një termini të anuluar.
+let radha: Promise<void> = Promise.resolve();
+function meRadhe(puna: () => Promise<void>): Promise<void> {
+  const rezultati = radha.then(puna);
+  radha = rezultati.catch(() => {});
+  return rezultati;
+}
 
 // A u krijua kanali ynë në Android. Në Expo Go krijimi i kanalit mund të dështojë
 // (gabim brenda Expo Go-së); atëherë njoftimi shkon te kanali bazë i telefonit.
@@ -61,7 +70,7 @@ export async function ndizKujtesat(): Promise<boolean> {
 
 export async function fikKujtesat(): Promise<void> {
   await AsyncStorage.setItem(CELESI, 'jo');
-  await anuloTeGjitha();
+  await meRadhe(anuloTeGjitha);
 }
 
 async function anuloTeGjitha() {
@@ -75,10 +84,14 @@ async function anuloTeGjitha() {
 
 /**
  * Sinkronizon kujtesat me terminet aktuale: i fshin të vjetrat dhe planifikon
- * nga një për çdo termin aktiv në të ardhmen. Thirret sa herë lexohen terminet,
+ * deri në dy për çdo termin aktiv në të ardhmen (24 dhe 2 orë para). Thirret sa herë lexohen terminet,
  * prandaj një termin i anuluar humb kujtesën vetë.
  */
-export async function sinkronizoKujtesat(terminet: Termini[], emriSallonit: string = salloni.emri): Promise<void> {
+export function sinkronizoKujtesat(terminet: Termini[], emriSallonit: string = salloni.emri): Promise<void> {
+  return meRadhe(() => planifiko(terminet, emriSallonit));
+}
+
+async function planifiko(terminet: Termini[], emriSallonit: string): Promise<void> {
   try {
     if (!(await kujtesatJaneNdezur())) return;
     await anuloTeGjitha();
@@ -89,17 +102,15 @@ export async function sinkronizoKujtesat(terminet: Termini[], emriSallonit: stri
       // Disa shërbime në një vizitë: kujton vetëm i pari.
       if (tjeratNeVizite(t, terminet).some((x) => x.starts_at < t.starts_at)) continue;
       const fillimi = new Date(t.starts_at);
-      const koha = kohaEKujteses(fillimi, tani);
-      if (!koha) continue;
-      await Notifications.scheduleNotificationAsync({
-        identifier: `${PARASHTESA}${t.id}`,
+      for (const { kur, orePara } of kohetEKujteses(fillimi, tani)) await Notifications.scheduleNotificationAsync({
+        identifier: `${PARASHTESA}${t.id}-${orePara}`,
         content: {
-          title: koha.neser ? 'Nesër ke termin' : 'Termini yt është pas pak',
+          title: orePara === 24 ? 'Nesër ke termin' : 'Termini yt është pas 2 orësh',
           body: `${t.services?.name ?? 'Termini'} në ${ora(fillimi)} te ${emriSallonit}.`,
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: koha.kur,
+          date: kur,
           ...(kanaliGati ? { channelId: KANALI } : {}),
         },
       });
@@ -112,5 +123,5 @@ export async function sinkronizoKujtesat(terminet: Termini[], emriSallonit: stri
 
 /** Kur klientja del nga llogaria: s'duhet t'i dalin kujtesat e saj. */
 export async function pastroKujtesat(): Promise<void> {
-  await anuloTeGjitha().catch(() => {});
+  await meRadhe(anuloTeGjitha).catch(() => {});
 }

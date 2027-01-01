@@ -148,14 +148,9 @@ export function pjesaEDites(data: Date): PjesaEDites {
   return 'Mbrëmje';
 }
 
-/**
- * Kur kujtesa duhet të dalë: një ditë para; nëse kjo ka kaluar, dy orë para;
- * nëse edhe kjo ka kaluar, s'ka kujtesë. (E eksportuar që të testohet.)
- */
-export function kohaEKujteses(fillimi: Date, tani: Date): { kur: Date; neser: boolean } | null {
-  const ditePara = new Date(fillimi.getTime() - 24 * 60 * 60_000);
-  if (ditePara > tani) return { kur: ditePara, neser: true };
-  const dyOrePara = new Date(fillimi.getTime() - 2 * 60 * 60_000);
-  if (dyOrePara > tani) return { kur: dyOrePara, neser: false };
-  return null;
+/** Kur dalin kujtesat: 24 orë dhe 2 orë para terminit, pa ato që kanë kaluar tashmë. */
+export function kohetEKujteses(fillimi: Date, tani: Date): { kur: Date; orePara: 24 | 2 }[] {
+  return ([24, 2] as const)
+    .map((orePara) => ({ kur: new Date(fillimi.getTime() - orePara * 60 * 60_000), orePara }))
+    .filter((k) => k.kur > tani);
 }

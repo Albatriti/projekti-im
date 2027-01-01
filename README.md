@@ -17,7 +17,7 @@ Aplikacion mobil për një beauty sallon: **Sibel Glam Studio, Istog**. Klientja
 - sheh shërbimet pa llogari; llogaria duhet vetëm për të rezervuar
 - zgjedh ditën dhe orën nga orët vërtet të lira
 - i ndjek dhe i anulon terminet; e sheh arsyen kur salloni e refuzon ose e anulon
-- ka të preferuarit, listën e pritjes dhe kujtesën para terminit
+- ka të preferuarit, listën e pritjes dhe dy kujtesa para terminit (24 dhe 2 orë)
 - e fshin vetë llogarinë bashkë me të dhënat
 
 **Salloni**

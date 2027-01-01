@@ -64,7 +64,7 @@ export default function CelesiIKujtesave() {
       </View>
       <View style={styles.mesi}>
         <Text style={styles.titulli}>Më kujto para terminit</Text>
-        <Text style={styles.teksti}>Një ditë para; ose dy orë para, kur termini është brenda ditës.</Text>
+        <Text style={styles.teksti}>Dy kujtesa: 24 orë dhe 2 orë para terminit.</Text>
       </View>
       <Switch
         value={ndezur}
